@@ -26,6 +26,25 @@ import {
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
+import { PdfThumbnails } from "@/components/pdf-thumbnails";
+
+const MAX_BYTES = 20 * 1024 * 1024;
+const ACCEPTED_PREFIXES = ["image/"];
+const ACCEPTED_EXACT = ["application/pdf"];
+const ACCEPTED_EXTENSIONS = [
+  ".pdf",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".tiff",
+  ".tif",
+  ".heic",
+  ".heif",
+  ".avif",
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
