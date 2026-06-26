@@ -1,0 +1,57 @@
+import type en from "./en";
+
+const kk: Record<keyof typeof en, string> = {
+  appBadge: "Жасанды интеллект негізіндегі OCR",
+  title: "Кез келген нәрседен мәтін шығарып алыңыз",
+  subtitle: "Сурет немесе PDF тастаңыз да, бірнеше секундта таза, өңделетін мәтін алыңыз.",
+  uiLanguageLabel: "Интерфейс тілі",
+
+  uploadTitle: "Жүктеу",
+  ocrLanguageLabel: "Тіл",
+  dropzoneTitle: "Сүйреп апарыңыз немесе жүктеу үшін басыңыз",
+  dropzoneSubtitle: "Сурет немесе PDF · 20 МБ-қа дейін",
+  removeFile: "Файлды жою",
+
+  pdfPagesHint:
+    "Тек таңдалған беттерді шығарып алу үшін бетті түртіңіз. Бүкіл құжатты шығарып алу үшін барлығын белгіленген күйде қалдырыңыз.",
+  pdfPagesSelected: "{total} беттің {selected} таңдалды",
+  pdfPagesAll: "{total} беттің барлығы таңдалды",
+  pdfRenderingPreview: "Алдын ала көру дайындалып жатыр…",
+  pdfSelectAll: "Барлығын таңдау",
+
+  extractButton: "Мәтінді шығарып алу",
+  extractingButton: "Шығарылып жатыр…",
+
+  resultTitle: "Нәтиже",
+  copyButton: "Көшіру",
+  copiedButton: "Көшірілді",
+  downloadButton: ".txt",
+  resultPlaceholderLoading: "Файлыңыз оқылып жатыр…",
+  resultPlaceholderEmpty: "Шығарылған мәтін осында көрсетіледі. Оны еркін өңдей аласыз.",
+  charactersLabel: "{count} таңба",
+
+  historyTitle: "Тарих",
+  historyClearAll: "Барлығын тазалау",
+  historyEmpty: "Соңғы нәтижелеріңіз осында көрсетіледі.",
+  historyLoad: "Жүктеу",
+  historyCopy: "Көшіру",
+  historyRemove: "Тарихтан өшіру",
+
+  footerText: "Mistral AI OCR негізінде жұмыс істейді",
+
+  toastChooseFileFirst: "Алдымен файлды таңдаңыз.",
+  toastCopiedToClipboard: "Алмасу буферіне көшірілді",
+  toastCopyFailed: "Көшіру сәтсіз аяқталды",
+  toastCopied: "Көшірілді",
+  toastTextExtracted: "Мәтін шығарылды",
+  toastCantUseFileTitle: "Бұл файлды пайдалану мүмкін емес",
+  toastUnsupportedFileType: "Қолдау көрсетілмейтін файл түрі{type}. Сурет немесе PDF жүктеңіз.",
+  toastFileEmpty: "Бұл файл бос.",
+  toastFileTooLarge: "Файл өлшемі {size} МБ. Максималды өлшем 20 МБ.",
+  toastSomethingWentWrong: "Бірдеңе қате кетті.",
+
+  progressProcessingPages: "Өңделіп жатқан беттер: {pages}",
+  progressPagesDone: "{total} беттің {done} өңделді",
+};
+
+export default kk;

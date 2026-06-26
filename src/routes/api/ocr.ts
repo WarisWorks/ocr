@@ -14,8 +14,7 @@ const MAX_BYTES = 20 * 1024 * 1024; // 20MB
 export const Route = createFileRoute("/api/ocr")({
   server: {
     handlers: {
-      OPTIONS: async () =>
-        new Response(null, { status: 204, headers: CORS_HEADERS }),
+      OPTIONS: async () => new Response(null, { status: 204, headers: CORS_HEADERS }),
 
       POST: async ({ request }) => {
         const apiKey = process.env.MISTRAL_API_KEY;

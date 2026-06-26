@@ -1,0 +1,57 @@
+import type en from "./en";
+
+const tr: Record<keyof typeof en, string> = {
+  appBadge: "Yapay zeka destekli OCR",
+  title: "Her şeyden metin çıkarın",
+  subtitle: "Bir görsel veya PDF bırakın, saniyeler içinde temiz, düzenlenebilir metin elde edin.",
+  uiLanguageLabel: "Arayüz dili",
+
+  uploadTitle: "Yükle",
+  ocrLanguageLabel: "Dil",
+  dropzoneTitle: "Sürükleyip bırakın veya yüklemek için tıklayın",
+  dropzoneSubtitle: "Görsel veya PDF · 20 MB'a kadar",
+  removeFile: "Dosyayı kaldır",
+
+  pdfPagesHint:
+    "Yalnızca seçili sayfaları çıkarmak için bir sayfaya dokunun. Tüm belgeyi çıkarmak için hepsini vurgulu bırakın.",
+  pdfPagesSelected: "{total} sayfadan {selected} seçildi",
+  pdfPagesAll: "{total} sayfanın tümü seçildi",
+  pdfRenderingPreview: "Önizleme oluşturuluyor…",
+  pdfSelectAll: "Tümünü seç",
+
+  extractButton: "Metni çıkar",
+  extractingButton: "Çıkarılıyor…",
+
+  resultTitle: "Sonuç",
+  copyButton: "Kopyala",
+  copiedButton: "Kopyalandı",
+  downloadButton: ".txt",
+  resultPlaceholderLoading: "Dosyanız okunuyor…",
+  resultPlaceholderEmpty: "Çıkarılan metin burada görünecek. Dilediğiniz gibi düzenleyebilirsiniz.",
+  charactersLabel: "{count} karakter",
+
+  historyTitle: "Geçmiş",
+  historyClearAll: "Tümünü temizle",
+  historyEmpty: "Son çıkarımlarınız burada görünecek.",
+  historyLoad: "Yükle",
+  historyCopy: "Kopyala",
+  historyRemove: "Geçmişten kaldır",
+
+  footerText: "Mistral AI OCR ile çalışır",
+
+  toastChooseFileFirst: "Lütfen önce bir dosya seçin.",
+  toastCopiedToClipboard: "Panoya kopyalandı",
+  toastCopyFailed: "Kopyalama başarısız oldu",
+  toastCopied: "Kopyalandı",
+  toastTextExtracted: "Metin çıkarıldı",
+  toastCantUseFileTitle: "Bu dosya kullanılamıyor",
+  toastUnsupportedFileType: "Desteklenmeyen dosya türü{type}. Bir görsel veya PDF yükleyin.",
+  toastFileEmpty: "Bu dosya boş.",
+  toastFileTooLarge: "Dosya {size} MB. Maksimum boyut 20 MB'dır.",
+  toastSomethingWentWrong: "Bir şeyler ters gitti.",
+
+  progressProcessingPages: "İşlenen sayfalar: {pages}",
+  progressPagesDone: "{total} sayfadan {done} işlendi",
+};
+
+export default tr;

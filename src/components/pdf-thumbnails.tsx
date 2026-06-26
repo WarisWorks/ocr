@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 
 type Props = {
   file: File;
@@ -9,62 +11,108 @@ type Props = {
   onPageCount?: (count: number) => void;
 };
 
-type Thumb = { page: number; dataUrl: string };
+const THUMB_WIDTH = 220;
+const MAX_CONCURRENT_RENDERS = 2;
 
+type RenderQueue = { active: number; pending: Array<() => void> };
+
+function acquireSlot(queue: RenderQueue) {
+  return new Promise<void>((resolve) => {
+    if (queue.active < MAX_CONCURRENT_RENDERS) {
+      queue.active++;
+      resolve();
+    } else {
+      queue.pending.push(resolve);
+    }
+  });
+}
+
+function releaseSlot(queue: RenderQueue) {
+  queue.active--;
+  const next = queue.pending.shift();
+  if (next) {
+    queue.active++;
+    next();
+  }
+}
+
+/**
+ * Renders only the thumbnails near the viewport (IntersectionObserver) and
+ * caps concurrent canvas renders, so PDFs with hundreds of pages stay
+ * lightweight to load and smooth to scroll.
+ */
 export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) {
-  const [thumbs, setThumbs] = useState<Thumb[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { t } = useI18n();
+  const [numPages, setNumPages] = useState(0);
+  const [loadingDoc, setLoadingDoc] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const docRef = useRef<PDFDocumentProxy | null>(null);
+  const queueRef = useRef<RenderQueue>({ active: 0, pending: [] });
   const reqId = useRef(0);
 
   useEffect(() => {
     const id = ++reqId.current;
-    setThumbs([]);
+    setNumPages(0);
     setError(null);
-    setLoading(true);
+    setLoadingDoc(true);
+    docRef.current = null;
 
     const run = async () => {
       try {
         const pdfjs = await import("pdfjs-dist");
-        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url"))
-          .default;
+        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
 
         const buf = await file.arrayBuffer();
         if (id !== reqId.current) return;
         const doc = await pdfjs.getDocument({ data: buf }).promise;
-        onPageCount?.(doc.numPages);
-
-        const collected: Thumb[] = [];
-        const maxPages = Math.min(doc.numPages, 30);
-        for (let i = 1; i <= maxPages; i++) {
-          if (id !== reqId.current) return;
-          const page = await doc.getPage(i);
-          const viewport = page.getViewport({ scale: 1 });
-          const scale = 220 / viewport.width;
-          const v = page.getViewport({ scale });
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.ceil(v.width);
-          canvas.height = Math.ceil(v.height);
-          const ctx = canvas.getContext("2d");
-          if (!ctx) continue;
-          await page.render({ canvas, canvasContext: ctx, viewport: v }).promise;
-          collected.push({ page: i, dataUrl: canvas.toDataURL("image/png") });
-          if (id === reqId.current) setThumbs([...collected]);
+        if (id !== reqId.current) {
+          void doc.cleanup();
+          return;
         }
+        docRef.current = doc;
+        setNumPages(doc.numPages);
+        onPageCount?.(doc.numPages);
       } catch (e) {
         if (id === reqId.current) {
-          setError(e instanceof Error ? e.message : "Failed to render PDF");
+          setError(e instanceof Error ? e.message : "Failed to load PDF");
         }
       } finally {
-        if (id === reqId.current) setLoading(false);
+        if (id === reqId.current) setLoadingDoc(false);
       }
     };
     void run();
     return () => {
       reqId.current++;
+      const doc = docRef.current;
+      if (doc) void doc.cleanup();
     };
   }, [file, onPageCount]);
+
+  const renderPage = useMemo(
+    () =>
+      async (pageNumber: number): Promise<string> => {
+        const doc = docRef.current;
+        if (!doc) throw new Error("PDF not loaded");
+        await acquireSlot(queueRef.current);
+        try {
+          const page = await doc.getPage(pageNumber);
+          const viewport = page.getViewport({ scale: 1 });
+          const scale = THUMB_WIDTH / viewport.width;
+          const v = page.getViewport({ scale });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.ceil(v.width);
+          canvas.height = Math.ceil(v.height);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Canvas unsupported");
+          await page.render({ canvas, canvasContext: ctx, viewport: v }).promise;
+          return canvas.toDataURL("image/png");
+        } finally {
+          releaseSlot(queueRef.current);
+        }
+      },
+    [],
+  );
 
   const toggle = (page: number) => {
     if (selected.includes(page)) {
@@ -86,9 +134,11 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
-          {thumbs.length > 0
-            ? `${selected.length === 0 ? "All" : selected.length} of ${thumbs.length} page${thumbs.length === 1 ? "" : "s"} selected`
-            : "Rendering preview…"}
+          {numPages > 0
+            ? selected.length === 0
+              ? t("pdfPagesAll", { total: numPages })
+              : t("pdfPagesSelected", { selected: selected.length, total: numPages })
+            : t("pdfRenderingPreview")}
         </span>
         {selected.length > 0 && (
           <button
@@ -96,43 +146,95 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
             onClick={() => onChange([])}
             className="text-primary hover:underline"
           >
-            Select all
+            {t("pdfSelectAll")}
           </button>
         )}
       </div>
 
       <div className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto rounded-2xl border bg-background/40 p-2 sm:grid-cols-4">
-        {loading && thumbs.length === 0 && (
+        {loadingDoc && numPages === 0 && (
           <div className="col-span-full flex items-center justify-center py-10 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
           </div>
         )}
-        {thumbs.map((t) => {
-          const isOn = selected.length === 0 || selected.includes(t.page);
+        {Array.from({ length: numPages }, (_, i) => i + 1).map((page) => {
+          const isOn = selected.length === 0 || selected.includes(page);
           return (
-            <button
-              key={t.page}
-              type="button"
-              onClick={() => toggle(t.page)}
-              className={cn(
-                "group relative overflow-hidden rounded-xl border-2 bg-white transition-all",
-                isOn
-                  ? "border-primary shadow-sm"
-                  : "border-transparent opacity-50 hover:opacity-80",
-              )}
-            >
-              <img
-                src={t.dataUrl}
-                alt={`Page ${t.page}`}
-                className="block h-auto w-full"
-              />
-              <span className="absolute bottom-1 right-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
-                {t.page}
-              </span>
-            </button>
+            <ThumbCell
+              key={page}
+              page={page}
+              isOn={isOn}
+              onToggle={toggle}
+              renderPage={renderPage}
+            />
           );
         })}
       </div>
     </div>
   );
 }
+
+type ThumbCellProps = {
+  page: number;
+  isOn: boolean;
+  onToggle: (page: number) => void;
+  renderPage: (page: number) => Promise<string>;
+};
+
+const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: ThumbCellProps) {
+  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible || dataUrl) return;
+    let cancelled = false;
+    renderPage(page)
+      .then((url) => {
+        if (!cancelled) setDataUrl(url);
+      })
+      .catch(() => {
+        /* swallow individual page render errors, keep placeholder */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [visible, dataUrl, page, renderPage]);
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={() => onToggle(page)}
+      className={cn(
+        "group relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border-2 bg-white transition-all",
+        isOn ? "border-primary shadow-sm" : "border-transparent opacity-50 hover:opacity-80",
+      )}
+    >
+      {dataUrl ? (
+        <img src={dataUrl} alt={`Page ${page}`} className="block h-full w-full object-contain" />
+      ) : (
+        <Loader2 className="size-4 animate-spin text-muted-foreground" />
+      )}
+      <span className="absolute bottom-1 right-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
+        {page}
+      </span>
+    </button>
+  );
+});
