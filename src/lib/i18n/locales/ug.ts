@@ -36,6 +36,28 @@ const ug: Record<keyof typeof en, string> = {
   historyLoad: "يۈكلەش",
   historyCopy: "كۆچۈرۈش",
   historyRemove: "تارىختىن چىقىرىۋېتىش",
+  historyPreview: "ئالدىن كۆرۈش",
+  historySave: "ساقلاش",
+  historySaved: "تارىخ يېڭىلاندى",
+  historyNoteLabel: "ئىزاھات",
+  historyNotePlaceholder: "ئىزاھات قوشۇڭ…",
+  historyViewAll: "بارلىق تارىخنى كۆرۈش",
+  historyPageTitle: "ساقلانغان تارىخ",
+  historyPageSubtitle:
+    "ئاجرىتىپ چىققان بارلىق تېكىستلىرىڭىزنى كۆرۈڭ، ئىزدەڭ، تەھرىرلەڭ ۋە ھەمبەھىرلەڭ.",
+  historySearchPlaceholder: "ھۆججەت ئاتى، تېكىست ياكى ئىزاھات بويىچە ئىزدەش…",
+  historyBackHome: "OCR گە قايتىش",
+  historyNoResults: "ئىزدىشىڭىزگە ماس تارىخ تېپىلمىدى.",
+
+  detectedLanguageLabel: "{confidence}% {name}",
+
+  shareButton: "ھەمبەھىرلەش",
+  shareVia: "ئارقىلىق ھەمبەھىرلەش",
+  shareWhatsApp: "WhatsApp",
+  shareTelegram: "Telegram",
+  shareTwitter: "X (Twitter)",
+  shareFacebook: "Facebook",
+  shareEmail: "ئېلخەت",
 
   footerText: "Mistral AI OCR تەرىپىدىن قوللىنىدۇ",
   themeSwitchToLight: "يورۇق ھالەتكە ئالماشتۇرۇش",

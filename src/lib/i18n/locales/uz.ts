@@ -37,6 +37,28 @@ const uz: Record<keyof typeof en, string> = {
   historyLoad: "Yuklash",
   historyCopy: "Nusxalash",
   historyRemove: "Tarixdan olib tashlash",
+  historyPreview: "Ko‘rib chiqish",
+  historySave: "Saqlash",
+  historySaved: "Tarix yangilandi",
+  historyNoteLabel: "Izoh",
+  historyNotePlaceholder: "Izoh qo‘shish…",
+  historyViewAll: "Barcha tarixni ko‘rish",
+  historyPageTitle: "Saqlangan tarix",
+  historyPageSubtitle:
+    "Ajratib olgan barcha matnlaringizni ko‘ring, qidiring, tahrirlang va ulashing.",
+  historySearchPlaceholder: "Fayl nomi, matn yoki izoh bo‘yicha qidirish…",
+  historyBackHome: "OCR ga qaytish",
+  historyNoResults: "Qidiruvingizga mos tarix topilmadi.",
+
+  detectedLanguageLabel: "{confidence}% {name}",
+
+  shareButton: "Ulashish",
+  shareVia: "Orqali ulashish",
+  shareWhatsApp: "WhatsApp",
+  shareTelegram: "Telegram",
+  shareTwitter: "X (Twitter)",
+  shareFacebook: "Facebook",
+  shareEmail: "Email",
 
   footerText: "Mistral AI OCR asosida ishlaydi",
   themeSwitchToLight: "Yorug‘ rejimga o‘tish",
