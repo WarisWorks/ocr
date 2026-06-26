@@ -89,6 +89,7 @@ const LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "ko", label: "Korean" },
   { value: "ru", label: "Russian" },
   { value: "hi", label: "Hindi" },
+  { value: "ug", label: "Uyghur" },
 ];
 
 const HISTORY_KEY = "lumen-ocr-history";
@@ -103,6 +104,8 @@ function OcrPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [selectedPages, setSelectedPages] = useState<number[]>([]);
+  const [pageCount, setPageCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -131,9 +134,39 @@ function OcrPage() {
     [file],
   );
 
+  const validateFile = (f: File): string | null => {
+    const name = f.name.toLowerCase();
+    const type = f.type;
+    const extOk = ACCEPTED_EXTENSIONS.some((ext) => name.endsWith(ext));
+    const typeOk =
+      ACCEPTED_EXACT.includes(type) ||
+      ACCEPTED_PREFIXES.some((p) => type.startsWith(p));
+    if (!extOk && !typeOk) {
+      return `Unsupported file type${type ? ` (${type})` : ""}. Upload an image or PDF.`;
+    }
+    if (f.size === 0) return "This file is empty.";
+    if (f.size > MAX_BYTES) {
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      return `File is ${mb} MB. Maximum size is 20 MB.`;
+    }
+    return null;
+  };
+
   const onSelectFile = (f: File | null) => {
     setError(null);
     setText("");
+    setSelectedPages([]);
+    setPageCount(0);
+    if (!f) {
+      setFile(null);
+      return;
+    }
+    const problem = validateFile(f);
+    if (problem) {
+      toast.error("Can't use this file", { description: problem });
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     setFile(f);
   };
 
