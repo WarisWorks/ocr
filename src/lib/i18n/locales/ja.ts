@@ -38,6 +38,13 @@ const ja: Record<keyof typeof en, string> = {
   historyRemove: "履歴から削除",
 
   footerText: "Mistral AI OCR提供",
+  themeSwitchToLight: "ライトモードに切り替え",
+  themeSwitchToDark: "ダークモードに切り替え",
+  socialInstagram: "Instagram",
+  socialTwitter: "X（Twitter）",
+  socialYoutube: "YouTube",
+  socialWebsite: "ウェブサイト",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "まずファイルを選択してください。",
   toastCopiedToClipboard: "クリップボードにコピーしました",

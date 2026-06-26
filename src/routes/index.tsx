@@ -29,6 +29,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { PdfThumbnails } from "@/components/pdf-thumbnails";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { AppFooter } from "@/components/app-footer";
 import { useI18n } from "@/lib/i18n";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -358,7 +360,8 @@ function OcrPage() {
     <div className="min-h-screen w-full">
       <Toaster richColors position="top-center" />
       <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
-        <div className="mb-4 flex justify-end">
+        <div className="mb-4 flex justify-end gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <header className="mb-10 text-center sm:mb-14">
@@ -638,9 +641,7 @@ function OcrPage() {
           )}
         </section>
 
-        <footer className="mt-10 text-center text-xs text-muted-foreground">
-          {t("footerText")}
-        </footer>
+        <AppFooter />
       </div>
     </div>
   );

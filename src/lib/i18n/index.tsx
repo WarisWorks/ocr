@@ -59,6 +59,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dir = dir;
+    document.documentElement.classList.toggle("alkatip-basma", locale === "ug");
   }, [locale, dir]);
 
   const setLocale = (next: Locale) => {

@@ -38,6 +38,13 @@ const ug: Record<keyof typeof en, string> = {
   historyRemove: "تارىختىن چىقىرىۋېتىش",
 
   footerText: "Mistral AI OCR تەرىپىدىن قوللىنىدۇ",
+  themeSwitchToLight: "يورۇق ھالەتكە ئالماشتۇرۇش",
+  themeSwitchToDark: "قاراڭغۇ ھالەتكە ئالماشتۇرۇش",
+  socialInstagram: "Instagram",
+  socialTwitter: "X (Twitter)",
+  socialYoutube: "YouTube",
+  socialWebsite: "تور بەت",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "ئالدى بىلەن بىر ھۆججەت تالاڭ.",
   toastCopiedToClipboard: "چاپلاش تاختىسىغا كۆچۈرۈلدى",

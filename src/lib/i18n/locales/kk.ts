@@ -38,6 +38,13 @@ const kk: Record<keyof typeof en, string> = {
   historyRemove: "Тарихтан өшіру",
 
   footerText: "Mistral AI OCR негізінде жұмыс істейді",
+  themeSwitchToLight: "Жарық режимге ауысу",
+  themeSwitchToDark: "Қараңғы режимге ауысу",
+  socialInstagram: "Instagram",
+  socialTwitter: "X (Twitter)",
+  socialYoutube: "YouTube",
+  socialWebsite: "Веб-сайт",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "Алдымен файлды таңдаңыз.",
   toastCopiedToClipboard: "Алмасу буферіне көшірілді",

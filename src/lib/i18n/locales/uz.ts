@@ -39,6 +39,13 @@ const uz: Record<keyof typeof en, string> = {
   historyRemove: "Tarixdan olib tashlash",
 
   footerText: "Mistral AI OCR asosida ishlaydi",
+  themeSwitchToLight: "Yorug‘ rejimga o‘tish",
+  themeSwitchToDark: "Qorong‘i rejimga o‘tish",
+  socialInstagram: "Instagram",
+  socialTwitter: "X (Twitter)",
+  socialYoutube: "YouTube",
+  socialWebsite: "Veb-sayt",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "Avval faylni tanlang.",
   toastCopiedToClipboard: "Vazifalar buferiga nusxalandi",

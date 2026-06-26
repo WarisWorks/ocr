@@ -38,6 +38,13 @@ const tr: Record<keyof typeof en, string> = {
   historyRemove: "Geçmişten kaldır",
 
   footerText: "Mistral AI OCR ile çalışır",
+  themeSwitchToLight: "Açık moda geç",
+  themeSwitchToDark: "Koyu moda geç",
+  socialInstagram: "Instagram",
+  socialTwitter: "X (Twitter)",
+  socialYoutube: "YouTube",
+  socialWebsite: "Web sitesi",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "Lütfen önce bir dosya seçin.",
   toastCopiedToClipboard: "Panoya kopyalandı",
