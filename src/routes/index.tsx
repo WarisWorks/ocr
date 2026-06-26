@@ -388,14 +388,20 @@ function OcrPage() {
                 />
               </div>
             )}
-            {previewUrl && isPdf && (
-              <div className="mt-4 overflow-hidden rounded-2xl border bg-background/40">
-                <object
-                  data={previewUrl}
-                  type="application/pdf"
-                  className="h-72 w-full"
-                  aria-label="PDF preview"
+            {file && isPdf && (
+              <div className="mt-4">
+                <PdfThumbnails
+                  file={file}
+                  selected={selectedPages}
+                  onChange={setSelectedPages}
+                  onPageCount={setPageCount}
                 />
+                {pageCount > 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Tap a page to extract only selected pages. Leave all
+                    highlighted to extract the entire document.
+                  </p>
+                )}
               </div>
             )}
 
