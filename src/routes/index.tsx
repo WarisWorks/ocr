@@ -26,6 +26,25 @@ import {
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
+import { PdfThumbnails } from "@/components/pdf-thumbnails";
+
+const MAX_BYTES = 20 * 1024 * 1024;
+const ACCEPTED_PREFIXES = ["image/"];
+const ACCEPTED_EXACT = ["application/pdf"];
+const ACCEPTED_EXTENSIONS = [
+  ".pdf",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".gif",
+  ".bmp",
+  ".tiff",
+  ".tif",
+  ".heic",
+  ".heif",
+  ".avif",
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -70,6 +89,7 @@ const LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "ko", label: "Korean" },
   { value: "ru", label: "Russian" },
   { value: "hi", label: "Hindi" },
+  { value: "ug", label: "Uyghur" },
 ];
 
 const HISTORY_KEY = "lumen-ocr-history";
@@ -84,6 +104,8 @@ function OcrPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [selectedPages, setSelectedPages] = useState<number[]>([]);
+  const [pageCount, setPageCount] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -112,9 +134,39 @@ function OcrPage() {
     [file],
   );
 
+  const validateFile = (f: File): string | null => {
+    const name = f.name.toLowerCase();
+    const type = f.type;
+    const extOk = ACCEPTED_EXTENSIONS.some((ext) => name.endsWith(ext));
+    const typeOk =
+      ACCEPTED_EXACT.includes(type) ||
+      ACCEPTED_PREFIXES.some((p) => type.startsWith(p));
+    if (!extOk && !typeOk) {
+      return `Unsupported file type${type ? ` (${type})` : ""}. Upload an image or PDF.`;
+    }
+    if (f.size === 0) return "This file is empty.";
+    if (f.size > MAX_BYTES) {
+      const mb = (f.size / (1024 * 1024)).toFixed(1);
+      return `File is ${mb} MB. Maximum size is 20 MB.`;
+    }
+    return null;
+  };
+
   const onSelectFile = (f: File | null) => {
     setError(null);
     setText("");
+    setSelectedPages([]);
+    setPageCount(0);
+    if (!f) {
+      setFile(null);
+      return;
+    }
+    const problem = validateFile(f);
+    if (problem) {
+      toast.error("Can't use this file", { description: problem });
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
     setFile(f);
   };
 
@@ -137,6 +189,10 @@ function OcrPage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("language", language);
+      if (isPdf && selectedPages.length > 0) {
+        // Mistral OCR uses 0-based page indices
+        fd.append("pages", selectedPages.map((p) => p - 1).join(","));
+      }
       const res = await fetch("/api/ocr", { method: "POST", body: fd });
       const data = (await res.json()) as { text?: string; error?: string };
       if (!res.ok) {
@@ -332,14 +388,20 @@ function OcrPage() {
                 />
               </div>
             )}
-            {previewUrl && isPdf && (
-              <div className="mt-4 overflow-hidden rounded-2xl border bg-background/40">
-                <object
-                  data={previewUrl}
-                  type="application/pdf"
-                  className="h-72 w-full"
-                  aria-label="PDF preview"
+            {file && isPdf && (
+              <div className="mt-4">
+                <PdfThumbnails
+                  file={file}
+                  selected={selectedPages}
+                  onChange={setSelectedPages}
+                  onPageCount={setPageCount}
                 />
+                {pageCount > 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Tap a page to extract only selected pages. Leave all
+                    highlighted to extract the entire document.
+                  </p>
+                )}
               </div>
             )}
 

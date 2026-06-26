@@ -32,6 +32,13 @@ export const Route = createFileRoute("/api/ocr")({
 
         const file = form.get("file");
         const language = (form.get("language") as string | null) ?? "auto";
+        const pagesParam = form.get("pages") as string | null;
+        const selectedPages = pagesParam
+          ? pagesParam
+              .split(",")
+              .map((p) => Number.parseInt(p.trim(), 10))
+              .filter((n) => Number.isInteger(n) && n >= 0)
+          : null;
 
         if (!(file instanceof File)) {
           return json({ error: "No file uploaded." }, 400);
@@ -70,6 +77,9 @@ export const Route = createFileRoute("/api/ocr")({
               model: "mistral-ocr-latest",
               document,
               include_image_base64: false,
+              ...(isPdf && selectedPages && selectedPages.length > 0
+                ? { pages: selectedPages }
+                : {}),
             }),
           });
 
