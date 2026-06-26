@@ -36,6 +36,13 @@ const en = {
   historyRemove: "Remove from history",
 
   footerText: "Powered by Mistral AI OCR",
+  themeSwitchToLight: "Switch to light mode",
+  themeSwitchToDark: "Switch to dark mode",
+  socialInstagram: "Instagram",
+  socialTwitter: "X (Twitter)",
+  socialYoutube: "YouTube",
+  socialWebsite: "Website",
+  socialKofi: "Ko-fi",
 
   toastChooseFileFirst: "Please choose a file first.",
   toastCopiedToClipboard: "Copied to clipboard",
