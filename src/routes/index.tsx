@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -31,7 +32,18 @@ import { PdfThumbnails } from "@/components/pdf-thumbnails";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AppFooter } from "@/components/app-footer";
+import { ShareMenu } from "@/components/share-menu";
+import { HistoryCard } from "@/components/history-card";
 import { useI18n } from "@/lib/i18n";
+import { detectLanguage, type DetectedLanguage } from "@/lib/lang-detect";
+import {
+  loadHistory,
+  addHistoryItem,
+  updateHistoryItem,
+  removeHistoryItem,
+  clearHistoryItems,
+  type HistoryItem,
+} from "@/lib/history";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ACCEPTED_PREFIXES = ["image/"];
@@ -70,15 +82,6 @@ export const Route = createFileRoute("/")({
   component: OcrPage,
 });
 
-type HistoryItem = {
-  id: string;
-  fileName: string;
-  fileType: string;
-  language: string;
-  text: string;
-  createdAt: number;
-};
-
 const LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "auto", label: "Auto-detect" },
   { value: "en", label: "English" },
@@ -100,8 +103,6 @@ const LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "ug", label: "Uyghur" },
 ];
 
-const HISTORY_KEY = "lumen-ocr-history";
-
 type PageStatus = "queued" | "processing" | "done" | "error";
 
 const PAGE_CONCURRENCY = 3;
@@ -115,6 +116,7 @@ function OcrPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [detectedLanguage, setDetectedLanguage] = useState<DetectedLanguage | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [copied, setCopied] = useState(false);
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
@@ -124,12 +126,7 @@ function OcrPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(HISTORY_KEY);
-      if (raw) setHistory(JSON.parse(raw) as HistoryItem[]);
-    } catch {
-      /* ignore */
-    }
+    setHistory(loadHistory());
   }, []);
 
   useEffect(() => {
@@ -181,6 +178,7 @@ function OcrPage() {
   const onSelectFile = (f: File | null) => {
     setError(null);
     setText("");
+    setDetectedLanguage(null);
     setSelectedPages([]);
     setPageCount(0);
     setPageStatuses({});
@@ -263,6 +261,7 @@ function OcrPage() {
     setLoading(true);
     setError(null);
     setText("");
+    setDetectedLanguage(null);
     setPageStatuses({});
     setTotalPagesToProcess(0);
     try {
@@ -278,21 +277,18 @@ function OcrPage() {
         extracted = await ocrSinglePage(file, onlyPage);
       }
       setText(extracted);
-      const item: HistoryItem = {
-        id: crypto.randomUUID(),
-        fileName: file.name,
-        fileType: file.type || (isPdf ? "application/pdf" : "image"),
-        language,
-        text: extracted,
-        createdAt: Date.now(),
-      };
-      const next = [item, ...history].slice(0, 20);
-      setHistory(next);
-      try {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
+      const detected = detectLanguage(extracted);
+      setDetectedLanguage(detected);
+      setHistory((prev) =>
+        addHistoryItem(prev, {
+          fileName: file.name,
+          fileType: file.type || (isPdf ? "application/pdf" : "image"),
+          language,
+          text: extracted,
+          detectedLanguage: detected,
+          createdAt: Date.now(),
+        }),
+      );
       toast.success(t("toastTextExtracted"));
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("toastSomethingWentWrong");
@@ -337,24 +333,12 @@ function OcrPage() {
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const removeHistory = (id: string) => {
-    const next = history.filter((h) => h.id !== id);
-    setHistory(next);
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
+  const removeHistory = (id: string) => setHistory((prev) => removeHistoryItem(prev, id));
 
-  const clearHistory = () => {
-    setHistory([]);
-    try {
-      localStorage.removeItem(HISTORY_KEY);
-    } catch {
-      /* ignore */
-    }
-  };
+  const clearHistory = () => setHistory(clearHistoryItems());
+
+  const saveHistory = (id: string, changes: { text: string; note: string }) =>
+    setHistory((prev) => updateHistoryItem(prev, id, changes));
 
   return (
     <div className="min-h-screen w-full">
@@ -546,6 +530,7 @@ function OcrPage() {
                   <Download className="size-4" />
                   {t("downloadButton")}
                 </Button>
+                <ShareMenu text={text} title={file?.name} disabled={!text} />
               </div>
             </div>
 
@@ -555,9 +540,19 @@ function OcrPage() {
               placeholder={loading ? t("resultPlaceholderLoading") : t("resultPlaceholderEmpty")}
               className="min-h-[320px] resize-y rounded-2xl bg-background/50 text-sm leading-relaxed"
             />
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t("charactersLabel", { count: text.length.toLocaleString() })}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">
+                {t("charactersLabel", { count: text.length.toLocaleString() })}
+              </p>
+              {detectedLanguage && (
+                <Badge variant="secondary" className="rounded-full">
+                  {t("detectedLanguageLabel", {
+                    confidence: detectedLanguage.confidence,
+                    name: detectedLanguage.name,
+                  })}
+                </Badge>
+              )}
+            </div>
           </section>
         </div>
 
@@ -569,17 +564,25 @@ function OcrPage() {
               <h2 className="text-base font-semibold">{t("historyTitle")}</h2>
               <span className="text-xs text-muted-foreground">({history.length})</span>
             </div>
-            {history.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearHistory}
-                className="h-8 rounded-lg text-xs"
+            <div className="flex items-center gap-2">
+              <Link
+                to="/history"
+                className="text-xs font-medium text-muted-foreground hover:text-foreground"
               >
-                <Trash2 className="size-3.5" />
-                {t("historyClearAll")}
-              </Button>
-            )}
+                {t("historyViewAll")}
+              </Link>
+              {history.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={clearHistory}
+                  className="h-8 rounded-lg text-xs"
+                >
+                  <Trash2 className="size-3.5" />
+                  {t("historyClearAll")}
+                </Button>
+              )}
+            </div>
           </div>
 
           {history.length === 0 ? (
@@ -588,54 +591,14 @@ function OcrPage() {
             </p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
-              {history.map((h) => (
-                <li
+              {history.slice(0, 8).map((h) => (
+                <HistoryCard
                   key={h.id}
-                  className="group rounded-2xl border bg-background/40 p-4 transition-colors hover:bg-background/70"
-                >
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{h.fileName}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(h.createdAt).toLocaleString()} · {h.language}
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 opacity-0 transition-opacity group-hover:opacity-100"
-                      onClick={() => removeHistory(h.id)}
-                      aria-label={t("historyRemove")}
-                    >
-                      <X className="size-3.5" />
-                    </Button>
-                  </div>
-                  <p className="line-clamp-3 text-xs text-muted-foreground">
-                    {h.text || "(empty)"}
-                  </p>
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-8 rounded-lg text-xs"
-                      onClick={() => setText(h.text)}
-                    >
-                      {t("historyLoad")}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 rounded-lg text-xs"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(h.text);
-                        toast.success(t("toastCopied"));
-                      }}
-                    >
-                      <Copy className="size-3.5" />
-                      {t("historyCopy")}
-                    </Button>
-                  </div>
-                </li>
+                  item={h}
+                  onLoad={setText}
+                  onRemove={removeHistory}
+                  onSave={saveHistory}
+                />
               ))}
             </ul>
           )}
