@@ -189,6 +189,10 @@ function OcrPage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("language", language);
+      if (isPdf && selectedPages.length > 0) {
+        // Mistral OCR uses 0-based page indices
+        fd.append("pages", selectedPages.map((p) => p - 1).join(","));
+      }
       const res = await fetch("/api/ocr", { method: "POST", body: fd });
       const data = (await res.json()) as { text?: string; error?: string };
       if (!res.ok) {
