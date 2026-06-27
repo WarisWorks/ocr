@@ -51,16 +51,24 @@ function persist(items: HistoryItem[]) {
 export function addHistoryItem(
   items: HistoryItem[],
   entry: Omit<HistoryItem, "id" | "note" | "updatedAt">,
-): HistoryItem[] {
+): { items: HistoryItem[]; item: HistoryItem } {
   const item: HistoryItem = {
     ...entry,
     id: crypto.randomUUID(),
     note: "",
     updatedAt: entry.createdAt,
   };
-  const next = [item, ...items].slice(0, MAX_HISTORY_ITEMS);
-  persist(next);
-  return next;
+  const next = [item, ...items];
+  const trimmed = next.slice(0, MAX_HISTORY_ITEMS);
+  // Drop thumbnails for items that fell off the end.
+  if (next.length > trimmed.length) {
+    const kept = new Set(trimmed.map((i) => i.id));
+    next.slice(trimmed.length).forEach((dropped) => {
+      if (!kept.has(dropped.id)) void deleteThumbnail(dropped.id);
+    });
+  }
+  persist(trimmed);
+  return { items: trimmed, item };
 }
 
 export function updateHistoryItem(
@@ -76,6 +84,7 @@ export function updateHistoryItem(
 export function removeHistoryItem(items: HistoryItem[], id: string): HistoryItem[] {
   const next = items.filter((h) => h.id !== id);
   persist(next);
+  void deleteThumbnail(id);
   return next;
 }
 
@@ -85,5 +94,6 @@ export function clearHistoryItems(): HistoryItem[] {
   } catch {
     /* ignore */
   }
+  void clearThumbnails();
   return [];
 }
