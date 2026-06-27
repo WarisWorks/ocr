@@ -6,6 +6,20 @@ const kk: Record<keyof typeof en, string> = {
   subtitle: "Сурет немесе PDF тастаңыз да, бірнеше секундта таза, өңделетін мәтін алыңыз.",
   uiLanguageLabel: "Интерфейс тілі",
 
+  // Navigation
+  navHome: "Басты бет",
+  navHistory: "Тарих",
+  navOpenMenu: "Мәзірді ашу",
+  navCloseMenu: "Мәзірді жабу",
+
+  // Camera
+  cameraButton: "Камера",
+  cameraTitle: "Сурет түсіру",
+  cameraPermissionDenied: "Камераға кіруге рұқсат берілмеді. Браузер параметрлерінде камераға кіруге рұқсат беріңіз.",
+  cameraNotFound: "Бұл құрылғыда камера табылмады.",
+  cameraError: "Камераға қол жеткізу мүмкін болмады. Қайталап көріңіз.",
+  cameraTryAgain: "Қайталау",
+
   uploadTitle: "Жүктеу",
   ocrLanguageLabel: "Тіл",
   dropzoneTitle: "Сүйреп апарыңыз немесе жүктеу үшін басыңыз",

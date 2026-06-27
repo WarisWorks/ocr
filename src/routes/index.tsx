@@ -29,11 +29,10 @@ import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { PdfThumbnails } from "@/components/pdf-thumbnails";
-import { LanguageSwitcher } from "@/components/language-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { AppFooter } from "@/components/app-footer";
 import { ShareMenu } from "@/components/share-menu";
 import { HistoryCard } from "@/components/history-card";
+import { CameraCapture } from "@/components/camera-capture";
 import { useI18n } from "@/lib/i18n";
 import { detectLanguage, type DetectedLanguage } from "@/lib/lang-detect";
 import {
@@ -347,37 +346,34 @@ function OcrPage() {
     setHistory((prev) => updateHistoryItem(prev, id, changes));
 
   return (
-    <div className="min-h-screen w-full">
+    <div className="w-full">
       <Toaster richColors position="top-center" />
-      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:py-20">
-        <div className="mb-4 flex justify-end gap-1">
-          <ThemeToggle />
-          <LanguageSwitcher />
-        </div>
-        <header className="mb-10 text-center sm:mb-14">
-          <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-accent px-4 py-1.5 text-xs font-medium text-accent-foreground">
-            <Sparkles className="size-3.5" />
+      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:py-14">
+        <header className="mb-8 text-center sm:mb-10">
+          <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-accent px-3 py-1 text-xs font-medium text-accent-foreground sm:mb-5 sm:px-4 sm:py-1.5">
+            <Sparkles className="size-3 sm:size-3.5" />
             {t("appBadge")}
           </div>
-          <h1 className="text-balance text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {t("title")}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-pretty text-sm text-muted-foreground sm:text-base">
+          <p className="mx-auto mt-2 max-w-xl text-pretty text-sm text-muted-foreground sm:mt-3 sm:text-base">
             {t("subtitle")}
           </p>
         </header>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           {/* Upload card */}
-          <section className="glass rounded-2xl p-5 sm:p-7">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <h2 className="text-base font-semibold">{t("uploadTitle")}</h2>
+          <section className="glass rounded-2xl p-4 sm:p-6 lg:p-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
+              <h2 className="text-sm font-semibold sm:text-base">{t("uploadTitle")}</h2>
               <div className="flex items-center gap-2">
+                <CameraCapture onCapture={onSelectFile} disabled={loading} />
                 <Label htmlFor="lang" className="sr-only">
                   {t("ocrLanguageLabel")}
                 </Label>
                 <Select value={language} onValueChange={setLanguage}>
-                  <SelectTrigger id="lang" className="h-9 w-[160px] rounded-xl">
+                  <SelectTrigger id="lang" className="h-8 w-[120px] rounded-xl text-xs sm:h-9 sm:w-[160px] sm:text-sm">
                     <SelectValue placeholder={t("ocrLanguageLabel")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -400,7 +396,7 @@ function OcrPage() {
               onDrop={handleDrop}
               onClick={() => inputRef.current?.click()}
               className={cn(
-                "relative flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-6 text-center transition-colors",
+                "relative flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-4 text-center transition-colors sm:min-h-[220px] sm:p-6",
                 dragOver ? "border-primary bg-primary/5" : "border-border hover:bg-accent/40",
               )}
             >
@@ -408,23 +404,24 @@ function OcrPage() {
                 ref={inputRef}
                 type="file"
                 accept="image/*,application/pdf"
+                capture="environment"
                 className="hidden"
                 onChange={(e) => onSelectFile(e.target.files?.[0] ?? null)}
               />
-              <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Upload className="size-5" />
+              <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:size-12">
+                <Upload className="size-4 sm:size-5" />
               </div>
-              <p className="mt-4 text-sm font-medium">{t("dropzoneTitle")}</p>
+              <p className="mt-3 text-sm font-medium sm:mt-4">{t("dropzoneTitle")}</p>
               <p className="mt-1 text-xs text-muted-foreground">{t("dropzoneSubtitle")}</p>
             </div>
 
             {file && (
-              <div className="mt-4 flex items-center gap-3 rounded-xl border bg-muted/50 p-3">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                  {isPdf ? <FileText className="size-5" /> : <ImageIcon className="size-5" />}
+              <div className="mt-3 flex items-center gap-2 rounded-xl border bg-muted/50 p-2.5 sm:mt-4 sm:gap-3 sm:p-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground sm:size-10">
+                  {isPdf ? <FileText className="size-4 sm:size-5" /> : <ImageIcon className="size-4 sm:size-5" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{file.name}</p>
+                  <p className="truncate text-xs font-medium sm:text-sm">{file.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {(file.size / 1024).toFixed(1)} KB
                   </p>
@@ -432,6 +429,7 @@ function OcrPage() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  className="size-8 shrink-0 sm:size-9"
                   onClick={(e) => {
                     e.stopPropagation();
                     clearAll();
@@ -444,12 +442,12 @@ function OcrPage() {
             )}
 
             {previewUrl && !isPdf && (
-              <div className="mt-4 overflow-hidden rounded-xl border bg-muted/50">
-                <img src={previewUrl} alt="Preview" className="max-h-72 w-full object-contain" />
+              <div className="mt-3 overflow-hidden rounded-xl border bg-muted/50 sm:mt-4">
+                <img src={previewUrl} alt="Preview" className="max-h-56 w-full object-contain sm:max-h-72" />
               </div>
             )}
             {file && isPdf && (
-              <div className="mt-4">
+              <div className="mt-3 sm:mt-4">
                 <PdfThumbnails
                   file={file}
                   selected={selectedPages}
@@ -463,7 +461,7 @@ function OcrPage() {
             )}
 
             {loading && totalPagesToProcess > 0 && (
-              <div className="mt-4 space-y-2 rounded-xl border bg-muted/50 p-3">
+              <div className="mt-3 space-y-2 rounded-xl border bg-muted/50 p-2.5 sm:mt-4 sm:p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span>
                     {t("progressPagesDone", {
@@ -484,21 +482,21 @@ function OcrPage() {
               </div>
             )}
 
-            <div className="mt-5 flex gap-3">
+            <div className="mt-4 flex gap-2 sm:mt-5 sm:gap-3">
               <Button
                 onClick={runOcr}
                 disabled={!file || loading}
-                className="h-11 flex-1 rounded-xl"
+                className="h-10 flex-1 rounded-xl text-sm sm:h-11 sm:text-base"
               >
                 {loading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    {t("extractingButton")}
+                    <span className="ml-2">{t("extractingButton")}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="size-4" />
-                    {t("extractButton")}
+                    <span className="ml-2">{t("extractButton")}</span>
                   </>
                 )}
               </Button>
@@ -512,29 +510,29 @@ function OcrPage() {
           </section>
 
           {/* Result card */}
-          <section className="glass rounded-2xl p-5 sm:p-7">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold">{t("resultTitle")}</h2>
-              <div className="flex items-center gap-2">
+          <section className="glass rounded-2xl p-4 sm:p-6 lg:p-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+              <h2 className="text-sm font-semibold sm:text-base">{t("resultTitle")}</h2>
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 rounded-xl"
+                  className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:gap-2 sm:px-3 sm:text-sm"
                   onClick={copyText}
                   disabled={!text}
                 >
-                  {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-                  {copied ? t("copiedButton") : t("copyButton")}
+                  {copied ? <Check className="size-3.5 sm:size-4" /> : <Copy className="size-3.5 sm:size-4" />}
+                  <span className="hidden xs:inline">{copied ? t("copiedButton") : t("copyButton")}</span>
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 rounded-xl"
+                  className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:gap-2 sm:px-3 sm:text-sm"
                   onClick={downloadTxt}
                   disabled={!text}
                 >
-                  <Download className="size-4" />
-                  {t("downloadButton")}
+                  <Download className="size-3.5 sm:size-4" />
+                  <span className="hidden xs:inline">{t("downloadButton")}</span>
                 </Button>
                 <ShareMenu text={text} title={file?.name} disabled={!text} />
               </div>
@@ -544,14 +542,14 @@ function OcrPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={loading ? t("resultPlaceholderLoading") : t("resultPlaceholderEmpty")}
-              className="min-h-[320px] resize-y rounded-xl bg-background text-sm leading-relaxed"
+              className="min-h-60 resize-y rounded-xl bg-background text-sm leading-relaxed sm:min-h-80"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
                 {t("charactersLabel", { count: text.length.toLocaleString() })}
               </p>
               {detectedLanguage && (
-                <Badge variant="secondary" className="rounded-full">
+                <Badge variant="secondary" className="rounded-full text-xs">
                   {t("detectedLanguageLabel", {
                     confidence: detectedLanguage.confidence,
                     name: detectedLanguage.name,
@@ -563,14 +561,14 @@ function OcrPage() {
         </div>
 
         {/* History */}
-        <section className="glass mt-6 rounded-2xl p-5 sm:p-7">
-          <div className="mb-4 flex items-center justify-between">
+        <section className="glass mt-4 rounded-2xl p-4 sm:mt-6 sm:p-6 lg:p-7">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
             <div className="flex items-center gap-2">
               <History className="size-4 text-muted-foreground" />
-              <h2 className="text-base font-semibold">{t("historyTitle")}</h2>
+              <h2 className="text-sm font-semibold sm:text-base">{t("historyTitle")}</h2>
               <span className="text-xs text-muted-foreground">({history.length})</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/history"
                 className="text-xs font-medium text-muted-foreground hover:text-foreground"
@@ -582,21 +580,21 @@ function OcrPage() {
                   variant="ghost"
                   size="sm"
                   onClick={clearHistory}
-                  className="h-8 rounded-lg text-xs"
+                  className="h-7 gap-1.5 rounded-lg px-2 text-xs sm:h-8 sm:px-2.5"
                 >
                   <Trash2 className="size-3.5" />
-                  {t("historyClearAll")}
+                  <span className="hidden sm:inline">{t("historyClearAll")}</span>
                 </Button>
               )}
             </div>
           </div>
 
           {history.length === 0 ? (
-            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            <p className="rounded-2xl border border-dashed p-4 text-center text-sm text-muted-foreground sm:p-6">
               {t("historyEmpty")}
             </p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-2 sm:gap-3 sm:grid-cols-2">
               {history.slice(0, 8).map((h) => (
                 <HistoryCard
                   key={h.id}

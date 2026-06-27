@@ -6,6 +6,20 @@ const tr: Record<keyof typeof en, string> = {
   subtitle: "Bir görsel veya PDF bırakın, saniyeler içinde temiz, düzenlenebilir metin elde edin.",
   uiLanguageLabel: "Arayüz dili",
 
+  // Navigation
+  navHome: "Ana Sayfa",
+  navHistory: "Geçmiş",
+  navOpenMenu: "Menüyü aç",
+  navCloseMenu: "Menüyü kapat",
+
+  // Camera
+  cameraButton: "Kamera",
+  cameraTitle: "Fotoğraf çek",
+  cameraPermissionDenied: "Kamera erişimi reddedildi. Lütfen tarayıcı ayarlarından kamera erişimine izin verin.",
+  cameraNotFound: "Bu cihazda kamera bulunamadı.",
+  cameraError: "Kameraya erişilemedi. Lütfen tekrar deneyin.",
+  cameraTryAgain: "Tekrar dene",
+
   uploadTitle: "Yükle",
   ocrLanguageLabel: "Dil",
   dropzoneTitle: "Sürükleyip bırakın veya yüklemek için tıklayın",

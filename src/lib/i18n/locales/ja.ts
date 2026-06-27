@@ -6,6 +6,20 @@ const ja: Record<keyof typeof en, string> = {
   subtitle: "画像やPDFをドロップするだけで、数秒でクリーンな編集可能なテキストを取得できます。",
   uiLanguageLabel: "表示言語",
 
+  // Navigation
+  navHome: "ホーム",
+  navHistory: "履歴",
+  navOpenMenu: "メニューを開く",
+  navCloseMenu: "メニューを閉じる",
+
+  // Camera
+  cameraButton: "カメラ",
+  cameraTitle: "写真を撮る",
+  cameraPermissionDenied: "カメラへのアクセスが拒否されました。ブラウザの設定でカメラへのアクセスを許可してください。",
+  cameraNotFound: "このデバイスにカメラが見つかりませんでした。",
+  cameraError: "カメラにアクセスできませんでした。もう一度お試しください。",
+  cameraTryAgain: "再試行",
+
   uploadTitle: "アップロード",
   ocrLanguageLabel: "言語",
   dropzoneTitle: "ドラッグ&ドロップ、またはクリックしてアップロード",

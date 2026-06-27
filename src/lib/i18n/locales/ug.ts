@@ -6,6 +6,20 @@ const ug: Record<keyof typeof en, string> = {
   subtitle: "رەسىم ياكى PDF نى تاشلاڭ، بىر نەچچە سېكۇنتتا پاكىز، تەھرىرلىنىدىغان تېكىست ئېلىڭ.",
   uiLanguageLabel: "ئارايۈز تىلى",
 
+  // Navigation
+  navHome: "باش بەت",
+  navHistory: "تارىخ",
+  navOpenMenu: "تىزىملىكنى ئېچىش",
+  navCloseMenu: "تىزىملىكنى تاقاش",
+
+  // Camera
+  cameraButton: "كامېرا",
+  cameraTitle: "رەسىم تارتىش",
+  cameraPermissionDenied: "كامېراغا كىرىش رەت قىلىندى. توركۆرگۈچ تەڭشەكلىرىدىن كامېراغا كىرىشكە رۇخسەت قىلىڭ.",
+  cameraNotFound: "بۇ ئۈسكۈنىدە كامېرا تېپىلمىدى.",
+  cameraError: "كامېراغا كىرىش مەغلۇپ بولدى. قايتا سىناڭ.",
+  cameraTryAgain: "قايتا سىناش",
+
   uploadTitle: "يۈكلەش",
   ocrLanguageLabel: "تىل",
   dropzoneTitle: "سۆرەپ تاشلاڭ ياكى يۈكلەش ئۈچۈن چېكىڭ",
@@ -59,7 +73,7 @@ const ug: Record<keyof typeof en, string> = {
   shareFacebook: "Facebook",
   shareEmail: "ئېلخەت",
 
-  footerText: "Mistral AI OCR تەرىپىدىن قوللىنىدۇ",
+  footerText: "UyghurAI",
   themeSwitchToLight: "يورۇق ھالەتكە ئالماشتۇرۇش",
   themeSwitchToDark: "قاراڭغۇ ھالەتكە ئالماشتۇرۇش",
   socialInstagram: "Instagram",

@@ -6,6 +6,20 @@ const uz: Record<keyof typeof en, string> = {
   subtitle: "Rasm yoki PDF tashlang va bir necha soniyada toza, tahrirlanadigan matn oling.",
   uiLanguageLabel: "Interfeys tili",
 
+  // Navigation
+  navHome: "Bosh sahifa",
+  navHistory: "Tarix",
+  navOpenMenu: "Menyuni ochish",
+  navCloseMenu: "Menyuni yopish",
+
+  // Camera
+  cameraButton: "Kamera",
+  cameraTitle: "Rasm olish",
+  cameraPermissionDenied: "Kameraga kirish rad etildi. Iltimos, brauzer sozlamalarida kameraga kirishga ruxsat bering.",
+  cameraNotFound: "Bu qurilmada kamera topilmadi.",
+  cameraError: "Kameraga kirish muvaffaqiyatsiz. Iltimos, qayta urinib ko'ring.",
+  cameraTryAgain: "Qayta urinish",
+
   uploadTitle: "Yuklash",
   ocrLanguageLabel: "Til",
   dropzoneTitle: "Sudrab tashlang yoki yuklash uchun bosing",

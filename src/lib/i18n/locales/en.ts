@@ -4,6 +4,20 @@ const en = {
   subtitle: "Drop an image or PDF and get clean, editable text in seconds.",
   uiLanguageLabel: "Interface language",
 
+  // Navigation
+  navHome: "Home",
+  navHistory: "History",
+  navOpenMenu: "Open menu",
+  navCloseMenu: "Close menu",
+
+  // Camera
+  cameraButton: "Camera",
+  cameraTitle: "Take a photo",
+  cameraPermissionDenied: "Camera access was denied. Please allow camera access in your browser settings.",
+  cameraNotFound: "No camera found on this device.",
+  cameraError: "Could not access the camera. Please try again.",
+  cameraTryAgain: "Try again",
+
   uploadTitle: "Upload",
   ocrLanguageLabel: "Language",
   dropzoneTitle: "Drag & drop or click to upload",
