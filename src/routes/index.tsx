@@ -355,7 +355,7 @@ function OcrPage() {
           <LanguageSwitcher />
         </div>
         <header className="mb-10 text-center sm:mb-14">
-          <div className="glass mx-auto mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium text-muted-foreground">
+          <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-border bg-accent px-4 py-1.5 text-xs font-medium text-accent-foreground">
             <Sparkles className="size-3.5" />
             {t("appBadge")}
           </div>
@@ -369,7 +369,7 @@ function OcrPage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Upload card */}
-          <section className="glass rounded-3xl p-5 sm:p-7">
+          <section className="glass rounded-2xl p-5 sm:p-7">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-base font-semibold">{t("uploadTitle")}</h2>
               <div className="flex items-center gap-2">
@@ -419,7 +419,7 @@ function OcrPage() {
             </div>
 
             {file && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border bg-background/40 p-3">
+              <div className="mt-4 flex items-center gap-3 rounded-xl border bg-muted/50 p-3">
                 <div className="flex size-10 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
                   {isPdf ? <FileText className="size-5" /> : <ImageIcon className="size-5" />}
                 </div>
@@ -444,7 +444,7 @@ function OcrPage() {
             )}
 
             {previewUrl && !isPdf && (
-              <div className="mt-4 overflow-hidden rounded-2xl border bg-background/40">
+              <div className="mt-4 overflow-hidden rounded-xl border bg-muted/50">
                 <img src={previewUrl} alt="Preview" className="max-h-72 w-full object-contain" />
               </div>
             )}
@@ -463,7 +463,7 @@ function OcrPage() {
             )}
 
             {loading && totalPagesToProcess > 0 && (
-              <div className="mt-4 space-y-2 rounded-2xl border bg-background/40 p-3">
+              <div className="mt-4 space-y-2 rounded-xl border bg-muted/50 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span>
                     {t("progressPagesDone", {
@@ -512,7 +512,7 @@ function OcrPage() {
           </section>
 
           {/* Result card */}
-          <section className="glass rounded-3xl p-5 sm:p-7">
+          <section className="glass rounded-2xl p-5 sm:p-7">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold">{t("resultTitle")}</h2>
               <div className="flex items-center gap-2">
@@ -544,7 +544,7 @@ function OcrPage() {
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={loading ? t("resultPlaceholderLoading") : t("resultPlaceholderEmpty")}
-              className="min-h-[320px] resize-y rounded-2xl bg-background/50 text-sm leading-relaxed"
+              className="min-h-[320px] resize-y rounded-xl bg-background text-sm leading-relaxed"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
@@ -563,7 +563,7 @@ function OcrPage() {
         </div>
 
         {/* History */}
-        <section className="glass mt-6 rounded-3xl p-5 sm:p-7">
+        <section className="glass mt-6 rounded-2xl p-5 sm:p-7">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <History className="size-4 text-muted-foreground" />
