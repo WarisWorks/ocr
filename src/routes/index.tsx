@@ -44,6 +44,7 @@ import {
   clearHistoryItems,
   type HistoryItem,
 } from "@/lib/history";
+import { generateThumbnail, setThumbnail } from "@/lib/thumbnails";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const ACCEPTED_PREFIXES = ["image/"];
