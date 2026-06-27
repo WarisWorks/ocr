@@ -279,16 +279,21 @@ function OcrPage() {
       setText(extracted);
       const detected = detectLanguage(extracted);
       setDetectedLanguage(detected);
-      setHistory((prev) =>
-        addHistoryItem(prev, {
+      setHistory((prev) => {
+        const { items, item } = addHistoryItem(prev, {
           fileName: file.name,
           fileType: file.type || (isPdf ? "application/pdf" : "image"),
           language,
           text: extracted,
           detectedLanguage: detected,
           createdAt: Date.now(),
-        }),
-      );
+        });
+        // Generate + persist thumbnail in the background.
+        void generateThumbnail(file).then((url) => {
+          if (url) void setThumbnail(item.id, url);
+        });
+        return items;
+      });
       toast.success(t("toastTextExtracted"));
     } catch (e) {
       const msg = e instanceof Error ? e.message : t("toastSomethingWentWrong");
