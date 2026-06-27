@@ -21,7 +21,7 @@ export function loadHistory(): HistoryItem[] {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<HistoryItem>[];
-    return parsed.map((item) => ({
+    const items = parsed.map((item) => ({
       id: item.id ?? crypto.randomUUID(),
       fileName: item.fileName ?? "untitled",
       fileType: item.fileType ?? "",
@@ -32,6 +32,9 @@ export function loadHistory(): HistoryItem[] {
       createdAt: item.createdAt ?? Date.now(),
       updatedAt: item.updatedAt ?? item.createdAt ?? Date.now(),
     }));
+    // Drop orphaned thumbnails from previous sessions in the background.
+    void pruneThumbnails(items.map((i) => i.id));
+    return items;
   } catch {
     return [];
   }
