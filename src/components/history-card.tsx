@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Eye, Trash2, X } from "lucide-react";
+import { Copy, Download, Eye, RotateCw, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HistoryDetailDialog } from "@/components/history-detail-dialog";
@@ -12,15 +12,28 @@ type Props = {
   onLoad?: (text: string) => void;
   onRemove: (id: string) => void;
   onSave: (id: string, changes: { text: string; note: string }) => void;
+  onRerun?: (item: HistoryItem) => void;
 };
 
-export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
+export function HistoryCard({ item, onLoad, onRemove, onSave, onRerun }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
 
   const copy = async () => {
     await navigator.clipboard.writeText(item.text);
     toast.success(t("toastCopied"));
+  };
+
+  const download = () => {
+    const blob = new Blob([item.text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${item.fileName.replace(/\.[^.]+$/, "")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -82,6 +95,21 @@ export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
             <Copy className="size-3.5" />
             {t("historyCopy")}
           </Button>
+          <Button variant="ghost" size="sm" className="h-8 rounded-lg text-xs" onClick={download}>
+            <Download className="size-3.5" />
+            {t("downloadButton")}
+          </Button>
+          {onRerun && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 rounded-lg text-xs"
+              onClick={() => onRerun(item)}
+            >
+              <RotateCw className="size-3.5" />
+              {t("historyRerun")}
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"

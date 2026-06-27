@@ -47,6 +47,13 @@ const ja: Record<keyof typeof en, string> = {
   historySearchPlaceholder: "ファイル名、テキスト、メモで検索…",
   historyBackHome: "OCRに戻る",
   historyNoResults: "検索に一致する履歴がありません。",
+  historyRerun: "OCRを再実行",
+  historyRerunToast: "記憶された言語とページでOCRを再実行するファイルを選んでください。",
+  historyExportJson: "JSONを書き出す",
+  historyFilterAllLanguages: "すべての言語",
+  historyFilterAllTypes: "すべての種類",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "画像",
 
   detectedLanguageLabel: "{confidence}% {name}",
 

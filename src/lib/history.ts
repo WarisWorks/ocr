@@ -8,6 +8,7 @@ export type HistoryItem = {
   text: string;
   note: string;
   detectedLanguage: DetectedLanguage | null;
+  selectedPages: number[];
   createdAt: number;
   updatedAt: number;
 };
@@ -28,6 +29,7 @@ export function loadHistory(): HistoryItem[] {
       text: item.text ?? "",
       note: item.note ?? "",
       detectedLanguage: item.detectedLanguage ?? null,
+      selectedPages: Array.isArray(item.selectedPages) ? item.selectedPages : [],
       createdAt: item.createdAt ?? Date.now(),
       updatedAt: item.updatedAt ?? item.createdAt ?? Date.now(),
     }));
@@ -82,4 +84,16 @@ export function clearHistoryItems(): HistoryItem[] {
     /* ignore */
   }
   return [];
+}
+
+export function downloadHistoryAsJson(items: HistoryItem[]) {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `ocr-history-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }

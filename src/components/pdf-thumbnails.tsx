@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { ImageOff, Loader2, RotateCw } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
@@ -181,9 +181,14 @@ type ThumbCellProps = {
   renderPage: (page: number) => Promise<string>;
 };
 
+const MAX_RENDER_ATTEMPTS = 3;
+const RETRY_DELAYS_MS = [300, 800];
+
 const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: ThumbCellProps) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
   const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -205,23 +210,46 @@ const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: 
   useEffect(() => {
     if (!visible || dataUrl) return;
     let cancelled = false;
-    renderPage(page)
-      .then((url) => {
-        if (!cancelled) setDataUrl(url);
-      })
-      .catch(() => {
-        /* swallow individual page render errors, keep placeholder */
-      });
+
+    const attempt = async (attemptNumber: number) => {
+      try {
+        const url = await renderPage(page);
+        if (!cancelled) {
+          setDataUrl(url);
+          setFailed(false);
+        }
+      } catch {
+        if (cancelled) return;
+        if (attemptNumber < MAX_RENDER_ATTEMPTS) {
+          const delay = RETRY_DELAYS_MS[attemptNumber - 1] ?? RETRY_DELAYS_MS.at(-1)!;
+          setTimeout(() => {
+            if (!cancelled) void attempt(attemptNumber + 1);
+          }, delay);
+        } else {
+          setFailed(true);
+        }
+      }
+    };
+
+    setFailed(false);
+    void attempt(1);
     return () => {
       cancelled = true;
     };
-  }, [visible, dataUrl, page, renderPage]);
+  }, [visible, dataUrl, page, renderPage, retryToken]);
 
   return (
     <button
       ref={ref}
       type="button"
-      onClick={() => onToggle(page)}
+      onClick={() => {
+        if (failed) {
+          setFailed(false);
+          setRetryToken((n) => n + 1);
+          return;
+        }
+        onToggle(page);
+      }}
       className={cn(
         "group relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border-2 bg-white transition-all",
         isOn ? "border-primary shadow-sm" : "border-transparent opacity-50 hover:opacity-80",
@@ -229,6 +257,11 @@ const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: 
     >
       {dataUrl ? (
         <img src={dataUrl} alt={`Page ${page}`} className="block h-full w-full object-contain" />
+      ) : failed ? (
+        <div className="flex flex-col items-center gap-1 text-muted-foreground">
+          <ImageOff className="size-4" />
+          <RotateCw className="size-3" />
+        </div>
       ) : (
         <Loader2 className="size-4 animate-spin text-muted-foreground" />
       )}

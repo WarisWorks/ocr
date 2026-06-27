@@ -45,6 +45,13 @@ const en = {
   historySearchPlaceholder: "Search by file name, text or note…",
   historyBackHome: "Back to OCR",
   historyNoResults: "No history items match your search.",
+  historyRerun: "Re-run OCR",
+  historyRerunToast: "Pick a file to re-run OCR with the remembered language and pages.",
+  historyExportJson: "Export JSON",
+  historyFilterAllLanguages: "All languages",
+  historyFilterAllTypes: "All types",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "Images",
 
   detectedLanguageLabel: "{confidence}% {name}",
 

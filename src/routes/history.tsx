@@ -1,8 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, History as HistoryIcon, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Download, History as HistoryIcon, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Toaster } from "@/components/ui/sonner";
 import { HistoryCard } from "@/components/history-card";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -14,6 +21,7 @@ import {
   removeHistoryItem,
   updateHistoryItem,
   clearHistoryItems,
+  downloadHistoryAsJson,
   type HistoryItem,
 } from "@/lib/history";
 
@@ -26,23 +34,35 @@ export const Route = createFileRoute("/history")({
 
 function HistoryPage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [query, setQuery] = useState("");
+  const [languageFilter, setLanguageFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
 
   useEffect(() => {
     setHistory(loadHistory());
   }, []);
 
+  const languageOptions = useMemo(
+    () => Array.from(new Set(history.map((h) => h.language))).sort(),
+    [history],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return history;
-    return history.filter(
-      (h) =>
+    return history.filter((h) => {
+      const matchesQuery =
+        !q ||
         h.fileName.toLowerCase().includes(q) ||
         h.text.toLowerCase().includes(q) ||
-        h.note.toLowerCase().includes(q),
-    );
-  }, [history, query]);
+        h.note.toLowerCase().includes(q);
+      const matchesLanguage = languageFilter === "all" || h.language === languageFilter;
+      const isPdf = h.fileType === "application/pdf" || h.fileName.toLowerCase().endsWith(".pdf");
+      const matchesType = typeFilter === "all" || (typeFilter === "pdf" ? isPdf : !isPdf);
+      return matchesQuery && matchesLanguage && matchesType;
+    });
+  }, [history, query, languageFilter, typeFilter]);
 
   const remove = (id: string) => setHistory((prev) => removeHistoryItem(prev, id));
 
@@ -50,6 +70,18 @@ function HistoryPage() {
     setHistory((prev) => updateHistoryItem(prev, id, changes));
 
   const clearAll = () => setHistory(clearHistoryItems());
+
+  const exportJson = () => downloadHistoryAsJson(history);
+
+  const rerun = (item: HistoryItem) => {
+    void navigate({
+      to: "/",
+      search: {
+        rerunLanguage: item.language,
+        rerunPages: item.selectedPages.length > 0 ? item.selectedPages.join(",") : undefined,
+      },
+    });
+  };
 
   return (
     <div className="min-h-screen w-full">
@@ -87,6 +119,40 @@ function HistoryPage() {
               className="h-10 rounded-xl pl-9"
             />
           </div>
+          <Select value={languageFilter} onValueChange={setLanguageFilter}>
+            <SelectTrigger className="h-10 w-[150px] rounded-xl">
+              <SelectValue placeholder={t("historyFilterAllLanguages")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("historyFilterAllLanguages")}</SelectItem>
+              {languageOptions.map((lang) => (
+                <SelectItem key={lang} value={lang}>
+                  {lang}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="h-10 w-[150px] rounded-xl">
+              <SelectValue placeholder={t("historyFilterAllTypes")} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("historyFilterAllTypes")}</SelectItem>
+              <SelectItem value="pdf">{t("historyFilterPdf")}</SelectItem>
+              <SelectItem value="image">{t("historyFilterImages")}</SelectItem>
+            </SelectContent>
+          </Select>
+          {history.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 rounded-lg text-xs"
+              onClick={exportJson}
+            >
+              <Download className="size-3.5" />
+              {t("historyExportJson")}
+            </Button>
+          )}
           {history.length > 0 && (
             <Button variant="ghost" size="sm" className="h-9 rounded-lg text-xs" onClick={clearAll}>
               <Trash2 className="size-3.5" />
@@ -102,7 +168,13 @@ function HistoryPage() {
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
             {filtered.map((item) => (
-              <HistoryCard key={item.id} item={item} onRemove={remove} onSave={save} />
+              <HistoryCard
+                key={item.id}
+                item={item}
+                onRemove={remove}
+                onSave={save}
+                onRerun={rerun}
+              />
             ))}
           </ul>
         )}

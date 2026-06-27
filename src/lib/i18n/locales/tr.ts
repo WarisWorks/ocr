@@ -47,6 +47,14 @@ const tr: Record<keyof typeof en, string> = {
   historySearchPlaceholder: "Dosya adı, metin veya nota göre ara…",
   historyBackHome: "OCR'a dön",
   historyNoResults: "Aramanızla eşleşen geçmiş öğesi yok.",
+  historyRerun: "OCR'yi yeniden çalıştır",
+  historyRerunToast:
+    "Hatırlanan dil ve sayfalarla OCR'yi yeniden çalıştırmak için bir dosya seçin.",
+  historyExportJson: "JSON olarak dışa aktar",
+  historyFilterAllLanguages: "Tüm diller",
+  historyFilterAllTypes: "Tüm türler",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "Görseller",
 
   detectedLanguageLabel: "%{confidence} {name}",
 

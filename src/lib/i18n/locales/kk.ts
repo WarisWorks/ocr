@@ -47,6 +47,13 @@ const kk: Record<keyof typeof en, string> = {
   historySearchPlaceholder: "Файл атауы, мәтін немесе ескертпе бойынша іздеу…",
   historyBackHome: "OCR-ге оралу",
   historyNoResults: "Іздеуіңізге сәйкес тарих табылмады.",
+  historyRerun: "OCR-ды қайта іске қосу",
+  historyRerunToast: "Есте сақталған тіл мен беттермен OCR-ды қайта іске қосу үшін файл таңдаңыз.",
+  historyExportJson: "JSON ретінде экспорттау",
+  historyFilterAllLanguages: "Барлық тілдер",
+  historyFilterAllTypes: "Барлық түрлер",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "Суреттер",
 
   detectedLanguageLabel: "{confidence}% {name}",
 

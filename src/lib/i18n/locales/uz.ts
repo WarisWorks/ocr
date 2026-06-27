@@ -49,6 +49,14 @@ const uz: Record<keyof typeof en, string> = {
   historySearchPlaceholder: "Fayl nomi, matn yoki izoh bo‘yicha qidirish…",
   historyBackHome: "OCR ga qaytish",
   historyNoResults: "Qidiruvingizga mos tarix topilmadi.",
+  historyRerun: "OCRni qayta ishga tushirish",
+  historyRerunToast:
+    "Eslab qolingan til va sahifalar bilan OCRni qayta ishga tushirish uchun fayl tanlang.",
+  historyExportJson: "JSON sifatida eksport qilish",
+  historyFilterAllLanguages: "Barcha tillar",
+  historyFilterAllTypes: "Barcha turlar",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "Rasmlar",
 
   detectedLanguageLabel: "{confidence}% {name}",
 

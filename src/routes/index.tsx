@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
@@ -7,6 +7,7 @@ import {
   Copy,
   Download,
   Loader2,
+  Search,
   Trash2,
   History,
   Sparkles,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -63,7 +65,16 @@ const ACCEPTED_EXTENSIONS = [
   ".avif",
 ];
 
+type OcrSearch = {
+  rerunLanguage?: string;
+  rerunPages?: string;
+};
+
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): OcrSearch => ({
+    rerunLanguage: typeof search.rerunLanguage === "string" ? search.rerunLanguage : undefined,
+    rerunPages: typeof search.rerunPages === "string" ? search.rerunPages : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Lumen OCR — Extract text from images and PDFs" },
@@ -109,6 +120,8 @@ const PAGE_CONCURRENCY = 3;
 
 function OcrPage() {
   const { t } = useI18n();
+  const search = Route.useSearch();
+  const navigate = useNavigate();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [language, setLanguage] = useState<string>("auto");
@@ -123,10 +136,29 @@ function OcrPage() {
   const [pageCount, setPageCount] = useState(0);
   const [pageStatuses, setPageStatuses] = useState<Record<number, PageStatus>>({});
   const [totalPagesToProcess, setTotalPagesToProcess] = useState(0);
+  const [historyQuery, setHistoryQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const uploadSectionRef = useRef<HTMLDivElement>(null);
+  const pendingRerunPagesRef = useRef<number[] | null>(null);
 
   useEffect(() => {
     setHistory(loadHistory());
+  }, []);
+
+  useEffect(() => {
+    if (!search.rerunLanguage && !search.rerunPages) return;
+    if (search.rerunLanguage) setLanguage(search.rerunLanguage);
+    if (search.rerunPages) {
+      const pages = search.rerunPages
+        .split(",")
+        .map((p) => Number(p))
+        .filter((p) => Number.isInteger(p) && p > 0);
+      pendingRerunPagesRef.current = pages.length > 0 ? pages : null;
+    }
+    toast.info(t("historyRerunToast"));
+    uploadSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    void navigate({ to: "/", search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -201,6 +233,23 @@ function OcrPage() {
     setDragOver(false);
     const f = e.dataTransfer.files?.[0] ?? null;
     if (f) onSelectFile(f);
+  };
+
+  const handlePageCount = (count: number) => {
+    setPageCount(count);
+    const pending = pendingRerunPagesRef.current;
+    if (pending && pending.every((p) => p <= count)) {
+      setSelectedPages(pending);
+    }
+    pendingRerunPagesRef.current = null;
+  };
+
+  const rerunFromHistory = (item: HistoryItem) => {
+    clearAll();
+    setLanguage(item.language);
+    pendingRerunPagesRef.current = item.selectedPages.length > 0 ? item.selectedPages : null;
+    uploadSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast.info(t("historyRerunToast"));
   };
 
   const ocrSinglePage = async (targetFile: File, page: number | null): Promise<string> => {
@@ -279,6 +328,12 @@ function OcrPage() {
       setText(extracted);
       const detected = detectLanguage(extracted);
       setDetectedLanguage(detected);
+      const pagesUsed =
+        isPdf && pageCount > 1
+          ? selectedPages.length > 0
+            ? selectedPages
+            : Array.from({ length: pageCount }, (_, i) => i + 1)
+          : selectedPages;
       setHistory((prev) =>
         addHistoryItem(prev, {
           fileName: file.name,
@@ -286,6 +341,7 @@ function OcrPage() {
           language,
           text: extracted,
           detectedLanguage: detected,
+          selectedPages: pagesUsed,
           createdAt: Date.now(),
         }),
       );
@@ -330,6 +386,9 @@ function OcrPage() {
     setError(null);
     setPageStatuses({});
     setTotalPagesToProcess(0);
+    setSelectedPages([]);
+    setPageCount(0);
+    setDetectedLanguage(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -363,7 +422,7 @@ function OcrPage() {
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Upload card */}
-          <section className="glass rounded-3xl p-5 sm:p-7">
+          <section ref={uploadSectionRef} className="glass rounded-3xl p-5 sm:p-7">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-base font-semibold">{t("uploadTitle")}</h2>
               <div className="flex items-center gap-2">
@@ -448,7 +507,7 @@ function OcrPage() {
                   file={file}
                   selected={selectedPages}
                   onChange={setSelectedPages}
-                  onPageCount={setPageCount}
+                  onPageCount={handlePageCount}
                 />
                 {pageCount > 0 && (
                   <p className="mt-2 text-xs text-muted-foreground">{t("pdfPagesHint")}</p>
@@ -585,21 +644,45 @@ function OcrPage() {
             </div>
           </div>
 
+          {history.length > 0 && (
+            <div className="relative mb-4">
+              <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={historyQuery}
+                onChange={(e) => setHistoryQuery(e.target.value)}
+                placeholder={t("historySearchPlaceholder")}
+                className="h-9 rounded-xl pl-9 text-sm"
+              />
+            </div>
+          )}
+
           {history.length === 0 ? (
             <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
               {t("historyEmpty")}
             </p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
-              {history.slice(0, 8).map((h) => (
-                <HistoryCard
-                  key={h.id}
-                  item={h}
-                  onLoad={setText}
-                  onRemove={removeHistory}
-                  onSave={saveHistory}
-                />
-              ))}
+              {history
+                .filter((h) => {
+                  const q = historyQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return (
+                    h.fileName.toLowerCase().includes(q) ||
+                    h.text.toLowerCase().includes(q) ||
+                    h.note.toLowerCase().includes(q)
+                  );
+                })
+                .slice(0, 8)
+                .map((h) => (
+                  <HistoryCard
+                    key={h.id}
+                    item={h}
+                    onLoad={setText}
+                    onRemove={removeHistory}
+                    onSave={saveHistory}
+                    onRerun={rerunFromHistory}
+                  />
+                ))}
             </ul>
           )}
         </section>

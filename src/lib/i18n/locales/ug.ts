@@ -48,6 +48,14 @@ const ug: Record<keyof typeof en, string> = {
   historySearchPlaceholder: "ھۆججەت ئاتى، تېكىست ياكى ئىزاھات بويىچە ئىزدەش…",
   historyBackHome: "OCR گە قايتىش",
   historyNoResults: "ئىزدىشىڭىزگە ماس تارىخ تېپىلمىدى.",
+  historyRerun: "OCRنى قايتا ئىجرا قىلىش",
+  historyRerunToast:
+    "ئەستە تۇتۇلغان تىل ۋە بەتلەر بىلەن OCRنى قايتا ئىجرا قىلىش ئۈچۈن ھۆججەت تالاڭ.",
+  historyExportJson: "JSON قىلىپ چىقىرىش",
+  historyFilterAllLanguages: "بارلىق تىللار",
+  historyFilterAllTypes: "بارلىق تۈرلەر",
+  historyFilterPdf: "PDF",
+  historyFilterImages: "رەسىملەر",
 
   detectedLanguageLabel: "{confidence}% {name}",
 
