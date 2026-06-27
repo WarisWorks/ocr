@@ -18,6 +18,17 @@ type Props = {
 export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [thumb, setThumb] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getThumbnail(item.id).then((url) => {
+      if (!cancelled) setThumb(url ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [item.id]);
 
   const copy = async () => {
     await navigator.clipboard.writeText(item.text);
