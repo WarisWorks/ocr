@@ -39,11 +39,25 @@ export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
     <>
       <li className="group rounded-2xl border bg-background/40 p-4 transition-colors hover:bg-background/70">
         <div className="mb-2 flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{item.fileName}</p>
-            <p className="text-xs text-muted-foreground">
-              {new Date(item.updatedAt).toLocaleString()} · {item.language}
-            </p>
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background/60">
+              {thumb ? (
+                <img
+                  src={thumb}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <FileText className="size-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">{item.fileName}</p>
+              <p className="text-xs text-muted-foreground">
+                {new Date(item.updatedAt).toLocaleString()} · {item.language}
+              </p>
+            </div>
           </div>
           <Button
             variant="ghost"
