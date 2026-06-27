@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Copy, Eye, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Copy, Eye, FileText, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { HistoryDetailDialog } from "@/components/history-detail-dialog";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import type { HistoryItem } from "@/lib/history";
+import { getThumbnail } from "@/lib/thumbnails";
 
 type Props = {
   item: HistoryItem;
