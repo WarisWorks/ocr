@@ -1,0 +1,28 @@
+# robots.txt for aicor.idirak.com
+# UyghurAI OCR - AI-powered text extraction
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Allow all major search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Yandex
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Sitemap location
+Sitemap: https://aicor.idirak.com/sitemap.xml
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1

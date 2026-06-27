@@ -1,6 +1,6 @@
 import { createStore, get, set, del, clear, keys } from "idb-keyval";
 
-const store = createStore("lumen-ocr-thumbs", "thumbs");
+const store = createStore("UyghurAI-ocr-thumbs", "thumbs");
 const MAX_DIM = 320;
 
 export async function getThumbnail(id: string): Promise<string | undefined> {

@@ -15,9 +15,21 @@ import {
   type HistoryItem,
 } from "@/lib/history";
 
+const SITE_URL = "https://aicor.idirak.com";
+
 export const Route = createFileRoute("/history")({
   head: () => ({
-    meta: [{ title: "History — Lumen OCR" }],
+    meta: [
+      { title: "OCR History — UyghurAI OCR | View Past Text Extractions" },
+      { name: "description", content: "View and manage your OCR history. Search, edit, and share previously extracted text from images and PDFs." },
+      { property: "og:title", content: "OCR History — UyghurAI OCR" },
+      { property: "og:description", content: "View and manage your previously extracted text from images and PDFs." },
+      { property: "og:url", content: `${SITE_URL}/history` },
+      { name: "robots", content: "noindex, follow" }, // Don't index personal history page
+    ],
+    links: [
+      { rel: "canonical", href: `${SITE_URL}/history` },
+    ],
   }),
   component: HistoryPage,
 });

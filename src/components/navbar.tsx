@@ -26,7 +26,7 @@ export function Navbar() {
             <Scan className="size-4 sm:size-5" />
           </div>
           <span className="text-lg font-semibold tracking-tight sm:text-xl">
-            Lumen OCR
+            UyghurAI OCR
           </span>
         </Link>
 

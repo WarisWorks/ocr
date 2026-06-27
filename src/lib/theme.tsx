@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 export type Theme = "light" | "dark";
 
-const STORAGE_KEY = "lumen-ocr-theme";
+const STORAGE_KEY = "UyghurAI-ocr-theme";
 
 function getInitialTheme(): Theme {
   if (typeof document !== "undefined" && document.documentElement.classList.contains("dark")) {

@@ -13,7 +13,7 @@ export type HistoryItem = {
   updatedAt: number;
 };
 
-const HISTORY_KEY = "lumen-ocr-history";
+const HISTORY_KEY = "UyghurAI-ocr-history";
 const MAX_HISTORY_ITEMS = 200;
 
 export function loadHistory(): HistoryItem[] {

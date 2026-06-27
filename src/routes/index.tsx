@@ -63,19 +63,113 @@ const ACCEPTED_EXTENSIONS = [
   ".avif",
 ];
 
+const SITE_URL = "https://aicor.idirak.com";
+
+// JSON-LD Structured Data for SEO
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#webapp`,
+      "name": "UyghurAI OCR",
+      "url": SITE_URL,
+      "description": "Free AI-powered OCR tool that extracts text from images and PDF documents. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese, and more.",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. Requires HTML5.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "featureList": [
+        "Extract text from images",
+        "Extract text from PDFs",
+        "Support for 18+ languages",
+        "Camera capture on mobile",
+        "Download extracted text",
+        "Copy to clipboard",
+        "Share via social media",
+        "No signup required",
+        "Free to use"
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      "name": "UyghurAI",
+      "url": SITE_URL,
+      "logo": `${SITE_URL}/logo.png`
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      "url": SITE_URL,
+      "name": "UyghurAI OCR",
+      "publisher": { "@id": `${SITE_URL}/#organization` },
+      "inLanguage": ["en", "ug", "ja", "tr", "uz", "kk"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is UyghurAI OCR?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UyghurAI OCR is a free AI-powered tool that extracts text from images and PDF documents. It supports over 18 languages including Uyghur, Arabic, Chinese, Japanese, Korean, and many European languages."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is UyghurAI OCR free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, UyghurAI OCR is completely free to use. No signup or registration required. Simply upload your image or PDF and extract text instantly."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What file formats does UyghurAI OCR support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UyghurAI OCR supports images (PNG, JPG, JPEG, WebP, GIF, BMP, TIFF, HEIC, AVIF) and PDF documents up to 20MB in size."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use the camera to capture text?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! On mobile devices, you can use the camera feature to take a photo and extract text directly from the captured image."
+          }
+        }
+      ]
+    }
+  ]
+};
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Lumen OCR — Extract text from images and PDFs" },
+      { title: "UyghurAI OCR — Free AI Text Extraction from Images & PDFs | 18+ Languages" },
       {
         name: "description",
-        content:
-          "Modern AI-powered OCR. Upload an image or PDF and extract clean, editable text in seconds.",
+        content: "Extract text from images and PDFs instantly with our free AI-powered OCR. Supports Uyghur, Arabic, Chinese, Japanese, Korean & 13 more languages. No signup required. Works on mobile with camera capture.",
       },
-      { property: "og:title", content: "Lumen OCR" },
+      // Page-specific Open Graph
+      { property: "og:title", content: "UyghurAI OCR — Free AI Text Extraction" },
+      { property: "og:description", content: "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages including Uyghur, Arabic, Chinese, Japanese." },
+      { property: "og:url", content: SITE_URL },
+      // Page-specific Twitter
+      { name: "twitter:title", content: "UyghurAI OCR — Free AI Text Extraction" },
+      { name: "twitter:description", content: "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages." },
+    ],
+    scripts: [
       {
-        property: "og:description",
-        content: "AI-powered OCR for images and PDFs.",
+        type: "application/ld+json",
+        children: JSON.stringify(structuredData),
       },
     ],
   }),

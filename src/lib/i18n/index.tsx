@@ -26,7 +26,7 @@ export const LOCALES: Array<{
   { value: "kk", label: "Kazakh", nativeLabel: "Қазақша", dir: "ltr" },
 ];
 
-const STORAGE_KEY = "lumen-ocr-locale";
+const STORAGE_KEY = "UyghurAI-ocr-locale";
 const DEFAULT_LOCALE: Locale = "en";
 
 function isLocale(value: string | null): value is Locale {
