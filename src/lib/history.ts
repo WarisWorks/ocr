@@ -1,4 +1,5 @@
 import type { DetectedLanguage } from "@/lib/lang-detect";
+import { clearThumbnails, deleteThumbnail, pruneThumbnails } from "@/lib/thumbnails";
 
 export type HistoryItem = {
   id: string;
