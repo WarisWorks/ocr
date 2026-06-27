@@ -1,8 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type Props = {
   file: File;
@@ -13,6 +15,8 @@ type Props = {
 
 const THUMB_WIDTH = 220;
 const MAX_CONCURRENT_RENDERS = 2;
+const GAP = 8;
+const ROW_ASPECT = 4 / 3; // height = width * 4/3 (cells are aspect-[3/4])
 
 type RenderQueue = { active: number; pending: Array<() => void> };
 
@@ -37,17 +41,21 @@ function releaseSlot(queue: RenderQueue) {
 }
 
 /**
- * Renders only the thumbnails near the viewport (IntersectionObserver) and
- * caps concurrent canvas renders, so PDFs with hundreds of pages stay
- * lightweight to load and smooth to scroll.
+ * Virtualized PDF thumbnail grid: only rows in (or near) the viewport are
+ * mounted, and only those rows render canvases. Caps concurrent renders to
+ * keep large PDFs (hundreds of pages) smooth.
  */
 export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) {
   const { t } = useI18n();
+  const isMobile = useIsMobile();
+  const columns = isMobile ? 3 : 4;
   const [numPages, setNumPages] = useState(0);
   const [loadingDoc, setLoadingDoc] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
   const docRef = useRef<PDFDocumentProxy | null>(null);
   const queueRef = useRef<RenderQueue>({ active: 0, pending: [] });
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const reqId = useRef(0);
 
   useEffect(() => {
@@ -89,6 +97,19 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
     };
   }, [file, onPageCount]);
 
+  // Observe scroller width to compute thumb size and row height.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        setContainerWidth(entry.contentRect.width);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   const renderPage = useMemo(
     () =>
       async (pageNumber: number): Promise<string> => {
@@ -122,6 +143,21 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
     }
   };
 
+  const rowCount = Math.ceil(numPages / columns);
+  const effectiveWidth = containerWidth || THUMB_WIDTH * columns;
+  const cellWidth = Math.max(
+    40,
+    (effectiveWidth - GAP * (columns + 1)) / columns,
+  );
+  const rowHeight = Math.round(cellWidth * ROW_ASPECT) + GAP;
+
+  const virtualizer = useVirtualizer({
+    count: rowCount,
+    getScrollElement: () => scrollerRef.current,
+    estimateSize: () => rowHeight,
+    overscan: 3,
+  });
+
   if (error) {
     return (
       <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
@@ -151,24 +187,57 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
         )}
       </div>
 
-      <div className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto rounded-2xl border bg-background/40 p-2 sm:grid-cols-4">
-        {loadingDoc && numPages === 0 && (
-          <div className="col-span-full flex items-center justify-center py-10 text-muted-foreground">
+      <div
+        ref={scrollerRef}
+        className="relative max-h-72 overflow-y-auto rounded-2xl border bg-background/40 p-2"
+      >
+        {loadingDoc && numPages === 0 ? (
+          <div className="flex items-center justify-center py-10 text-muted-foreground">
             <Loader2 className="size-4 animate-spin" />
           </div>
+        ) : (
+          <div
+            style={{
+              height: `${virtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
+            {virtualizer.getVirtualItems().map((virtualRow) => {
+              const startIdx = virtualRow.index * columns;
+              const pages: number[] = [];
+              for (let i = 0; i < columns && startIdx + i < numPages; i++) {
+                pages.push(startIdx + i + 1);
+              }
+              return (
+                <div
+                  key={virtualRow.key}
+                  className="absolute left-0 top-0 grid w-full"
+                  style={{
+                    transform: `translateY(${virtualRow.start}px)`,
+                    height: `${rowHeight}px`,
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                    gap: `${GAP}px`,
+                    paddingBottom: `${GAP}px`,
+                  }}
+                >
+                  {pages.map((page) => {
+                    const isOn = selected.length === 0 || selected.includes(page);
+                    return (
+                      <ThumbCell
+                        key={page}
+                        page={page}
+                        isOn={isOn}
+                        onToggle={toggle}
+                        renderPage={renderPage}
+                      />
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
         )}
-        {Array.from({ length: numPages }, (_, i) => i + 1).map((page) => {
-          const isOn = selected.length === 0 || selected.includes(page);
-          return (
-            <ThumbCell
-              key={page}
-              page={page}
-              isOn={isOn}
-              onToggle={toggle}
-              renderPage={renderPage}
-            />
-          );
-        })}
       </div>
     </div>
   );
@@ -183,27 +252,8 @@ type ThumbCellProps = {
 
 const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: ThumbCellProps) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
-  const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!visible || dataUrl) return;
     let cancelled = false;
     renderPage(page)
       .then((url) => {
@@ -215,11 +265,10 @@ const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: 
     return () => {
       cancelled = true;
     };
-  }, [visible, dataUrl, page, renderPage]);
+  }, [page, renderPage]);
 
   return (
     <button
-      ref={ref}
       type="button"
       onClick={() => onToggle(page)}
       className={cn(
