@@ -15,7 +15,8 @@ const tr: Record<keyof typeof en, string> = {
   // Camera
   cameraButton: "Kamera",
   cameraTitle: "Fotoğraf çek",
-  cameraPermissionDenied: "Kamera erişimi reddedildi. Lütfen tarayıcı ayarlarından kamera erişimine izin verin.",
+  cameraPermissionDenied:
+    "Kamera erişimi reddedildi. Lütfen tarayıcı ayarlarından kamera erişimine izin verin.",
   cameraNotFound: "Bu cihazda kamera bulunamadı.",
   cameraError: "Kameraya erişilemedi. Lütfen tekrar deneyin.",
   cameraTryAgain: "Tekrar dene",
@@ -94,6 +95,86 @@ const tr: Record<keyof typeof en, string> = {
 
   progressProcessingPages: "İşlenen sayfalar: {pages}",
   progressPagesDone: "{total} sayfadan {done} işlendi",
+  // Hero
+  heroCtaPrimary: "Metin çıkarmaya başla",
+  heroCtaSecondary: "Nasıl çalışır",
+  heroStatLanguages: "{count} arayüz dili",
+  heroStatFree: "Ücretsiz, kayıt yok",
+  heroStatPrivate: "Dosyalar saklanmaz",
+
+  // Dropzone overlay
+  dropOverlayTitle: "İstediğin yere bırak",
+  dropOverlaySubtitle: "Bırakınca görselin veya PDF'in yüklenir",
+
+  // Result panel
+  downloadMdButton: ".md",
+  wordsLabel: "{count} kelime",
+  linesLabel: "{count} satır",
+  readingTimeLabel: "{minutes} dk okuma",
+  tabText: "Metin",
+  tabPreview: "Önizleme",
+  previewEmpty: "Henüz önizlenecek bir şey yok.",
+  listenButton: "Dinle",
+  listeningButton: "Durdur",
+  ttsUnsupported: "Bu tarayıcı sesli okumayı desteklemiyor.",
+
+  // Command palette
+  cmdkButton: "Ara",
+  cmdkPlaceholder: "Bir komut yaz veya ara…",
+  cmdkNoResults: "Sonuç bulunamadı.",
+  cmdkGroupNavigation: "Gezinme",
+  cmdkGroupActions: "Eylemler",
+  cmdkGroupAppearance: "Görünüm",
+  cmdkGroupLanguage: "Arayüz dili",
+  cmdkToggleTheme: "Açık / koyu tema",
+  cmdkUpload: "Dosya yükle",
+  cmdkExtract: "Metni çıkar",
+  cmdkCopyResult: "Sonucu kopyala",
+  cmdkClear: "Geçerli dosyayı temizle",
+
+  // Features
+  featuresTitle: "Gerçek belgeler için",
+  featuresSubtitle:
+    "El yazısı, tarama, ekran görüntüsü, eski kitaplar — tek model, tüm yazı sistemleri.",
+  feature1Title: "Her yazı sistemi",
+  feature1Body: "Arap, Kiril, CJK ve Latin yazılarını aynı başarıyla okur — Uygurca dahil.",
+  feature2Title: "Sayfa düzeyinde denetim",
+  feature2Body: "PDF'i önizle, yalnızca gereken sayfaları seç ve her birini anlık olarak izle.",
+  feature3Title: "Düzen korunur",
+  feature3Body:
+    "Başlıklar, listeler ve tablolar düz metin yığını olarak değil Markdown olarak döner.",
+  feature4Title: "Varsayılan olarak gizli",
+  feature4Body:
+    "Geçmiş ve küçük görseller tarayıcında kalır. Bizim tarafımızda hiçbir şey tutulmaz.",
+
+  // How it works
+  howTitle: "Üç adım",
+  howSubtitle: "Hesap yok, kurulum yok, bekleme yok.",
+  step1Title: "Dosyanı ekle",
+  step1Body: "Görsel ya da PDF bırak, panodan yapıştır veya kameranla çek.",
+  step2Title: "Yapay zekâ okusun",
+  step2Body: "Sayfalar paralel işlenir, böylece uzun belgeler hızla biter.",
+  step3Title: "Yanında götür",
+  step3Body: "Yerinde düzenle; kopyala, .txt veya .md olarak indir, dinle ya da paylaş.",
+
+  // FAQ
+  faqTitle: "Sorular",
+  faq1Q: "Gerçekten ücretsiz mi?",
+  faq1A:
+    "Evet. Hesap yok, kredi kartı yok, belge başına sayfa sınırı yok — dosya başına 20 MB'a kadar.",
+  faq2Q: "Dosyalarımı saklıyor musunuz?",
+  faq2A:
+    "Hayır. Dosyalar doğrudan OCR modeline iletilir ve ardından silinir. Geçmişin yalnızca kendi tarayıcında durur.",
+  faq3Q: "El yazısı ve eski baskılarla başa çıkar mı?",
+  faq3A:
+    "Genellikle evet. Temiz ve iyi aydınlatılmış taramalar en iyi sonucu verir — bulanık fotoğrafları yeniden çekmek doğruluğu belirgin artırır.",
+
+  // Language switcher
+  languageSearchPlaceholder: "Dil ara…",
+  languageNoResults: "Dil bulunamadı.",
+  backToTop: "Başa dön",
+
+  toastPastedImage: "Panodan görsel yapıştırıldı",
 };
 
 export default tr;

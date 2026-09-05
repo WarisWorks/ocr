@@ -15,7 +15,8 @@ const kk: Record<keyof typeof en, string> = {
   // Camera
   cameraButton: "Камера",
   cameraTitle: "Сурет түсіру",
-  cameraPermissionDenied: "Камераға кіруге рұқсат берілмеді. Браузер параметрлерінде камераға кіруге рұқсат беріңіз.",
+  cameraPermissionDenied:
+    "Камераға кіруге рұқсат берілмеді. Браузер параметрлерінде камераға кіруге рұқсат беріңіз.",
   cameraNotFound: "Бұл құрылғыда камера табылмады.",
   cameraError: "Камераға қол жеткізу мүмкін болмады. Қайталап көріңіз.",
   cameraTryAgain: "Қайталау",
@@ -94,6 +95,83 @@ const kk: Record<keyof typeof en, string> = {
 
   progressProcessingPages: "Өңделіп жатқан беттер: {pages}",
   progressPagesDone: "{total} беттің {done} өңделді",
+  // Hero
+  heroCtaPrimary: "Мәтін алуды бастау",
+  heroCtaSecondary: "Қалай жұмыс істейді",
+  heroStatLanguages: "{count} интерфейс тілі",
+  heroStatFree: "Тегін, тіркелусіз",
+  heroStatPrivate: "Файлдар сақталмайды",
+
+  // Dropzone overlay
+  dropOverlayTitle: "Кез келген жерге тастаңыз",
+  dropOverlaySubtitle: "Жіберсеңіз, сурет немесе PDF жүктеледі",
+
+  // Result panel
+  downloadMdButton: ".md",
+  wordsLabel: "{count} сөз",
+  linesLabel: "{count} жол",
+  readingTimeLabel: "{minutes} мин оқу",
+  tabText: "Мәтін",
+  tabPreview: "Алдын ала қарау",
+  previewEmpty: "Әзірге қарайтын ештеңе жоқ.",
+  listenButton: "Тыңдау",
+  listeningButton: "Тоқтату",
+  ttsUnsupported: "Бұл браузер дауыстап оқуды қолдамайды.",
+
+  // Command palette
+  cmdkButton: "Іздеу",
+  cmdkPlaceholder: "Пәрмен теріңіз немесе іздеңіз…",
+  cmdkNoResults: "Ештеңе табылмады.",
+  cmdkGroupNavigation: "Навигация",
+  cmdkGroupActions: "Әрекеттер",
+  cmdkGroupAppearance: "Сыртқы түрі",
+  cmdkGroupLanguage: "Интерфейс тілі",
+  cmdkToggleTheme: "Ашық / қараңғы режим",
+  cmdkUpload: "Файл жүктеу",
+  cmdkExtract: "Мәтінді алу",
+  cmdkCopyResult: "Нәтижені көшіру",
+  cmdkClear: "Ағымдағы файлды тазалау",
+
+  // Features
+  featuresTitle: "Нақты құжаттарға арналған",
+  featuresSubtitle: "Қолжазба, сканер, скриншот, ескі кітаптар — бір модель, барлық жазулар.",
+  feature1Title: "Барлық жазу жүйесі",
+  feature1Body: "Араб, кирилл, ҚЖК және латын жазуларын бірдей жақсы оқиды — ұйғыр тілін қоса.",
+  feature2Title: "Бет деңгейінде басқару",
+  feature2Body: "PDF-ті алдын ала қарап, тек қажет беттерді таңдаңыз және үдерісті бірден көріңіз.",
+  feature3Title: "Құрылымы сақталады",
+  feature3Body: "Тақырыптар, тізімдер мен кестелер жалаң мәтін емес, Markdown түрінде қайтады.",
+  feature4Title: "Әдепкіде құпия",
+  feature4Body: "Тарих пен нобайлар браузеріңізде қалады. Біз жақта ештеңе сақталмайды.",
+
+  // How it works
+  howTitle: "Үш қадам",
+  howSubtitle: "Тіркелгі жоқ, баптау жоқ, күту жоқ.",
+  step1Title: "Файлыңызды қосыңыз",
+  step1Body: "Сурет не PDF тастаңыз, аралық сақтағыштан қойыңыз немесе камерамен түсіріңіз.",
+  step2Title: "ЖИ оқысын",
+  step2Body: "Беттер қатар өңделеді, сондықтан ұзын құжаттар тез бітеді.",
+  step3Title: "Өзіңізбен алыңыз",
+  step3Body: "Сол жерде өңдеп, көшіріңіз, .txt не .md етіп жүктеңіз, тыңдаңыз немесе бөлісіңіз.",
+
+  // FAQ
+  faqTitle: "Сұрақтар",
+  faq1Q: "Шынымен тегін бе?",
+  faq1A:
+    "Иә. Тіркелгі де, карта да қажет емес, құжаттағы бет саны шектелмейді — әр файл 20 МБ-қа дейін.",
+  faq2Q: "Файлдарымды сақтайсыздар ма?",
+  faq2A:
+    "Жоқ. Файлдар тікелей OCR моделіне беріліп, сосын жойылады. Тарих тек өз браузеріңізде тұрады.",
+  faq3Q: "Қолжазба мен ескі басылымдарды таниды ма?",
+  faq3A:
+    "Әдетте иә. Таза әрі жақсы жарықтандырылған сканерлер ең жақсы нәтиже береді — бұлыңғыр суреттерді қайта түсіріңіз.",
+
+  // Language switcher
+  languageSearchPlaceholder: "Тіл іздеу…",
+  languageNoResults: "Тіл табылмады.",
+  backToTop: "Жоғарыға",
+
+  toastPastedImage: "Сурет аралық сақтағыштан қойылды",
 };
 
 export default kk;

@@ -40,3 +40,28 @@ export function detectLanguage(text: string): DetectedLanguage | null {
     confidence: Math.min(99, Math.max(1, Math.round(score * 100))),
   };
 }
+
+/** ISO 639-3 (what franc returns) → BCP-47, for the Web Speech API. */
+const SPEECH_TAGS: Record<string, string> = {
+  eng: "en-US",
+  spa: "es-ES",
+  fra: "fr-FR",
+  deu: "de-DE",
+  ita: "it-IT",
+  por: "pt-PT",
+  nld: "nl-NL",
+  arb: "ar-SA",
+  cmn: "zh-CN",
+  jpn: "ja-JP",
+  kor: "ko-KR",
+  rus: "ru-RU",
+  hin: "hi-IN",
+  tur: "tr-TR",
+  uzn: "uz-UZ",
+  kaz: "kk-KZ",
+  uig: "ug-CN",
+};
+
+export function speechTagFor(code: string | undefined, fallback: string): string {
+  return (code && SPEECH_TAGS[code]) || fallback;
+}
