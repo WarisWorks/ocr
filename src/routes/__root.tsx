@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "../lib/theme";
 import { Navbar } from "../components/navbar";
+import { SiteBackground } from "../components/site-background";
 
 function NotFoundComponent() {
   return (
@@ -77,7 +78,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
 const SITE_URL = "https://aicor.idirak.com";
 const SITE_NAME = "UyghurAI OCR";
-const SITE_DESCRIPTION = "Free AI-powered OCR tool. Extract text from images, photos, screenshots, and PDF documents instantly. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese. No signup required.";
+const SITE_DESCRIPTION =
+  "Free AI-powered OCR tool. Extract text from images, photos, screenshots, and PDF documents instantly. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese. No signup required.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -87,11 +89,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: `${SITE_NAME} — Free AI Text Extraction from Images & PDFs` },
       { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "UyghurAI" },
-      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { name: "googlebot", content: "index, follow" },
 
       // Keywords for SEO
-      { name: "keywords", content: "OCR, optical character recognition, image to text, PDF to text, AI OCR, free OCR, Uyghur OCR, Arabic OCR, Chinese OCR, Japanese OCR, text extraction, document scanner, photo to text, screenshot to text, multilingual OCR" },
+      {
+        name: "keywords",
+        content:
+          "OCR, optical character recognition, image to text, PDF to text, AI OCR, free OCR, Uyghur OCR, Arabic OCR, Chinese OCR, Japanese OCR, text extraction, document scanner, photo to text, screenshot to text, multilingual OCR",
+      },
 
       // Open Graph / Facebook
       { property: "og:type", content: "website" },
@@ -109,6 +118,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:locale:alternate", content: "tr_TR" },
       { property: "og:locale:alternate", content: "uz_UZ" },
       { property: "og:locale:alternate", content: "kk_KZ" },
+      { property: "og:locale:alternate", content: "ar_SA" },
+      { property: "og:locale:alternate", content: "ko_KR" },
+      { property: "og:locale:alternate", content: "zh_CN" },
+      { property: "og:locale:alternate", content: "ru_RU" },
+      { property: "og:locale:alternate", content: "es_ES" },
+      { property: "og:locale:alternate", content: "fr_FR" },
+      { property: "og:locale:alternate", content: "de_DE" },
 
       // Twitter Card
       { name: "twitter:card", content: "summary_large_image" },
@@ -124,8 +140,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "mobile-web-app-capable", content: "yes" },
-      { name: "theme-color", content: "#6366f1" },
-      { name: "msapplication-TileColor", content: "#6366f1" },
+      { name: "theme-color", content: "#1E3A5F" },
+      { name: "msapplication-TileColor", content: "#1E3A5F" },
 
       // Geo targeting (if applicable)
       { name: "geo.region", content: "US" },
@@ -170,6 +186,7 @@ function RootComponent() {
       <ThemeProvider>
         <I18nProvider>
           <div className="flex min-h-screen flex-col">
+            <SiteBackground />
             <Navbar />
             <main className="flex-1">
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

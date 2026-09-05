@@ -15,7 +15,8 @@ const ug: Record<keyof typeof en, string> = {
   // Camera
   cameraButton: "كامېرا",
   cameraTitle: "رەسىم تارتىش",
-  cameraPermissionDenied: "كامېراغا كىرىش رەت قىلىندى. توركۆرگۈچ تەڭشەكلىرىدىن كامېراغا كىرىشكە رۇخسەت قىلىڭ.",
+  cameraPermissionDenied:
+    "كامېراغا كىرىش رەت قىلىندى. توركۆرگۈچ تەڭشەكلىرىدىن كامېراغا كىرىشكە رۇخسەت قىلىڭ.",
   cameraNotFound: "بۇ ئۈسكۈنىدە كامېرا تېپىلمىدى.",
   cameraError: "كامېراغا كىرىش مەغلۇپ بولدى. قايتا سىناڭ.",
   cameraTryAgain: "قايتا سىناش",
@@ -95,6 +96,86 @@ const ug: Record<keyof typeof en, string> = {
 
   progressProcessingPages: "بىر تەرەپ قىلىنىۋاتقان بەتلەر: {pages}",
   progressPagesDone: "{total} بەتتىن {done} بىر تەرەپ قىلىندى",
+  // Hero
+  heroCtaPrimary: "تېكىست ئاجرىتىشنى باشلاش",
+  heroCtaSecondary: "قانداق ئىشلەيدۇ",
+  heroStatLanguages: "{count} خىل ئارايۈز تىلى",
+  heroStatFree: "ھەقسىز، تىزىملىتىش كەرەك ئەمەس",
+  heroStatPrivate: "ھۆججەتلەر ساقلانمايدۇ",
+
+  // Dropzone overlay
+  dropOverlayTitle: "خالىغان يەرگە تاشلاڭ",
+  dropOverlaySubtitle: "قويۇۋەتسىڭىز رەسىم ياكى PDF يۈكلىنىدۇ",
+
+  // Result panel
+  downloadMdButton: ".md",
+  wordsLabel: "{count} سۆز",
+  linesLabel: "{count} قۇر",
+  readingTimeLabel: "{minutes} مىنۇتلۇق ئوقۇش",
+  tabText: "تېكىست",
+  tabPreview: "ئالدىن كۆرۈش",
+  previewEmpty: "تېخى ئالدىن كۆرۈشكە بولىدىغان مەزمۇن يوق.",
+  listenButton: "ئاۋازلىق ئوقۇش",
+  listeningButton: "توختىتىش",
+  ttsUnsupported: "بۇ توركۆرگۈچ ئاۋازلىق ئوقۇشنى قوللىمايدۇ.",
+
+  // Command palette
+  cmdkButton: "ئىزدەش",
+  cmdkPlaceholder: "بۇيرۇق كىرگۈزۈڭ ياكى ئىزدەڭ…",
+  cmdkNoResults: "ھېچقانداق نەتىجە تېپىلمىدى.",
+  cmdkGroupNavigation: "يول باشلاش",
+  cmdkGroupActions: "مەشغۇلات",
+  cmdkGroupAppearance: "كۆرۈنۈش",
+  cmdkGroupLanguage: "ئارايۈز تىلى",
+  cmdkToggleTheme: "يورۇق / قاراڭغۇ ئالماشتۇرۇش",
+  cmdkUpload: "ھۆججەت يۈكلەش",
+  cmdkExtract: "تېكىست ئاجرىتىش",
+  cmdkCopyResult: "نەتىجىنى كۆچۈرۈش",
+  cmdkClear: "نۆۋەتتىكى ھۆججەتنى تازىلاش",
+
+  // Features
+  featuresTitle: "ھەقىقىي ھۆججەتلەر ئۈچۈن",
+  featuresSubtitle:
+    "قول يېزىقى، سىكانېر، ئېكران رەسىمى، كونا كىتابلار — بىرلا مودېل، بارلىق يېزىقلار.",
+  feature1Title: "بارلىق يېزىقلار",
+  feature1Body:
+    "ئەرەب، سلاۋيان، جۇڭگو-ياپون-كورېيە ۋە لاتىن يېزىقلىرىنى، شۇنداقلا ئۇيغۇرچىنى ئوخشاش ياخشى ئوقۇيدۇ.",
+  feature2Title: "بەت بويىچە كونترول",
+  feature2Body: "PDF نى ئالدىن كۆرۈپ، پەقەت كېرەكلىك بەتلەرنى تاللاڭ ۋە جەرياننى شۇ ھامان كۆرۈڭ.",
+  feature3Title: "قۇرۇلمىسى ساقلىنىدۇ",
+  feature3Body: "ماۋزۇ، تىزىملىك ۋە جەدۋەللەر Markdown شەكلىدە قايتىدۇ، قالايمىقان تېكىست ئەمەس.",
+  feature4Title: "شەخسىيەت ئاساس",
+  feature4Body: "تارىخ ۋە كىچىك رەسىملەر توركۆرگۈچىڭىزدە قالىدۇ. بىز تەرەپتە ھېچنېمە ساقلانمايدۇ.",
+
+  // How it works
+  howTitle: "ئۈچ قەدەم",
+  howSubtitle: "ھېسابات يوق، تەڭشەش يوق، كۈتۈش يوق.",
+  step1Title: "ھۆججىتىڭىزنى قوشۇڭ",
+  step1Body: "رەسىم ياكى PDF تاشلاڭ، چاپلاش تاختىسىدىن چاپلاڭ ياكى كامېرا بىلەن تارتىڭ.",
+  step2Title: "سۈنئىي ئەقىل ئوقۇيدۇ",
+  step2Body: "بەتلەر تەڭ بىر تەرەپ قىلىنغاچقا، ئۇزۇن ھۆججەتلەرمۇ تېز تاماملىنىدۇ.",
+  step3Title: "ئېلىپ كېتىڭ",
+  step3Body:
+    "شۇ يەردە تەھرىرلەڭ، ئاندىن كۆچۈرۈڭ، .txt ياكى .md قىلىپ چۈشۈرۈڭ، ئاڭلاڭ ياكى ھەمبەھىرلەڭ.",
+
+  // FAQ
+  faqTitle: "سوئاللار",
+  faq1Q: "راستىنلا ھەقسىزمۇ؟",
+  faq1A:
+    "شۇنداق. ھېسابات ياكى بانكا كارتىسى كەرەك ئەمەس، ھەر بىر ھۆججەت 20 مېگابايتقىچە بولسا بەت چەكلىمىسى يوق.",
+  faq2Q: "ھۆججەتلىرىمنى ساقلامسىلەر؟",
+  faq2A:
+    "ياق. ھۆججەتلەر بىۋاسىتە OCR مودېلىغا يوللىنىپ، ئاندىن تاشلىنىدۇ. تارىخىڭىز پەقەت ئۆز توركۆرگۈچىڭىزدە بولىدۇ.",
+  faq3Q: "قول يېزىقى ۋە كونا بېسىلمىلارنى تونۇيدىغانمۇ؟",
+  faq3A:
+    "كۆپىنچە ئەھۋالدا شۇنداق. ئېنىق، يورۇقلۇقى يېتەرلىك سىكانېر ئەڭ ياخشى نەتىجە بېرىدۇ — يوپۇق رەسىملەرنى قايتا تارتىڭ.",
+
+  // Language switcher
+  languageSearchPlaceholder: "تىل ئىزدەش…",
+  languageNoResults: "تىل تېپىلمىدى.",
+  backToTop: "ئۈستىگە قايتىش",
+
+  toastPastedImage: "چاپلاش تاختىسىدىن رەسىم چاپلاندى",
 };
 
 export default ug;

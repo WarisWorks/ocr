@@ -21,15 +21,20 @@ export const Route = createFileRoute("/history")({
   head: () => ({
     meta: [
       { title: "OCR History — UyghurAI OCR | View Past Text Extractions" },
-      { name: "description", content: "View and manage your OCR history. Search, edit, and share previously extracted text from images and PDFs." },
+      {
+        name: "description",
+        content:
+          "View and manage your OCR history. Search, edit, and share previously extracted text from images and PDFs.",
+      },
       { property: "og:title", content: "OCR History — UyghurAI OCR" },
-      { property: "og:description", content: "View and manage your previously extracted text from images and PDFs." },
+      {
+        property: "og:description",
+        content: "View and manage your previously extracted text from images and PDFs.",
+      },
       { property: "og:url", content: `${SITE_URL}/history` },
       { name: "robots", content: "noindex, follow" }, // Don't index personal history page
     ],
-    links: [
-      { rel: "canonical", href: `${SITE_URL}/history` },
-    ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/history` }],
   }),
   component: HistoryPage,
 });
@@ -68,23 +73,30 @@ function HistoryPage() {
         <header className="mb-6 sm:mb-8">
           <div className="mb-2 flex items-center gap-2 sm:mb-3">
             <HistoryIcon className="size-4 text-muted-foreground sm:size-5" />
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t("historyPageTitle")}</h1>
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              {t("historyPageTitle")}
+            </h1>
           </div>
           <p className="text-xs text-muted-foreground sm:text-sm">{t("historyPageSubtitle")}</p>
         </header>
 
         <div className="mb-4 flex flex-wrap items-center gap-2 sm:mb-6 sm:gap-3">
           <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("historySearchPlaceholder")}
-              className="h-9 rounded-xl pl-9 text-sm sm:h-10"
+              className="h-9 rounded-xl ps-9 text-sm sm:h-10"
             />
           </div>
           {history.length > 0 && (
-            <Button variant="ghost" size="sm" className="h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs sm:h-9 sm:px-3" onClick={clearAll}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs sm:h-9 sm:px-3"
+              onClick={clearAll}
+            >
               <Trash2 className="size-3.5" />
               <span className="hidden sm:inline">{t("historyClearAll")}</span>
             </Button>

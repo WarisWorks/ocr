@@ -1,22 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Upload,
   FileText,
   Image as ImageIcon,
-  Copy,
-  Download,
   Loader2,
   Trash2,
   History,
   Sparkles,
   X,
-  Check,
+  ArrowUp,
+  ArrowDown,
+  ShieldCheck,
+  Languages,
+  BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -30,10 +30,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { PdfThumbnails } from "@/components/pdf-thumbnails";
 import { AppFooter } from "@/components/app-footer";
-import { ShareMenu } from "@/components/share-menu";
 import { HistoryCard } from "@/components/history-card";
 import { CameraCapture } from "@/components/camera-capture";
-import { useI18n } from "@/lib/i18n";
+import { ResultPanel } from "@/components/result-panel";
+import { FaqSection, FeatureSection, HowItWorksSection } from "@/components/landing-sections";
+import { useI18n, LOCALES } from "@/lib/i18n";
+import { onAppCommand } from "@/lib/app-commands";
 import { detectLanguage, type DetectedLanguage } from "@/lib/lang-detect";
 import {
   loadHistory,
@@ -72,18 +74,19 @@ const structuredData = {
     {
       "@type": "WebApplication",
       "@id": `${SITE_URL}/#webapp`,
-      "name": "UyghurAI OCR",
-      "url": SITE_URL,
-      "description": "Free AI-powered OCR tool that extracts text from images and PDF documents. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese, and more.",
-      "applicationCategory": "UtilityApplication",
-      "operatingSystem": "Any",
-      "browserRequirements": "Requires JavaScript. Requires HTML5.",
-      "offers": {
+      name: "UyghurAI OCR",
+      url: SITE_URL,
+      description:
+        "Free AI-powered OCR tool that extracts text from images and PDF documents. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese, and more.",
+      applicationCategory: "UtilityApplication",
+      operatingSystem: "Any",
+      browserRequirements: "Requires JavaScript. Requires HTML5.",
+      offers: {
         "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
+        price: "0",
+        priceCurrency: "USD",
       },
-      "featureList": [
+      featureList: [
         "Extract text from images",
         "Extract text from PDFs",
         "Support for 18+ languages",
@@ -92,62 +95,62 @@ const structuredData = {
         "Copy to clipboard",
         "Share via social media",
         "No signup required",
-        "Free to use"
-      ]
+        "Free to use",
+      ],
     },
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      "name": "UyghurAI",
-      "url": SITE_URL,
-      "logo": `${SITE_URL}/logo.png`
+      name: "UyghurAI",
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo.png`,
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      "url": SITE_URL,
-      "name": "UyghurAI OCR",
-      "publisher": { "@id": `${SITE_URL}/#organization` },
-      "inLanguage": ["en", "ug", "ja", "tr", "uz", "kk"]
+      url: SITE_URL,
+      name: "UyghurAI OCR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: ["en", "ug", "ar", "ja", "ko", "zh", "tr", "uz", "kk", "ru", "es", "fr", "de"],
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
+      mainEntity: [
         {
           "@type": "Question",
-          "name": "What is UyghurAI OCR?",
-          "acceptedAnswer": {
+          name: "What is UyghurAI OCR?",
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": "UyghurAI OCR is a free AI-powered tool that extracts text from images and PDF documents. It supports over 18 languages including Uyghur, Arabic, Chinese, Japanese, Korean, and many European languages."
-          }
+            text: "UyghurAI OCR is a free AI-powered tool that extracts text from images and PDF documents. It supports over 18 languages including Uyghur, Arabic, Chinese, Japanese, Korean, and many European languages.",
+          },
         },
         {
           "@type": "Question",
-          "name": "Is UyghurAI OCR free to use?",
-          "acceptedAnswer": {
+          name: "Is UyghurAI OCR free to use?",
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": "Yes, UyghurAI OCR is completely free to use. No signup or registration required. Simply upload your image or PDF and extract text instantly."
-          }
+            text: "Yes, UyghurAI OCR is completely free to use. No signup or registration required. Simply upload your image or PDF and extract text instantly.",
+          },
         },
         {
           "@type": "Question",
-          "name": "What file formats does UyghurAI OCR support?",
-          "acceptedAnswer": {
+          name: "What file formats does UyghurAI OCR support?",
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": "UyghurAI OCR supports images (PNG, JPG, JPEG, WebP, GIF, BMP, TIFF, HEIC, AVIF) and PDF documents up to 20MB in size."
-          }
+            text: "UyghurAI OCR supports images (PNG, JPG, JPEG, WebP, GIF, BMP, TIFF, HEIC, AVIF) and PDF documents up to 20MB in size.",
+          },
         },
         {
           "@type": "Question",
-          "name": "Can I use the camera to capture text?",
-          "acceptedAnswer": {
+          name: "Can I use the camera to capture text?",
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": "Yes! On mobile devices, you can use the camera feature to take a photo and extract text directly from the captured image."
-          }
-        }
-      ]
-    }
-  ]
+            text: "Yes! On mobile devices, you can use the camera feature to take a photo and extract text directly from the captured image.",
+          },
+        },
+      ],
+    },
+  ],
 };
 
 export const Route = createFileRoute("/")({
@@ -156,15 +159,24 @@ export const Route = createFileRoute("/")({
       { title: "UyghurAI OCR — Free AI Text Extraction from Images & PDFs | 18+ Languages" },
       {
         name: "description",
-        content: "Extract text from images and PDFs instantly with our free AI-powered OCR. Supports Uyghur, Arabic, Chinese, Japanese, Korean & 13 more languages. No signup required. Works on mobile with camera capture.",
+        content:
+          "Extract text from images and PDFs instantly with our free AI-powered OCR. Supports Uyghur, Arabic, Chinese, Japanese, Korean & 13 more languages. No signup required. Works on mobile with camera capture.",
       },
       // Page-specific Open Graph
       { property: "og:title", content: "UyghurAI OCR — Free AI Text Extraction" },
-      { property: "og:description", content: "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages including Uyghur, Arabic, Chinese, Japanese." },
+      {
+        property: "og:description",
+        content:
+          "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages including Uyghur, Arabic, Chinese, Japanese.",
+      },
       { property: "og:url", content: SITE_URL },
       // Page-specific Twitter
       { name: "twitter:title", content: "UyghurAI OCR — Free AI Text Extraction" },
-      { name: "twitter:description", content: "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages." },
+      {
+        name: "twitter:description",
+        content:
+          "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages.",
+      },
     ],
     scripts: [
       {
@@ -201,6 +213,11 @@ type PageStatus = "queued" | "processing" | "done" | "error";
 
 const PAGE_CONCURRENCY = 3;
 
+/** True when a drag carries actual files, not just selected text. */
+function dragHasFiles(event: DragEvent): boolean {
+  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+}
+
 function OcrPage() {
   const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
@@ -212,12 +229,15 @@ function OcrPage() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [detectedLanguage, setDetectedLanguage] = useState<DetectedLanguage | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  const [windowDrag, setWindowDrag] = useState(false);
   const [copied, setCopied] = useState(false);
   const [selectedPages, setSelectedPages] = useState<number[]>([]);
   const [pageCount, setPageCount] = useState(0);
   const [pageStatuses, setPageStatuses] = useState<Record<number, PageStatus>>({});
   const [totalPagesToProcess, setTotalPagesToProcess] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const toolRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHistory(loadHistory());
@@ -410,19 +430,6 @@ function OcrPage() {
     }
   };
 
-  const downloadTxt = () => {
-    if (!text) return;
-    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${(file?.name ?? "ocr-result").replace(/\.[^.]+$/, "")}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
   const clearAll = () => {
     setFile(null);
     setText("");
@@ -432,31 +439,168 @@ function OcrPage() {
     if (inputRef.current) inputRef.current.value = "";
   };
 
+  const scrollToTool = () =>
+    toolRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // Keep the newest handlers reachable from window-level listeners without
+  // re-subscribing on every render.
+  const handlersRef = useRef({ runOcr, copyText, clearAll, onSelectFile });
+  useEffect(() => {
+    handlersRef.current = { runOcr, copyText, clearAll, onSelectFile };
+  });
+
+  // Command palette actions.
+  useEffect(
+    () =>
+      onAppCommand((command) => {
+        const handlers = handlersRef.current;
+        if (command === "upload") inputRef.current?.click();
+        else if (command === "extract") void handlers.runOcr();
+        else if (command === "copy") void handlers.copyText();
+        else if (command === "clear") handlers.clearAll();
+      }),
+    [],
+  );
+
+  // Drop a file anywhere on the page, not just on the dropzone.
+  useEffect(() => {
+    let depth = 0;
+    const onDragEnter = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      depth += 1;
+      setWindowDrag(true);
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (dragHasFiles(e)) e.preventDefault();
+    };
+    const onDragLeave = () => {
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setWindowDrag(false);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!dragHasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setWindowDrag(false);
+      const dropped = e.dataTransfer?.files?.[0];
+      if (dropped) handlersRef.current.onSelectFile(dropped);
+    };
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+
+  // Paste a screenshot straight from the clipboard.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const item = Array.from(e.clipboardData?.items ?? []).find((i) =>
+        i.type.startsWith("image/"),
+      );
+      const pasted = item?.getAsFile();
+      if (!pasted) return;
+      const extension = pasted.type.split("/")[1] ?? "png";
+      handlersRef.current.onSelectFile(
+        new File([pasted], pasted.name || `pasted-${Date.now()}.${extension}`, {
+          type: pasted.type,
+        }),
+      );
+      toast.success(t("toastPastedImage"));
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [t]);
+
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const removeHistory = (id: string) => setHistory((prev) => removeHistoryItem(prev, id));
 
   const clearHistory = () => setHistory(clearHistoryItems());
 
-  const saveHistory = (id: string, changes: { text: string; note: string }) =>
-    setHistory((prev) => updateHistoryItem(prev, id, changes));
+  const saveHistory = useCallback(
+    (id: string, changes: { text: string; note: string }) =>
+      setHistory((prev) => updateHistoryItem(prev, id, changes)),
+    [],
+  );
+
+  const heroStats = [
+    { Icon: Languages, label: t("heroStatLanguages", { count: LOCALES.length }) },
+    { Icon: BadgeCheck, label: t("heroStatFree") },
+    { Icon: ShieldCheck, label: t("heroStatPrivate") },
+  ];
 
   return (
     <div className="w-full">
       <Toaster richColors position="top-center" />
+
+      {/* Full-window drop target */}
+      {windowDrag && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-sm">
+          <div className="brand-ring mx-4 flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-primary/60 bg-card/90 px-10 py-12 text-center">
+            <div className="pulse-ring flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Upload className="size-6" />
+            </div>
+            <p className="text-lg font-semibold">{t("dropOverlayTitle")}</p>
+            <p className="text-sm text-muted-foreground">{t("dropOverlaySubtitle")}</p>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:py-14">
-        <header className="mb-8 text-center sm:mb-10">
-          <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-accent px-3 py-1 text-xs font-medium text-accent-foreground sm:mb-5 sm:px-4 sm:py-1.5">
-            <Sparkles className="size-3 sm:size-3.5" />
+        <header className="fade-up mb-8 text-center sm:mb-12">
+          <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium backdrop-blur sm:mb-5 sm:px-4 sm:py-1.5">
+            <Sparkles className="size-3 text-saffron sm:size-3.5" />
             {t("appBadge")}
           </div>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          <h1 className="text-gradient text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
             {t("title")}
           </h1>
-          <p className="mx-auto mt-2 max-w-xl text-pretty text-sm text-muted-foreground sm:mt-3 sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-pretty text-sm text-muted-foreground sm:text-base">
             {t("subtitle")}
           </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <Button
+              onClick={() => inputRef.current?.click()}
+              className="h-11 rounded-xl px-5 text-sm shadow-sm"
+            >
+              <Upload className="size-4" />
+              <span className="ms-2">{t("heroCtaPrimary")}</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })
+              }
+              className="h-11 rounded-xl px-5 text-sm"
+            >
+              <ArrowDown className="size-4" />
+              <span className="ms-2">{t("heroCtaSecondary")}</span>
+            </Button>
+          </div>
+
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+            {heroStats.map(({ Icon, label }) => (
+              <li key={label} className="flex items-center gap-1.5">
+                <Icon className="size-3.5 text-saffron" />
+                {label}
+              </li>
+            ))}
+          </ul>
         </header>
 
-        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+        <div ref={toolRef} className="grid gap-4 scroll-mt-20 sm:gap-6 lg:grid-cols-2">
           {/* Upload card */}
           <section className="glass rounded-2xl p-4 sm:p-6 lg:p-7">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
@@ -467,7 +611,10 @@ function OcrPage() {
                   {t("ocrLanguageLabel")}
                 </Label>
                 <Select value={language} onValueChange={setLanguage}>
-                  <SelectTrigger id="lang" className="h-8 w-[120px] rounded-xl text-xs sm:h-9 sm:w-[160px] sm:text-sm">
+                  <SelectTrigger
+                    id="lang"
+                    className="h-8 w-[120px] rounded-xl text-xs sm:h-9 sm:w-[160px] sm:text-sm"
+                  >
                     <SelectValue placeholder={t("ocrLanguageLabel")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -490,8 +637,10 @@ function OcrPage() {
               onDrop={handleDrop}
               onClick={() => inputRef.current?.click()}
               className={cn(
-                "relative flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed p-4 text-center transition-colors sm:min-h-[220px] sm:p-6",
-                dragOver ? "border-primary bg-primary/5" : "border-border hover:bg-accent/40",
+                "group relative flex min-h-[180px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed p-4 text-center transition-colors sm:min-h-[220px] sm:p-6",
+                dragOver
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-saffron/60 hover:bg-accent/40",
               )}
             >
               <input
@@ -502,7 +651,7 @@ function OcrPage() {
                 className="hidden"
                 onChange={(e) => onSelectFile(e.target.files?.[0] ?? null)}
               />
-              <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:size-12">
+              <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-lapis/15 to-saffron/25 text-primary transition-transform duration-300 group-hover:scale-105 sm:size-12">
                 <Upload className="size-4 sm:size-5" />
               </div>
               <p className="mt-3 text-sm font-medium sm:mt-4">{t("dropzoneTitle")}</p>
@@ -512,7 +661,11 @@ function OcrPage() {
             {file && (
               <div className="mt-3 flex items-center gap-2 rounded-xl border bg-muted/50 p-2.5 sm:mt-4 sm:gap-3 sm:p-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground sm:size-10">
-                  {isPdf ? <FileText className="size-4 sm:size-5" /> : <ImageIcon className="size-4 sm:size-5" />}
+                  {isPdf ? (
+                    <FileText className="size-4 sm:size-5" />
+                  ) : (
+                    <ImageIcon className="size-4 sm:size-5" />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-medium sm:text-sm">{file.name}</p>
@@ -537,7 +690,11 @@ function OcrPage() {
 
             {previewUrl && !isPdf && (
               <div className="mt-3 overflow-hidden rounded-xl border bg-muted/50 sm:mt-4">
-                <img src={previewUrl} alt="Preview" className="max-h-56 w-full object-contain sm:max-h-72" />
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="max-h-56 w-full object-contain sm:max-h-72"
+                />
               </div>
             )}
             {file && isPdf && (
@@ -580,17 +737,17 @@ function OcrPage() {
               <Button
                 onClick={runOcr}
                 disabled={!file || loading}
-                className="h-10 flex-1 rounded-xl text-sm sm:h-11 sm:text-base"
+                className="h-11 flex-1 rounded-xl text-sm shadow-sm sm:text-base"
               >
                 {loading ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    <span className="ml-2">{t("extractingButton")}</span>
+                    <span className="ms-2">{t("extractingButton")}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="size-4" />
-                    <span className="ml-2">{t("extractButton")}</span>
+                    <span className="ms-2">{t("extractButton")}</span>
                   </>
                 )}
               </Button>
@@ -604,54 +761,15 @@ function OcrPage() {
           </section>
 
           {/* Result card */}
-          <section className="glass rounded-2xl p-4 sm:p-6 lg:p-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
-              <h2 className="text-sm font-semibold sm:text-base">{t("resultTitle")}</h2>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:gap-2 sm:px-3 sm:text-sm"
-                  onClick={copyText}
-                  disabled={!text}
-                >
-                  {copied ? <Check className="size-3.5 sm:size-4" /> : <Copy className="size-3.5 sm:size-4" />}
-                  <span className="hidden xs:inline">{copied ? t("copiedButton") : t("copyButton")}</span>
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:gap-2 sm:px-3 sm:text-sm"
-                  onClick={downloadTxt}
-                  disabled={!text}
-                >
-                  <Download className="size-3.5 sm:size-4" />
-                  <span className="hidden xs:inline">{t("downloadButton")}</span>
-                </Button>
-                <ShareMenu text={text} title={file?.name} disabled={!text} />
-              </div>
-            </div>
-
-            <Textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={loading ? t("resultPlaceholderLoading") : t("resultPlaceholderEmpty")}
-              className="min-h-60 resize-y rounded-xl bg-background text-sm leading-relaxed sm:min-h-80"
-            />
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-muted-foreground">
-                {t("charactersLabel", { count: text.length.toLocaleString() })}
-              </p>
-              {detectedLanguage && (
-                <Badge variant="secondary" className="rounded-full text-xs">
-                  {t("detectedLanguageLabel", {
-                    confidence: detectedLanguage.confidence,
-                    name: detectedLanguage.name,
-                  })}
-                </Badge>
-              )}
-            </div>
-          </section>
+          <ResultPanel
+            text={text}
+            onChange={setText}
+            loading={loading}
+            fileName={file?.name}
+            detectedLanguage={detectedLanguage}
+            onCopy={copyText}
+            copied={copied}
+          />
         </div>
 
         {/* History */}
@@ -702,8 +820,26 @@ function OcrPage() {
           )}
         </section>
 
+        <FeatureSection />
+        <HowItWorksSection />
+        <FaqSection />
+
         <AppFooter />
       </div>
+
+      {/* Back to top */}
+      <Button
+        variant="outline"
+        size="icon"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label={t("backToTop")}
+        className={cn(
+          "fixed bottom-5 end-5 z-40 size-10 rounded-full shadow-lg backdrop-blur transition-all duration-300",
+          showBackToTop ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        )}
+      >
+        <ArrowUp className="size-4" />
+      </Button>
     </div>
   );
 }
