@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, ScanText, History, Home, Search } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -9,8 +9,8 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { to: "/" as const, labelKey: "navHome" as const, icon: Home },
-  { to: "/history" as const, labelKey: "navHistory" as const, icon: History },
+  { to: "/" as const, labelKey: "navHome" as const },
+  { to: "/history" as const, labelKey: "navHistory" as const },
 ];
 
 export function Navbar() {
@@ -21,21 +21,18 @@ export function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6">
-          {/* Logo */}
+      <nav className="sticky top-0 z-50 w-full border-b border-foreground/15 bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8">
+          {/* Wordmark — set in the display face, with the scan chip as the mark. */}
           <Link to="/" className="group flex shrink-0 items-center gap-2.5">
-            <span className="relative flex size-9 items-center justify-center rounded-2xl bg-gradient-to-br from-lapis via-lapis to-ember text-ivory shadow-sm transition-transform duration-300 group-hover:-rotate-6">
-              <ScanText className="size-4.5" />
-              <span className="absolute -end-0.5 -top-0.5 size-2 rounded-full bg-saffron ring-2 ring-background" />
-            </span>
-            <span className="text-base font-semibold tracking-tight sm:text-lg">
-              UyghurAI <span className="text-muted-foreground">OCR</span>
+            <span className="specimen size-7 rounded-[8px]" aria-hidden />
+            <span className="display text-lg tracking-tight sm:text-xl">
+              UyghurAI<span className="text-muted-foreground">/OCR</span>
             </span>
           </Link>
 
-          {/* Desktop navigation */}
-          <div className="hidden items-center gap-1 md:flex">
+          {/* Desktop navigation — small caps, underline on the active route. */}
+          <div className="hidden items-center gap-7 md:flex">
             {NAV_LINKS.map((link) => {
               const isActive = location.pathname === link.to;
               return (
@@ -43,32 +40,30 @@ export function Navbar() {
                   key={link.to}
                   to={link.to}
                   className={cn(
-                    "flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                    "relative py-1 text-xs font-semibold uppercase tracking-[0.16em] transition-colors",
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <link.icon className="size-4" />
                   {t(link.labelKey)}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-px h-0.5 bg-ember dark:bg-saffron" />
+                  )}
                 </Link>
               );
             })}
           </div>
 
-          {/* Right section */}
-          <div className="flex items-center gap-1">
-            {/* Fake search field on desktop, plain icon button on small screens. */}
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => palette.setOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-xl border border-border/80 bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground lg:flex"
+              className="hidden h-9 items-center gap-2 rounded-full border border-foreground/20 px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground lg:flex"
             >
               <Search className="size-3.5" />
               <span>{t("cmdkButton")}</span>
               <kbd
                 dir="ltr"
-                className="ms-2 rounded-md border border-border bg-background px-1.5 py-0.5 font-sans text-[10px] font-medium"
+                className="ms-1.5 rounded border border-foreground/20 px-1.5 py-0.5 font-sans text-[10px] font-semibold"
               >
                 ⌘K
               </kbd>
@@ -76,7 +71,7 @@ export function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 rounded-xl lg:hidden"
+              className="size-9 rounded-full lg:hidden"
               onClick={() => palette.setOpen(true)}
               aria-label={t("cmdkButton")}
             >
@@ -88,11 +83,10 @@ export function Navbar() {
               <LanguageSwitcher />
             </div>
 
-            {/* Mobile menu button */}
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 rounded-xl md:hidden"
+              className="size-9 rounded-full md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? t("navCloseMenu") : t("navOpenMenu")}
             >
@@ -101,11 +95,11 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Mobile menu */}
+        {/* Mobile menu — oversized type, matching the rest of the page. */}
         {mobileMenuOpen && (
-          <div className="border-t border-border bg-background/95 backdrop-blur-xl md:hidden">
-            <div className="mx-auto max-w-6xl px-4 py-3">
-              <div className="flex flex-col gap-1">
+          <div className="border-t border-foreground/15 bg-background md:hidden">
+            <div className="mx-auto max-w-7xl px-5 py-4">
+              <div className="flex flex-col">
                 {NAV_LINKS.map((link) => {
                   const isActive = location.pathname === link.to;
                   return (
@@ -114,21 +108,17 @@ export function Navbar() {
                       to={link.to}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors",
-                        isActive
-                          ? "bg-accent text-accent-foreground"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                        "display border-b border-foreground/10 py-4 text-2xl transition-colors last:border-b-0",
+                        isActive ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
-                      <link.icon className="size-5" />
                       {t(link.labelKey)}
                     </Link>
                   );
                 })}
               </div>
 
-              {/* Mobile theme and language */}
-              <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
+              <div className="mt-4 flex items-center gap-2 border-t border-foreground/15 pt-4">
                 <ThemeToggle />
                 <LanguageSwitcher />
               </div>

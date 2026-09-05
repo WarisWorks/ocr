@@ -37,17 +37,12 @@ export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
 
   return (
     <>
-      <li className="group rounded-2xl border bg-background/40 p-4 transition-colors hover:bg-background/70">
+      <li className="tile group rounded-2xl p-4">
         <div className="mb-2 flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-start gap-3">
             <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background/60">
               {thumb ? (
-                <img
-                  src={thumb}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
+                <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
               ) : (
                 <FileText className="size-4 text-muted-foreground" />
               )}

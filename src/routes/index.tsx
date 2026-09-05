@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
   ArrowUp,
-  ArrowDown,
+  ArrowRight,
   ShieldCheck,
   Languages,
   BadgeCheck,
@@ -33,6 +33,8 @@ import { AppFooter } from "@/components/app-footer";
 import { HistoryCard } from "@/components/history-card";
 import { CameraCapture } from "@/components/camera-capture";
 import { ResultPanel } from "@/components/result-panel";
+import { EditorialHeadline } from "@/components/editorial-headline";
+import { LanguageMarquee } from "@/components/language-marquee";
 import { FaqSection, FeatureSection, HowItWorksSection } from "@/components/landing-sections";
 import { useI18n, LOCALES } from "@/lib/i18n";
 import { onAppCommand } from "@/lib/app-commands";
@@ -547,64 +549,66 @@ function OcrPage() {
       {/* Full-window drop target */}
       {windowDrag && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="brand-ring mx-4 flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-primary/60 bg-card/90 px-10 py-12 text-center">
-            <div className="pulse-ring flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Upload className="size-6" />
-            </div>
-            <p className="text-lg font-semibold">{t("dropOverlayTitle")}</p>
+          <div className="mx-4 flex flex-col items-center gap-4 rounded-[2rem] border-2 border-dashed border-ember bg-card px-12 py-14 text-center">
+            <span className="specimen pulse-ring h-16 w-20 rounded-[18px]" aria-hidden />
+            <p className="display text-3xl">{t("dropOverlayTitle")}</p>
             <p className="text-sm text-muted-foreground">{t("dropOverlaySubtitle")}</p>
           </div>
         </div>
       )}
 
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:py-14">
-        <header className="fade-up mb-8 text-center sm:mb-12">
-          <div className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-xs font-medium backdrop-blur sm:mb-5 sm:px-4 sm:py-1.5">
-            <Sparkles className="size-3 text-saffron sm:size-3.5" />
-            {t("appBadge")}
-          </div>
-          <h1 className="text-gradient text-balance text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-            {t("title")}
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-pretty text-sm text-muted-foreground sm:text-base">
-            {t("subtitle")}
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <Button
-              onClick={() => inputRef.current?.click()}
-              className="h-11 rounded-xl px-5 text-sm shadow-sm"
-            >
-              <Upload className="size-4" />
-              <span className="ms-2">{t("heroCtaPrimary")}</span>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() =>
-                document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="h-11 rounded-xl px-5 text-sm"
-            >
-              <ArrowDown className="size-4" />
-              <span className="ms-2">{t("heroCtaSecondary")}</span>
-            </Button>
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-16">
+        <header className="fade-up mb-12 sm:mb-16">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="ikat-rule w-14 rounded-full" aria-hidden />
+            <span className="eyebrow">{t("appBadge")}</span>
           </div>
 
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <EditorialHeadline />
+
+          <div className="mt-8 grid gap-8 border-t border-foreground/15 pt-8 sm:grid-cols-[1fr_auto] sm:items-end sm:gap-12">
+            <p className="max-w-md text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {t("subtitle")}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="group inline-flex h-13 items-center gap-3 rounded-full bg-foreground ps-6 pe-2 text-sm font-semibold text-background transition-colors hover:bg-ember"
+              >
+                {t("heroCtaPrimary")}
+                <span className="flex size-9 items-center justify-center rounded-full bg-background/15 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
+                  <ArrowRight className="size-4 rtl:rotate-180" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="inline-flex h-13 items-center rounded-full border border-foreground/25 px-6 text-sm font-semibold transition-colors hover:border-foreground"
+              >
+                {t("heroCtaSecondary")}
+              </button>
+            </div>
+          </div>
+
+          <ul className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
             {heroStats.map(({ Icon, label }) => (
-              <li key={label} className="flex items-center gap-1.5">
-                <Icon className="size-3.5 text-saffron" />
+              <li key={label} className="flex items-center gap-2 text-xs font-medium">
+                <Icon className="size-4 text-ember dark:text-saffron" />
                 {label}
               </li>
             ))}
           </ul>
         </header>
 
-        <div ref={toolRef} className="grid gap-4 scroll-mt-20 sm:gap-6 lg:grid-cols-2">
+        <div ref={toolRef} className="grid scroll-mt-24 gap-3 sm:gap-4 lg:grid-cols-2">
           {/* Upload card */}
-          <section className="glass rounded-2xl p-4 sm:p-6 lg:p-7">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4 sm:gap-3">
-              <h2 className="text-sm font-semibold sm:text-base">{t("uploadTitle")}</h2>
+          <section className="panel rounded-3xl p-5 sm:p-7">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+              <h2 className="eyebrow">{t("uploadTitle")}</h2>
               <div className="flex items-center gap-2">
                 <CameraCapture onCapture={onSelectFile} disabled={loading} />
                 <Label htmlFor="lang" className="sr-only">
@@ -613,7 +617,7 @@ function OcrPage() {
                 <Select value={language} onValueChange={setLanguage}>
                   <SelectTrigger
                     id="lang"
-                    className="h-8 w-[120px] rounded-xl text-xs sm:h-9 sm:w-[160px] sm:text-sm"
+                    className="h-9 w-[130px] rounded-full text-xs sm:w-[165px] sm:text-sm"
                   >
                     <SelectValue placeholder={t("ocrLanguageLabel")} />
                   </SelectTrigger>
@@ -637,10 +641,10 @@ function OcrPage() {
               onDrop={handleDrop}
               onClick={() => inputRef.current?.click()}
               className={cn(
-                "group relative flex min-h-[180px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed p-4 text-center transition-colors sm:min-h-[220px] sm:p-6",
+                "group relative flex min-h-[210px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-5 text-center transition-colors sm:min-h-[250px]",
                 dragOver
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:border-saffron/60 hover:bg-accent/40",
+                  ? "border-ember bg-ember/5"
+                  : "border-foreground/20 hover:border-foreground/45 hover:bg-muted/50",
               )}
             >
               <input
@@ -651,16 +655,17 @@ function OcrPage() {
                 className="hidden"
                 onChange={(e) => onSelectFile(e.target.files?.[0] ?? null)}
               />
-              <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-lapis/15 to-saffron/25 text-primary transition-transform duration-300 group-hover:scale-105 sm:size-12">
-                <Upload className="size-4 sm:size-5" />
-              </div>
-              <p className="mt-3 text-sm font-medium sm:mt-4">{t("dropzoneTitle")}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t("dropzoneSubtitle")}</p>
+              <span
+                className="specimen h-12 w-16 rounded-[14px] transition-transform duration-500 group-hover:rotate-3 group-hover:scale-105"
+                aria-hidden
+              />
+              <p className="display mt-5 text-lg">{t("dropzoneTitle")}</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">{t("dropzoneSubtitle")}</p>
             </div>
 
             {file && (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border bg-muted/50 p-2.5 sm:mt-4 sm:gap-3 sm:p-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground sm:size-10">
+              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-foreground/15 bg-muted/60 p-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground text-background">
                   {isPdf ? (
                     <FileText className="size-4 sm:size-5" />
                   ) : (
@@ -676,7 +681,7 @@ function OcrPage() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-8 shrink-0 sm:size-9"
+                  className="size-9 shrink-0 rounded-full"
                   onClick={(e) => {
                     e.stopPropagation();
                     clearAll();
@@ -689,7 +694,7 @@ function OcrPage() {
             )}
 
             {previewUrl && !isPdf && (
-              <div className="mt-3 overflow-hidden rounded-xl border bg-muted/50 sm:mt-4">
+              <div className="mt-4 overflow-hidden rounded-2xl border border-foreground/15 bg-muted/60">
                 <img
                   src={previewUrl}
                   alt="Preview"
@@ -712,7 +717,7 @@ function OcrPage() {
             )}
 
             {loading && totalPagesToProcess > 0 && (
-              <div className="mt-3 space-y-2 rounded-xl border bg-muted/50 p-2.5 sm:mt-4 sm:p-3">
+              <div className="mt-4 space-y-2 rounded-2xl border border-foreground/15 bg-muted/60 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span>
                     {t("progressPagesDone", {
@@ -737,7 +742,7 @@ function OcrPage() {
               <Button
                 onClick={runOcr}
                 disabled={!file || loading}
-                className="h-11 flex-1 rounded-xl text-sm shadow-sm sm:text-base"
+                className="h-13 flex-1 rounded-full text-sm font-semibold sm:text-base"
               >
                 {loading ? (
                   <>
@@ -754,7 +759,7 @@ function OcrPage() {
             </div>
 
             {error && (
-              <p className="mt-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
+              <p className="mt-4 rounded-2xl border border-destructive/40 bg-destructive/5 p-3.5 text-xs text-destructive">
                 {error}
               </p>
             )}
@@ -773,11 +778,11 @@ function OcrPage() {
         </div>
 
         {/* History */}
-        <section className="glass mt-4 rounded-2xl p-4 sm:mt-6 sm:p-6 lg:p-7">
+        <section className="panel mt-3 rounded-3xl p-5 sm:mt-4 sm:p-7">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <History className="size-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold sm:text-base">{t("historyTitle")}</h2>
+              <h2 className="eyebrow">{t("historyTitle")}</h2>
               <span className="text-xs text-muted-foreground">({history.length})</span>
             </div>
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -802,7 +807,7 @@ function OcrPage() {
           </div>
 
           {history.length === 0 ? (
-            <p className="rounded-2xl border border-dashed p-4 text-center text-sm text-muted-foreground sm:p-6">
+            <p className="rounded-2xl border-2 border-dashed border-foreground/15 p-6 text-center text-sm text-muted-foreground">
               {t("historyEmpty")}
             </p>
           ) : (
@@ -820,6 +825,10 @@ function OcrPage() {
           )}
         </section>
 
+        <div className="mt-20 sm:mt-32">
+          <LanguageMarquee />
+        </div>
+
         <FeatureSection />
         <HowItWorksSection />
         <FaqSection />
@@ -834,7 +843,7 @@ function OcrPage() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label={t("backToTop")}
         className={cn(
-          "fixed bottom-5 end-5 z-40 size-10 rounded-full shadow-lg backdrop-blur transition-all duration-300",
+          "fixed bottom-6 end-6 z-40 size-11 rounded-full border-foreground/25 bg-background shadow-lg transition-all duration-300",
           showBackToTop ? "opacity-100" : "pointer-events-none translate-y-3 opacity-0",
         )}
       >

@@ -64,14 +64,14 @@ export function ResultPanel({
   };
 
   return (
-    <section className="glass flex flex-col rounded-2xl p-4 sm:p-6 lg:p-7">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
-        <h2 className="text-sm font-semibold sm:text-base">{t("resultTitle")}</h2>
+    <section className="panel flex flex-col rounded-3xl p-5 sm:p-7">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="eyebrow">{t("resultTitle")}</h2>
         <div className="flex items-center gap-1.5 sm:gap-2">
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+            className="h-9 gap-1.5 rounded-full px-3 text-xs sm:text-sm"
             onClick={onCopy}
             disabled={!text}
           >
@@ -85,27 +85,31 @@ export function ResultPanel({
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+            className="h-9 gap-1.5 rounded-full px-3 text-xs sm:text-sm"
             onClick={() => download("txt")}
             disabled={!text}
           >
             <Download className="size-3.5 sm:size-4" />
-            <span className="hidden xs:inline">{t("downloadButton")}</span>
+            <span className="hidden xs:inline" dir="ltr">
+              {t("downloadButton")}
+            </span>
           </Button>
           <Button
             variant="outline"
             size="sm"
-            className="h-8 gap-1.5 rounded-xl px-2.5 text-xs sm:h-9 sm:px-3 sm:text-sm"
+            className="h-9 gap-1.5 rounded-full px-3 text-xs sm:text-sm"
             onClick={() => download("md")}
             disabled={!text}
           >
             <FileDown className="size-3.5 sm:size-4" />
-            <span className="hidden xs:inline">{t("downloadMdButton")}</span>
+            <span className="hidden xs:inline" dir="ltr">
+              {t("downloadMdButton")}
+            </span>
           </Button>
           <Button
             variant="outline"
             size="icon"
-            className={cn("size-8 rounded-xl sm:size-9", speech.speaking && "text-ember")}
+            className={cn("size-9 rounded-full", speech.speaking && "border-ember text-ember")}
             onClick={toggleSpeech}
             disabled={!text}
             aria-label={speech.speaking ? t("listeningButton") : t("listenButton")}
@@ -122,7 +126,10 @@ export function ResultPanel({
       </div>
 
       {/* Text / rendered-Markdown switch */}
-      <div className="mb-2.5 inline-flex w-fit rounded-xl bg-muted/70 p-0.5" role="tablist">
+      <div
+        className="mb-3 inline-flex w-fit rounded-full border border-foreground/15 bg-muted/60 p-1"
+        role="tablist"
+      >
         {[
           { id: "text" as const, label: t("tabText"), Icon: Pencil },
           { id: "preview" as const, label: t("tabPreview"), Icon: Eye },
@@ -134,9 +141,9 @@ export function ResultPanel({
             aria-selected={view === id}
             onClick={() => setView(id)}
             className={cn(
-              "flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors",
+              "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
               view === id
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-foreground text-background"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -151,15 +158,15 @@ export function ResultPanel({
           value={text}
           onChange={(e) => onChange(e.target.value)}
           placeholder={loading ? t("resultPlaceholderLoading") : t("resultPlaceholderEmpty")}
-          className="min-h-60 flex-1 resize-y rounded-xl bg-background/60 text-sm leading-relaxed sm:min-h-80"
+          className="min-h-60 flex-1 resize-y rounded-2xl border-foreground/15 bg-muted/40 text-sm leading-relaxed sm:min-h-80"
         />
       ) : (
-        <div className="prose-ocr min-h-60 flex-1 overflow-auto rounded-xl border bg-background/60 p-3.5 sm:min-h-80">
+        <div className="prose-ocr min-h-60 flex-1 overflow-auto rounded-2xl border border-foreground/15 bg-muted/40 p-4 sm:min-h-80">
           {text ? preview : <p className="text-muted-foreground">{t("previewEmpty")}</p>}
         </div>
       )}
 
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-foreground/10 pt-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <span>{t("charactersLabel", { count: stats.characters.toLocaleString() })}</span>
           <span aria-hidden>·</span>
@@ -174,7 +181,7 @@ export function ResultPanel({
           )}
         </p>
         {detectedLanguage && (
-          <Badge variant="secondary" className="rounded-full text-xs">
+          <Badge variant="secondary" className="rounded-full text-xs font-semibold">
             {t("detectedLanguageLabel", {
               confidence: detectedLanguage.confidence,
               name: detectedLanguage.name,

@@ -69,7 +69,7 @@ function HistoryPage() {
   return (
     <div className="w-full">
       <Toaster richColors position="top-center" />
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-16">
         <header className="mb-6 sm:mb-8">
           <div className="mb-2 flex items-center gap-2 sm:mb-3">
             <HistoryIcon className="size-4 text-muted-foreground sm:size-5" />
@@ -82,19 +82,19 @@ function HistoryPage() {
 
         <div className="mb-4 flex flex-wrap items-center gap-2 sm:mb-6 sm:gap-3">
           <div className="relative min-w-0 flex-1">
-            <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("historySearchPlaceholder")}
-              className="h-9 rounded-xl ps-9 text-sm sm:h-10"
+              className="h-11 rounded-full border-foreground/20 ps-10 text-sm"
             />
           </div>
           {history.length > 0 && (
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 shrink-0 gap-1.5 rounded-lg px-2 text-xs sm:h-9 sm:px-3"
+              className="h-11 shrink-0 gap-1.5 rounded-full px-4 text-xs"
               onClick={clearAll}
             >
               <Trash2 className="size-3.5" />
@@ -104,7 +104,7 @@ function HistoryPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground sm:p-10">
+          <p className="rounded-3xl border-2 border-dashed border-foreground/15 p-10 text-center text-sm text-muted-foreground">
             {history.length === 0 ? t("historyEmpty") : t("historyNoResults")}
           </p>
         ) : (

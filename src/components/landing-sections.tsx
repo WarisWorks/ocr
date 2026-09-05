@@ -6,14 +6,23 @@ import {
 } from "@/components/ui/accordion";
 import { Camera, FileStack, Languages, LayoutTemplate, ShieldCheck, Wand2 } from "lucide-react";
 import { useI18n, type TranslationKey } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
-type Feature = { icon: typeof Languages; title: TranslationKey; body: TranslationKey };
+type Tile = { icon: typeof Languages; title: TranslationKey; body: TranslationKey };
 
-const FEATURES: Feature[] = [
+const FEATURES: Tile[] = [
   { icon: Languages, title: "feature1Title", body: "feature1Body" },
   { icon: FileStack, title: "feature2Title", body: "feature2Body" },
   { icon: LayoutTemplate, title: "feature3Title", body: "feature3Body" },
   { icon: ShieldCheck, title: "feature4Title", body: "feature4Body" },
+];
+
+/* Asymmetric bento: a wide lead tile, two squares, then a wide closer. */
+const FEATURE_SPANS = [
+  "sm:col-span-3 lg:col-span-3 lg:row-span-2",
+  "sm:col-span-3 lg:col-span-3",
+  "sm:col-span-3 lg:col-span-2",
+  "sm:col-span-3 lg:col-span-4",
 ];
 
 const STEPS = [
@@ -28,15 +37,31 @@ const FAQS = [
   { q: "faq3Q", a: "faq3A" },
 ] as const;
 
-function SectionHeading({ title, subtitle }: { title: string; subtitle?: string }) {
+/**
+ * Left-aligned section head: an ikat rule and section index, then the
+ * oversized title. The index is a numeral rather than a word so it needs
+ * no translation and reads the same in every script.
+ */
+function SectionHead({
+  index,
+  title,
+  subtitle,
+}: {
+  index: string;
+  title: string;
+  subtitle?: string;
+}) {
   return (
-    <div className="mb-6 text-center sm:mb-8">
-      <div className="ikat-band mx-auto mb-5 w-56 opacity-60" aria-hidden />
-      <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{title}</h2>
+    <div className="mb-8 sm:mb-12">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="ikat-rule w-14 rounded-full" aria-hidden />
+        <span className="eyebrow" aria-hidden dir="ltr">
+          {index}
+        </span>
+      </div>
+      <h2 className="display-lg max-w-2xl text-balance">{title}</h2>
       {subtitle && (
-        <p className="mx-auto mt-2 max-w-lg text-pretty text-sm text-muted-foreground">
-          {subtitle}
-        </p>
+        <p className="mt-4 max-w-xl text-pretty text-base text-muted-foreground">{subtitle}</p>
       )}
     </div>
   );
@@ -46,20 +71,25 @@ export function FeatureSection() {
   const { t } = useI18n();
 
   return (
-    <section className="mt-14 sm:mt-20" id="features">
-      <SectionHeading title={t("featuresTitle")} subtitle={t("featuresSubtitle")} />
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+    <section className="mt-20 sm:mt-32" id="features">
+      <SectionHead index="01 / 03" title={t("featuresTitle")} subtitle={t("featuresSubtitle")} />
+      <div className="grid auto-rows-[minmax(11rem,auto)] grid-cols-1 gap-3 sm:grid-cols-6 sm:gap-4">
         {FEATURES.map(({ icon: Icon, title, body }, index) => (
           <article
             key={title}
-            className="glass lift fade-up rounded-2xl p-5 sm:p-6"
-            style={{ animationDelay: `${index * 70}ms` }}
+            className={cn(
+              "tile fade-up flex flex-col justify-between rounded-3xl p-6 sm:p-8",
+              FEATURE_SPANS[index],
+            )}
+            style={{ animationDelay: `${index * 80}ms` }}
           >
-            <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-lapis/15 to-saffron/20 text-lapis dark:text-primary">
-              <Icon className="size-5" />
+            <Icon className="size-6 text-ember dark:text-saffron" />
+            <div className="mt-8">
+              <h3 className="display text-xl sm:text-2xl">{t(title)}</h3>
+              <p className="mt-2.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+                {t(body)}
+              </p>
             </div>
-            <h3 className="text-sm font-semibold sm:text-base">{t(title)}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(body)}</p>
           </article>
         ))}
       </div>
@@ -71,24 +101,23 @@ export function HowItWorksSection() {
   const { t } = useI18n();
 
   return (
-    <section className="mt-14 sm:mt-20" id="how-it-works">
-      <SectionHeading title={t("howTitle")} subtitle={t("howSubtitle")} />
-      <ol className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+    <section className="mt-20 sm:mt-32" id="how-it-works">
+      <SectionHead index="02 / 03" title={t("howTitle")} subtitle={t("howSubtitle")} />
+      <ol className="grid gap-8 sm:grid-cols-3 sm:gap-10">
         {STEPS.map(({ icon: Icon, title, body }, index) => (
           <li
             key={title}
-            className="glass brand-ring fade-up relative overflow-hidden rounded-2xl p-5 sm:p-6"
+            className="fade-up border-t-2 border-foreground pt-5"
             style={{ animationDelay: `${index * 90}ms` }}
           >
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -end-2 -top-3 text-6xl font-bold leading-none text-foreground/[0.05]"
-            >
-              {index + 1}
-            </span>
-            <Icon className="mb-3 size-5 text-saffron" />
-            <h3 className="text-sm font-semibold sm:text-base">{t(title)}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(body)}</p>
+            <div className="flex items-start justify-between gap-4">
+              <Icon className="mt-1 size-5 text-ember dark:text-saffron" />
+              <span className="numeral text-7xl leading-none sm:text-8xl" aria-hidden>
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </div>
+            <h3 className="display mt-5 text-xl sm:text-2xl">{t(title)}</h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{t(body)}</p>
           </li>
         ))}
       </ol>
@@ -100,15 +129,15 @@ export function FaqSection() {
   const { t } = useI18n();
 
   return (
-    <section className="mt-14 sm:mt-20" id="faq">
-      <SectionHeading title={t("faqTitle")} />
-      <Accordion type="single" collapsible className="glass rounded-2xl px-4 sm:px-6">
+    <section className="mt-20 sm:mt-32" id="faq">
+      <SectionHead index="03 / 03" title={t("faqTitle")} />
+      <Accordion type="single" collapsible className="border-t border-foreground/20">
         {FAQS.map(({ q, a }) => (
-          <AccordionItem key={q} value={q} className="border-border/70 last:border-b-0">
-            <AccordionTrigger className="text-start text-sm font-medium hover:no-underline sm:text-base">
+          <AccordionItem key={q} value={q} className="border-b border-foreground/20">
+            <AccordionTrigger className="display py-6 text-start text-lg hover:no-underline sm:text-2xl">
               {t(q)}
             </AccordionTrigger>
-            <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
+            <AccordionContent className="max-w-2xl pb-6 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {t(a)}
             </AccordionContent>
           </AccordionItem>

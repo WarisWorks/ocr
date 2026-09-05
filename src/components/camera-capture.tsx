@@ -100,7 +100,7 @@ export function CameraCapture({ onCapture, disabled }: CameraCaptureProps) {
         }
       },
       "image/jpeg",
-      0.92
+      0.92,
     );
   }, [onCapture]);
 
@@ -141,7 +141,7 @@ export function CameraCapture({ onCapture, disabled }: CameraCaptureProps) {
         size="sm"
         onClick={openCamera}
         disabled={disabled}
-        className="h-9 gap-2 rounded-xl"
+        className="h-9 gap-2 rounded-full px-3"
       >
         <Camera className="size-4" />
         <span className="hidden sm:inline">{t("cameraButton")}</span>
@@ -175,12 +175,7 @@ export function CameraCapture({ onCapture, disabled }: CameraCaptureProps) {
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                   <Camera className="mb-4 size-12 text-white/50" />
                   <p className="text-sm text-white/80">{error}</p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={startCamera}
-                    className="mt-4"
-                  >
+                  <Button variant="outline" size="sm" onClick={startCamera} className="mt-4">
                     {t("cameraTryAgain")}
                   </Button>
                 </div>
@@ -190,10 +185,7 @@ export function CameraCapture({ onCapture, disabled }: CameraCaptureProps) {
                 autoPlay
                 playsInline
                 muted
-                className={cn(
-                  "h-full w-full object-cover",
-                  (isLoading || error) && "opacity-0"
-                )}
+                className={cn("h-full w-full object-cover", (isLoading || error) && "opacity-0")}
               />
               <canvas ref={canvasRef} className="hidden" />
 
