@@ -39,7 +39,7 @@ export function ShareMenu({ text, title, disabled }: Props) {
         <Button
           variant="outline"
           size="sm"
-          className="h-9 rounded-xl"
+          className="h-9 gap-1.5 rounded-full px-3"
           disabled={disabled || !text}
           onClick={onTriggerClick}
         >

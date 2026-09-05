@@ -13,22 +13,29 @@ export function AppFooter() {
   const { t } = useI18n();
 
   return (
-    <footer className="mt-10 flex flex-col items-center gap-4 text-center text-xs text-muted-foreground">
-      <div className="flex items-center gap-3">
-        {SOCIAL_LINKS.map(({ href, labelKey, Icon }) => (
-          <a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={t(labelKey)}
-            className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            <Icon className="size-4" />
-          </a>
-        ))}
+    <footer className="mt-20 border-t-2 border-foreground pt-8 sm:mt-32">
+      {/* Oversized wordmark as the sign-off. */}
+      <p className="display text-[13vw] leading-[0.8] text-foreground/10 sm:text-[9vw]" aria-hidden>
+        UyghurAI OCR
+      </p>
+
+      <div className="mt-8 flex flex-col-reverse items-center justify-between gap-5 sm:flex-row">
+        <p className="eyebrow">{t("footerText")}</p>
+        <div className="flex items-center gap-1">
+          {SOCIAL_LINKS.map(({ href, labelKey, Icon }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t(labelKey)}
+              className="flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground hover:text-background"
+            >
+              <Icon size={18} strokeWidth={1.75} />
+            </a>
+          ))}
+        </div>
       </div>
-      <p>{t("footerText")}</p>
     </footer>
   );
 }
