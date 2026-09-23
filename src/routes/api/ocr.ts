@@ -1,15 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CORS_HEADERS, clientKey, json, rateLimit, tooManyRequests } from "@/lib/rate-limit.server";
+import type { OcrImage, OcrPage, OcrResponse } from "@/lib/ocr-types";
 
-type OcrPage = { index?: number; markdown?: string };
-type MistralOcrResponse = { pages?: OcrPage[] };
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-} as const;
+type MistralImage = {
+  id?: string;
+  top_left_x?: number | null;
+  top_left_y?: number | null;
+  bottom_right_x?: number | null;
+  bottom_right_y?: number | null;
+  image_base64?: string | null;
+};
+type MistralPage = {
+  index?: number;
+  markdown?: string;
+  images?: MistralImage[];
+  dimensions?: { dpi?: number; height?: number; width?: number } | null;
+};
+type MistralOcrResponse = { pages?: MistralPage[] };
 
 const MAX_BYTES = 20 * 1024 * 1024; // 20MB
+
+/**
+ * Requests per client per minute. A PDF is read one page per request (three in
+ * parallel), so this has to leave room for a long document read at speed.
+ */
+const MAX_REQUESTS_PER_MINUTE = 90;
 
 export const Route = createFileRoute("/api/ocr")({
   server: {
@@ -22,6 +37,9 @@ export const Route = createFileRoute("/api/ocr")({
           return json({ error: "Server is missing MISTRAL_API_KEY." }, 500);
         }
 
+        const limit = rateLimit(clientKey(request, "ocr"), { max: MAX_REQUESTS_PER_MINUTE });
+        if (!limit.allowed) return tooManyRequests(limit);
+
         let form: FormData;
         try {
           form = await request.formData();
@@ -31,6 +49,7 @@ export const Route = createFileRoute("/api/ocr")({
 
         const file = form.get("file");
         const language = (form.get("language") as string | null) ?? "auto";
+        const includeImages = form.get("images") !== "0";
         const pagesParam = form.get("pages") as string | null;
         const selectedPages = pagesParam
           ? pagesParam
@@ -38,6 +57,9 @@ export const Route = createFileRoute("/api/ocr")({
               .map((p) => Number.parseInt(p.trim(), 10))
               .filter((n) => Number.isInteger(n) && n >= 0)
           : null;
+        // When the client sends a single rendered page as an image, it says
+        // which page of the original document that was.
+        const pageOffset = Number.parseInt((form.get("pageNumber") as string | null) ?? "", 10);
 
         if (!(file instanceof File)) {
           return json({ error: "No file uploaded." }, 400);
@@ -75,7 +97,7 @@ export const Route = createFileRoute("/api/ocr")({
             body: JSON.stringify({
               model: "mistral-ocr-latest",
               document,
-              include_image_base64: false,
+              include_image_base64: includeImages,
               ...(isPdf && selectedPages && selectedPages.length > 0
                 ? { pages: selectedPages }
                 : {}),
@@ -86,18 +108,25 @@ export const Route = createFileRoute("/api/ocr")({
             const detail = await res.text();
             return json(
               { error: `OCR provider error (${res.status}).`, detail: detail.slice(0, 500) },
-              502,
+              res.status === 429 ? 429 : 502,
             );
           }
 
           const data = (await res.json()) as MistralOcrResponse;
-          const pages = data.pages ?? [];
+          const pages = (data.pages ?? []).map((p, i) =>
+            toPage(p, {
+              // Mistral's index is 0-based within the document it was given.
+              page: Number.isInteger(pageOffset) ? pageOffset : (p.index ?? i) + 1,
+              includeImages,
+            }),
+          );
           const text = pages
-            .map((p) => p.markdown ?? "")
+            .map((p) => p.markdown)
             .join("\n\n")
             .trim();
 
-          return json({ text, pages: pages.length, language });
+          const body: OcrResponse = { text, pageCount: pages.length, pages, language };
+          return json(body);
         } catch (err) {
           const message = err instanceof Error ? err.message : "Unknown error";
           return json({ error: "Failed to reach OCR provider.", detail: message }, 502);
@@ -107,11 +136,49 @@ export const Route = createFileRoute("/api/ocr")({
   },
 });
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+function toPage(
+  page: MistralPage,
+  { page: pageNumber, includeImages }: { page: number; includeImages: boolean },
+): OcrPage {
+  const images: OcrImage[] = (page.images ?? []).map((image, i) => {
+    const hasBox =
+      typeof image.top_left_x === "number" &&
+      typeof image.top_left_y === "number" &&
+      typeof image.bottom_right_x === "number" &&
+      typeof image.bottom_right_y === "number";
+    return {
+      id: image.id ?? `img-${i}.jpeg`,
+      bbox: hasBox
+        ? {
+            x0: image.top_left_x as number,
+            y0: image.top_left_y as number,
+            x1: image.bottom_right_x as number,
+            y1: image.bottom_right_y as number,
+          }
+        : null,
+      dataUrl: includeImages ? toDataUrl(image.image_base64, image.id) : null,
+    };
   });
+
+  const dims = page.dimensions;
+  return {
+    page: pageNumber,
+    markdown: (page.markdown ?? "").trim(),
+    images,
+    dimensions:
+      dims && typeof dims.width === "number" && typeof dims.height === "number"
+        ? { width: dims.width, height: dims.height, dpi: dims.dpi ?? 0 }
+        : null,
+  };
+}
+
+/** Mistral sends either a full data URL or bare base64, depending on version. */
+function toDataUrl(value: string | null | undefined, id?: string): string | null {
+  if (!value) return null;
+  if (value.startsWith("data:")) return value;
+  const ext = (id?.split(".").pop() ?? "jpeg").toLowerCase();
+  const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  return `data:${mime};base64,${value}`;
 }
 
 function arrayBufferToBase64(buffer: ArrayBuffer): string {

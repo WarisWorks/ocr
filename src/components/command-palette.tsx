@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Check,
   Copy,
   Eraser,
+  FileText,
   History,
   Home,
   Languages,
@@ -25,6 +26,7 @@ import {
 import { useI18n, LOCALES } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { runAppCommand, type AppCommand } from "@/lib/app-commands";
+import { loadHistory, searchHistory, type HistoryItem } from "@/lib/history";
 import { cn } from "@/lib/utils";
 
 /** ⌘K / Ctrl-K palette: navigation, page actions, theme and all 13 locales. */
@@ -39,11 +41,19 @@ export function CommandPalette({
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [history, setHistory] = useState<HistoryItem[]>([]);
 
-  // Reset the query each time the palette is dismissed.
+  // Reset the query each time the palette is dismissed; refresh history when
+  // it opens, so a result extracted a moment ago is already searchable.
   useEffect(() => {
-    if (!open) setSearch("");
+    if (!open) {
+      setSearch("");
+      return;
+    }
+    void loadHistory().then(setHistory);
   }, [open]);
+
+  const historyMatches = useMemo(() => searchHistory(history, search, 6), [history, search]);
 
   const close = () => onOpenChange(false);
 
@@ -75,6 +85,35 @@ export function CommandPalette({
           />
           <CommandList className="max-h-[60vh]">
             <CommandEmpty>{t("cmdkNoResults")}</CommandEmpty>
+
+            {historyMatches.length > 0 && (
+              <>
+                <CommandGroup heading={t("cmdkGroupHistory")}>
+                  {historyMatches.map(({ item, snippet }) => (
+                    <CommandItem
+                      key={item.id}
+                      // Matching already happened in searchHistory; the value
+                      // carries the query so cmdk's own filter keeps the row.
+                      value={`${search} history ${item.id}`}
+                      onSelect={() => {
+                        close();
+                        void navigate({ to: "/history", search: { q: search, open: item.id } });
+                      }}
+                      className="items-start"
+                    >
+                      <FileText className="mt-0.5 size-4 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{item.fileName}</span>
+                        <span className="block truncate text-xs text-muted-foreground" dir="auto">
+                          {snippet}
+                        </span>
+                      </span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
 
             <CommandGroup heading={t("cmdkGroupNavigation")}>
               <CommandItem value={`${t("navHome")} home ocr`} onSelect={() => go("/")}>

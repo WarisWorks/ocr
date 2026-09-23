@@ -5,12 +5,17 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { openPdf } from "@/lib/pdf";
 
 type Props = {
   file: File;
   selected: number[];
   onChange: (pages: number[]) => void;
   onPageCount?: (count: number) => void;
+  /** Page to ring and scroll into view — driven by hovering its text. */
+  highlighted?: number | null;
+  /** Report the page under the pointer, so its text can be highlighted. */
+  onHoverPage?: (page: number | null) => void;
 };
 
 const THUMB_WIDTH = 220;
@@ -45,7 +50,14 @@ function releaseSlot(queue: RenderQueue) {
  * mounted, and only those rows render canvases. Caps concurrent renders to
  * keep large PDFs (hundreds of pages) smooth.
  */
-export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) {
+export function PdfThumbnails({
+  file,
+  selected,
+  onChange,
+  onPageCount,
+  highlighted = null,
+  onHoverPage,
+}: Props) {
   const { t } = useI18n();
   const isMobile = useIsMobile();
   const columns = isMobile ? 3 : 4;
@@ -67,13 +79,7 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
 
     const run = async () => {
       try {
-        const pdfjs = await import("pdfjs-dist");
-        const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
-        pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-
-        const buf = await file.arrayBuffer();
-        if (id !== reqId.current) return;
-        const doc = await pdfjs.getDocument({ data: buf }).promise;
+        const doc = await openPdf(file);
         if (id !== reqId.current) {
           void doc.cleanup();
           return;
@@ -145,10 +151,7 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
 
   const rowCount = Math.ceil(numPages / columns);
   const effectiveWidth = containerWidth || THUMB_WIDTH * columns;
-  const cellWidth = Math.max(
-    40,
-    (effectiveWidth - GAP * (columns + 1)) / columns,
-  );
+  const cellWidth = Math.max(40, (effectiveWidth - GAP * (columns + 1)) / columns);
   const rowHeight = Math.round(cellWidth * ROW_ASPECT) + GAP;
 
   const virtualizer = useVirtualizer({
@@ -157,6 +160,12 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
     estimateSize: () => rowHeight,
     overscan: 3,
   });
+
+  // Bring a highlighted page into view inside the (virtualised) grid.
+  useEffect(() => {
+    if (!highlighted || highlighted > numPages) return;
+    virtualizer.scrollToIndex(Math.floor((highlighted - 1) / columns), { align: "auto" });
+  }, [highlighted, numPages, columns, virtualizer]);
 
   if (error) {
     return (
@@ -228,7 +237,9 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
                         key={page}
                         page={page}
                         isOn={isOn}
+                        highlighted={highlighted === page}
                         onToggle={toggle}
+                        onHover={onHoverPage}
                         renderPage={renderPage}
                       />
                     );
@@ -246,11 +257,20 @@ export function PdfThumbnails({ file, selected, onChange, onPageCount }: Props) 
 type ThumbCellProps = {
   page: number;
   isOn: boolean;
+  highlighted: boolean;
   onToggle: (page: number) => void;
+  onHover?: (page: number | null) => void;
   renderPage: (page: number) => Promise<string>;
 };
 
-const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: ThumbCellProps) {
+const ThumbCell = memo(function ThumbCell({
+  page,
+  isOn,
+  highlighted,
+  onToggle,
+  onHover,
+  renderPage,
+}: ThumbCellProps) {
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -271,9 +291,12 @@ const ThumbCell = memo(function ThumbCell({ page, isOn, onToggle, renderPage }: 
     <button
       type="button"
       onClick={() => onToggle(page)}
+      onMouseEnter={() => onHover?.(page)}
+      onMouseLeave={() => onHover?.(null)}
       className={cn(
         "group relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded-xl border-2 bg-white transition-all",
         isOn ? "border-primary shadow-sm" : "border-transparent opacity-50 hover:opacity-80",
+        highlighted && "border-ember opacity-100 ring-2 ring-ember/40",
       )}
     >
       {dataUrl ? (

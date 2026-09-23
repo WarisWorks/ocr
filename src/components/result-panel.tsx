@@ -1,10 +1,15 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, Eye, FileDown, Pencil, Volume2, VolumeX } from "lucide-react";
+import { Check, Copy, Download, Eye, Files, Pencil, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { ShareMenu } from "@/components/share-menu";
+import { ExportMenu } from "@/components/export-menu";
+import { AiActions } from "@/components/ai-actions";
+import { PagesView } from "@/components/pages-view";
+import type { OcrPage } from "@/lib/ocr-types";
+import type { ImageMap } from "@/lib/markdown";
 import { useI18n } from "@/lib/i18n";
 import { useSpeech } from "@/lib/speech";
 import { renderMarkdown, textStats } from "@/lib/markdown";
@@ -19,9 +24,20 @@ type Props = {
   detectedLanguage: DetectedLanguage | null;
   onCopy: () => void;
   copied: boolean;
+  /** Per-page OCR output, for the pages view and structured exports. */
+  pages?: OcrPage[];
+  images?: ImageMap;
+  /** The source file, so the pages view can show each page beside its text. */
+  file?: File | null;
+  language?: string;
+  highlightedPage?: number | null;
+  onHoverPage?: (page: number | null) => void;
 };
 
-type View = "text" | "preview";
+type View = "text" | "preview" | "pages";
+
+const NO_PAGES: OcrPage[] = [];
+const NO_IMAGES: ImageMap = {};
 
 export function ResultPanel({
   text,
@@ -31,18 +47,36 @@ export function ResultPanel({
   detectedLanguage,
   onCopy,
   copied,
+  pages = NO_PAGES,
+  images = NO_IMAGES,
+  file = null,
+  language,
+  highlightedPage = null,
+  onHoverPage,
 }: Props) {
   const { t, meta } = useI18n();
-  const [view, setView] = useState<View>("text");
+  const [selectedView, setView] = useState<View>("text");
   const speech = useSpeech(speechTagFor(detectedLanguage?.code, meta.speech));
 
-  const stats = useMemo(() => textStats(text), [text]);
-  const preview = useMemo(() => (view === "preview" ? renderMarkdown(text) : null), [view, text]);
+  const hasPages = pages.length > 1;
+  // Fall back to the text view when a new, single-page result replaces a
+  // multi-page one while the pages view was open.
+  const view: View = selectedView === "pages" && !hasPages ? "text" : selectedView;
 
-  const download = (extension: "txt" | "md") => {
+  const stats = useMemo(() => textStats(text), [text]);
+  const preview = useMemo(
+    () => (view === "preview" ? renderMarkdown(text, images) : null),
+    [view, text, images],
+  );
+
+  const exportInput = useMemo(
+    () => ({ text, fileName, pages, images, detectedLanguage, language }),
+    [text, fileName, pages, images, detectedLanguage, language],
+  );
+
+  const download = (extension: "txt") => {
     if (!text) return;
-    const mime = extension === "md" ? "text/markdown" : "text/plain";
-    const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -94,18 +128,7 @@ export function ResultPanel({
               {t("downloadButton")}
             </span>
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 gap-1.5 rounded-full px-3 text-xs sm:text-sm"
-            onClick={() => download("md")}
-            disabled={!text}
-          >
-            <FileDown className="size-3.5 sm:size-4" />
-            <span className="hidden xs:inline" dir="ltr">
-              {t("downloadMdButton")}
-            </span>
-          </Button>
+          <ExportMenu input={exportInput} disabled={!text} />
           <Button
             variant="outline"
             size="icon"
@@ -133,6 +156,7 @@ export function ResultPanel({
         {[
           { id: "text" as const, label: t("tabText"), Icon: Pencil },
           { id: "preview" as const, label: t("tabPreview"), Icon: Eye },
+          ...(hasPages ? [{ id: "pages" as const, label: t("tabPages"), Icon: Files }] : []),
         ].map(({ id, label, Icon }) => (
           <button
             key={id}
@@ -153,7 +177,22 @@ export function ResultPanel({
         ))}
       </div>
 
-      {view === "text" ? (
+      <AiActions
+        text={text}
+        detectedLanguage={detectedLanguage}
+        images={images}
+        onReplace={onChange}
+      />
+
+      {view === "pages" ? (
+        <PagesView
+          pages={pages}
+          images={images}
+          file={file}
+          highlighted={highlightedPage}
+          onHoverPage={(page) => onHoverPage?.(page)}
+        />
+      ) : view === "text" ? (
         <Textarea
           value={text}
           onChange={(e) => onChange(e.target.value)}

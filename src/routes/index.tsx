@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Upload,
   FileText,
   Image as ImageIcon,
   Loader2,
@@ -14,6 +13,10 @@ import {
   ShieldCheck,
   Languages,
   BadgeCheck,
+  Plus,
+  CheckCircle2,
+  AlertCircle,
+  Database,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -48,8 +51,19 @@ import {
   type HistoryItem,
 } from "@/lib/history";
 import { generateThumbnail, setThumbnail } from "@/lib/thumbnails";
+import { OCR_LANGUAGES } from "@/lib/ocr-languages";
+import type { OcrPage as OcrPageResult } from "@/lib/ocr-types";
+import {
+  DIRECT_PDF_LIMIT,
+  MAX_INPUT_BYTES,
+  imagesOf,
+  joinPages,
+  ocrFile,
+  type PageStatus,
+} from "@/lib/ocr-client";
 
-const MAX_BYTES = 20 * 1024 * 1024;
+/** Photos over the upload limit are downscaled in the browser, up to this size. */
+const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 const ACCEPTED_PREFIXES = ["image/"];
 const ACCEPTED_EXACT = ["application/pdf"];
 const ACCEPTED_EXTENSIONS = [
@@ -190,60 +204,89 @@ export const Route = createFileRoute("/")({
   component: OcrPage,
 });
 
-const LANGUAGES: Array<{ value: string; label: string }> = [
-  { value: "auto", label: "Auto-detect" },
-  { value: "en", label: "English" },
-  { value: "es", label: "Spanish" },
-  { value: "fr", label: "French" },
-  { value: "de", label: "German" },
-  { value: "it", label: "Italian" },
-  { value: "pt", label: "Portuguese" },
-  { value: "nl", label: "Dutch" },
-  { value: "ar", label: "Arabic" },
-  { value: "zh", label: "Chinese" },
-  { value: "ja", label: "Japanese" },
-  { value: "ko", label: "Korean" },
-  { value: "ru", label: "Russian" },
-  { value: "hi", label: "Hindi" },
-  { value: "tr", label: "Turkish" },
-  { value: "uz", label: "Uzbek" },
-  { value: "kk", label: "Kazakh" },
-  { value: "ug", label: "Uyghur" },
-];
+type JobStatus = "idle" | "queued" | "processing" | "done" | "error";
 
-type PageStatus = "queued" | "processing" | "done" | "error";
+/**
+ * One file in the queue — or, for an entry loaded from history, just its text.
+ * Everything a result needs lives on its job, so switching between files in a
+ * batch never loses work.
+ */
+type Job = {
+  id: string;
+  file: File | null;
+  name: string;
+  status: JobStatus;
+  selectedPages: number[];
+  pageCount: number;
+  pageStatuses: Record<number, PageStatus>;
+  pages: OcrPageResult[];
+  text: string;
+  detected: DetectedLanguage | null;
+  error: string | null;
+};
 
-const PAGE_CONCURRENCY = 3;
+function makeJob(fields: Partial<Job> & Pick<Job, "name">): Job {
+  return {
+    id: crypto.randomUUID(),
+    file: null,
+    status: "idle",
+    selectedPages: [],
+    pageCount: 0,
+    pageStatuses: {},
+    pages: [],
+    text: "",
+    detected: null,
+    error: null,
+    ...fields,
+  };
+}
+
+const NO_PAGES: OcrPageResult[] = [];
 
 /** True when a drag carries actual files, not just selected text. */
 function dragHasFiles(event: DragEvent): boolean {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 }
 
+function isPdf(file: File | null | undefined): boolean {
+  return !!file && (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"));
+}
+
 function OcrPage() {
   const { t } = useI18n();
-  const [file, setFile] = useState<File | null>(null);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [language, setLanguage] = useState<string>("auto");
-  const [text, setText] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [detectedLanguage, setDetectedLanguage] = useState<DetectedLanguage | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [windowDrag, setWindowDrag] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [selectedPages, setSelectedPages] = useState<number[]>([]);
-  const [pageCount, setPageCount] = useState(0);
-  const [pageStatuses, setPageStatuses] = useState<Record<number, PageStatus>>({});
-  const [totalPagesToProcess, setTotalPagesToProcess] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [hoveredPage, setHoveredPage] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const addInputRef = useRef<HTMLInputElement>(null);
   const toolRef = useRef<HTMLDivElement>(null);
+  /** Latest jobs, for the async batch loop. */
+  const jobsRef = useRef(jobs);
+  useEffect(() => {
+    jobsRef.current = jobs;
+  }, [jobs]);
 
   useEffect(() => {
-    setHistory(loadHistory());
+    void loadHistory().then(setHistory);
   }, []);
+
+  const active = jobs.find((j) => j.id === activeId) ?? null;
+  const file = active?.file ?? null;
+  const text = active?.text ?? "";
+  const error = active?.error ?? null;
+  const detectedLanguage = active?.detected ?? null;
+  const selectedPages = active?.selectedPages ?? [];
+  const pageStatuses = active?.pageStatuses ?? {};
+  const activePages = active?.pages ?? NO_PAGES;
+  const activeIsPdf = isPdf(file);
 
   useEffect(() => {
     if (!file) {
@@ -255,24 +298,47 @@ function OcrPage() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const isPdf = useMemo(
-    () => file?.type === "application/pdf" || (file?.name.toLowerCase().endsWith(".pdf") ?? false),
-    [file],
+  const updateJob = useCallback(
+    (id: string, patch: Partial<Job> | ((job: Job) => Partial<Job>)) => {
+      setJobs((prev) =>
+        prev.map((j) =>
+          j.id === id ? { ...j, ...(typeof patch === "function" ? patch(j) : patch) } : j,
+        ),
+      );
+    },
+    [],
   );
 
-  const completedCount = useMemo(
-    () => Object.values(pageStatuses).filter((s) => s === "done" || s === "error").length,
-    [pageStatuses],
+  const setText = useCallback(
+    (value: string) => {
+      if (activeId) updateJob(activeId, { text: value });
+    },
+    [activeId, updateJob],
+  );
+  const setSelectedPages = useCallback(
+    (pages: number[]) => {
+      if (activeId) updateJob(activeId, { selectedPages: pages });
+    },
+    [activeId, updateJob],
+  );
+  const setPageCount = useCallback(
+    (count: number) => {
+      if (activeId) updateJob(activeId, { pageCount: count });
+    },
+    [activeId, updateJob],
   );
 
-  const processingPages = useMemo(
-    () =>
-      Object.entries(pageStatuses)
-        .filter(([, status]) => status === "processing")
-        .map(([page]) => Number(page))
-        .sort((a, b) => a - b),
-    [pageStatuses],
-  );
+  const images = useMemo(() => imagesOf(activePages), [activePages]);
+
+  const statusValues = Object.values(pageStatuses);
+  const totalPagesToProcess = statusValues.length;
+  const completedCount = statusValues.filter(
+    (s) => s === "done" || s === "error" || s === "cached",
+  ).length;
+  const processingPages = Object.entries(pageStatuses)
+    .filter(([, status]) => status === "processing")
+    .map(([page]) => Number(page))
+    .sort((a, b) => a - b);
 
   const validateFile = (f: File): string | null => {
     const name = f.name.toLowerCase();
@@ -284,137 +350,146 @@ function OcrPage() {
       return t("toastUnsupportedFileType", { type: type ? ` (${type})` : "" });
     }
     if (f.size === 0) return t("toastFileEmpty");
-    if (f.size > MAX_BYTES) {
+    // Large PDFs are rendered and uploaded page by page, and large photos are
+    // downscaled first, so neither is bound by the 20 MB upload limit.
+    const limit = isPdf(f) ? MAX_INPUT_BYTES : MAX_IMAGE_BYTES;
+    if (f.size > limit) {
       const mb = (f.size / (1024 * 1024)).toFixed(1);
-      return t("toastFileTooLarge", { size: mb });
+      return t("toastFileTooLarge", { size: mb, max: Math.round(limit / (1024 * 1024)) });
     }
     return null;
   };
 
-  const onSelectFile = (f: File | null) => {
-    setError(null);
-    setText("");
-    setDetectedLanguage(null);
-    setSelectedPages([]);
-    setPageCount(0);
-    setPageStatuses({});
-    setTotalPagesToProcess(0);
-    if (!f) {
-      setFile(null);
+  /** Queue files: replace the queue, or add to it. */
+  const onSelectFiles = (list: File[] | FileList | null, { append = false } = {}) => {
+    const files = Array.from(list ?? []);
+    if (!files.length) {
+      if (!append) {
+        setJobs([]);
+        setActiveId(null);
+      }
       return;
     }
-    const problem = validateFile(f);
-    if (problem) {
-      toast.error(t("toastCantUseFileTitle"), { description: problem });
-      if (inputRef.current) inputRef.current.value = "";
-      return;
+    const accepted: Job[] = [];
+    for (const f of files) {
+      const problem = validateFile(f);
+      if (problem) {
+        toast.error(t("toastCantUseFileTitle"), { description: `${f.name}: ${problem}` });
+        continue;
+      }
+      accepted.push(makeJob({ file: f, name: f.name }));
     }
-    setFile(f);
+    if (inputRef.current) inputRef.current.value = "";
+    if (addInputRef.current) addInputRef.current.value = "";
+    if (!accepted.length) return;
+    setJobs((prev) => (append ? [...prev, ...accepted] : accepted));
+    setActiveId(accepted[0].id);
   };
+
+  const onSelectFile = (f: File | null) => onSelectFiles(f ? [f] : null);
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    const f = e.dataTransfer.files?.[0] ?? null;
-    if (f) onSelectFile(f);
+    if (e.dataTransfer.files?.length) onSelectFiles(e.dataTransfer.files);
   };
 
-  const ocrSinglePage = async (targetFile: File, page: number | null): Promise<string> => {
-    const fd = new FormData();
-    fd.append("file", targetFile);
-    fd.append("language", language);
-    if (page !== null) fd.append("pages", String(page - 1));
-    const res = await fetch("/api/ocr", { method: "POST", body: fd });
-    const data = (await res.json()) as { text?: string; error?: string };
-    if (!res.ok) {
-      throw new Error(data.error ?? `Request failed (${res.status})`);
-    }
-    return data.text ?? "";
-  };
+  /** Read one job's file, streaming each page into the job as it lands. */
+  const processJob = async (job: Job): Promise<boolean> => {
+    if (!job.file) return false;
+    const id = job.id;
+    updateJob(id, { status: "processing", pages: [], text: "", error: null, pageStatuses: {} });
 
-  const processPdfWithProgress = async (targetFile: File, pages: number[]): Promise<string> => {
-    const results: Record<number, string> = {};
-    const errors: string[] = [];
-    setPageStatuses(Object.fromEntries(pages.map((p) => [p, "queued" as const])));
-    setTotalPagesToProcess(pages.length);
+    const result = await ocrFile(job.file, {
+      language,
+      pages: job.selectedPages,
+      pageCount: job.pageCount || undefined,
+      onPageStatus: (page, status) =>
+        updateJob(id, (j) => ({ pageStatuses: { ...j.pageStatuses, [page]: status } })),
+      onPageResult: (page) =>
+        updateJob(id, (j) => {
+          const pages = [...j.pages.filter((p) => p.page !== page.page), page].sort(
+            (a, b) => a.page - b.page,
+          );
+          return { pages, text: joinPages(pages) };
+        }),
+    }).catch((e: unknown) => ({
+      pages: [] as OcrPageResult[],
+      errors: [e instanceof Error ? e.message : t("toastSomethingWentWrong")],
+      fromCache: 0,
+    }));
 
-    let cursor = 0;
-    const worker = async () => {
-      while (true) {
-        const myIndex = cursor++;
-        if (myIndex >= pages.length) return;
-        const page = pages[myIndex];
-        setPageStatuses((prev) => ({ ...prev, [page]: "processing" }));
-        try {
-          results[page] = await ocrSinglePage(targetFile, page);
-          setPageStatuses((prev) => ({ ...prev, [page]: "done" }));
-        } catch (e) {
-          errors.push(`p.${page}: ${e instanceof Error ? e.message : "failed"}`);
-          setPageStatuses((prev) => ({ ...prev, [page]: "error" }));
-        }
-      }
-    };
-
-    await Promise.all(
-      Array.from({ length: Math.min(PAGE_CONCURRENCY, pages.length) }, () => worker()),
-    );
-
-    if (Object.keys(results).length === 0 && errors.length > 0) {
-      throw new Error(errors.join("; "));
+    if (!result.pages.length) {
+      const message = result.errors.join("; ") || t("toastSomethingWentWrong");
+      updateJob(id, { status: "error", error: message });
+      toast.error(message);
+      return false;
     }
 
-    return pages
-      .map((p) => results[p] ?? "")
-      .join("\n\n")
-      .trim();
+    const extracted = joinPages(result.pages);
+    const detected = detectLanguage(extracted);
+    updateJob(id, {
+      status: "done",
+      pages: result.pages,
+      text: extracted,
+      detected,
+      error: result.errors.length
+        ? t("toastSomePagesFailed", { pages: result.errors.join("; ") })
+        : null,
+    });
+    if (result.errors.length)
+      toast.warning(t("toastSomePagesFailed", { pages: result.errors.join("; ") }));
+    if (result.fromCache > 0) toast.info(t("toastFromCache", { count: result.fromCache }));
+
+    const { items, item } = await addHistoryItem({
+      fileName: job.file.name,
+      fileType: job.file.type || (isPdf(job.file) ? "application/pdf" : "image"),
+      language,
+      text: extracted,
+      detectedLanguage: detected,
+      createdAt: Date.now(),
+      pages:
+        result.pages.length > 1
+          ? result.pages.map((p) => ({ page: p.page, markdown: p.markdown }))
+          : undefined,
+    });
+    setHistory(items);
+    // Generate + persist thumbnail in the background.
+    void generateThumbnail(job.file).then((url) => {
+      if (url) void setThumbnail(item.id, url);
+    });
+    return true;
   };
 
   const runOcr = async () => {
-    if (!file) {
+    const current = jobsRef.current;
+    if (!current.some((j) => j.file)) {
       toast.error(t("toastChooseFileFirst"));
       return;
     }
+    // A single file always re-runs; in a batch, everything not yet done runs,
+    // or the file on screen when the whole batch is already done.
+    let toRun = current.filter((j) => j.file && j.status !== "done");
+    if (current.length === 1 || !toRun.length) {
+      toRun = current.filter((j) => j.file && (j.id === activeId || current.length === 1));
+    }
+    if (!toRun.length) return;
+
     setLoading(true);
-    setError(null);
-    setText("");
-    setDetectedLanguage(null);
-    setPageStatuses({});
-    setTotalPagesToProcess(0);
+    toRun.forEach((j) => updateJob(j.id, { status: "queued" }));
+    let succeeded = 0;
     try {
-      let extracted: string;
-      if (isPdf && pageCount > 1) {
-        const pagesToProcess =
-          selectedPages.length > 0
-            ? selectedPages
-            : Array.from({ length: pageCount }, (_, i) => i + 1);
-        extracted = await processPdfWithProgress(file, pagesToProcess);
-      } else {
-        const onlyPage = isPdf && selectedPages.length === 1 ? selectedPages[0] : null;
-        extracted = await ocrSinglePage(file, onlyPage);
+      for (const job of toRun) {
+        // The job may have been edited (page selection) since it was queued.
+        const latest = jobsRef.current.find((j) => j.id === job.id);
+        if (!latest) continue;
+        if (await processJob(latest)) succeeded++;
       }
-      setText(extracted);
-      const detected = detectLanguage(extracted);
-      setDetectedLanguage(detected);
-      setHistory((prev) => {
-        const { items, item } = addHistoryItem(prev, {
-          fileName: file.name,
-          fileType: file.type || (isPdf ? "application/pdf" : "image"),
-          language,
-          text: extracted,
-          detectedLanguage: detected,
-          createdAt: Date.now(),
-        });
-        // Generate + persist thumbnail in the background.
-        void generateThumbnail(file).then((url) => {
-          if (url) void setThumbnail(item.id, url);
-        });
-        return items;
-      });
-      toast.success(t("toastTextExtracted"));
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : t("toastSomethingWentWrong");
-      setError(msg);
-      toast.error(msg);
+      if (succeeded > 0) {
+        toast.success(
+          toRun.length > 1 ? t("toastBatchDone", { count: succeeded }) : t("toastTextExtracted"),
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -433,22 +508,41 @@ function OcrPage() {
   };
 
   const clearAll = () => {
-    setFile(null);
-    setText("");
-    setError(null);
-    setPageStatuses({});
-    setTotalPagesToProcess(0);
+    setJobs([]);
+    setActiveId(null);
     if (inputRef.current) inputRef.current.value = "";
   };
 
-  const scrollToTool = () =>
+  const removeJob = (id: string) => {
+    const next = jobs.filter((j) => j.id !== id);
+    setJobs(next);
+    if (id === activeId) setActiveId(next[0]?.id ?? null);
+  };
+
+  /** Open a history entry in the result panel, as a text-only job. */
+  const loadFromHistory = (item: HistoryItem) => {
+    const job = makeJob({
+      name: item.fileName,
+      status: "done",
+      text: item.text,
+      detected: item.detectedLanguage,
+      pages: (item.pages ?? []).map((p) => ({
+        page: p.page,
+        markdown: p.markdown,
+        images: [],
+        dimensions: null,
+      })),
+    });
+    setJobs((prev) => [job, ...prev]);
+    setActiveId(job.id);
     toolRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // Keep the newest handlers reachable from window-level listeners without
   // re-subscribing on every render.
-  const handlersRef = useRef({ runOcr, copyText, clearAll, onSelectFile });
+  const handlersRef = useRef({ runOcr, copyText, clearAll, onSelectFiles });
   useEffect(() => {
-    handlersRef.current = { runOcr, copyText, clearAll, onSelectFile };
+    handlersRef.current = { runOcr, copyText, clearAll, onSelectFiles };
   });
 
   // Command palette actions.
@@ -464,7 +558,7 @@ function OcrPage() {
     [],
   );
 
-  // Drop a file anywhere on the page, not just on the dropzone.
+  // Drop files anywhere on the page, not just on the dropzone.
   useEffect(() => {
     let depth = 0;
     const onDragEnter = (e: DragEvent) => {
@@ -484,8 +578,8 @@ function OcrPage() {
       e.preventDefault();
       depth = 0;
       setWindowDrag(false);
-      const dropped = e.dataTransfer?.files?.[0];
-      if (dropped) handlersRef.current.onSelectFile(dropped);
+      const dropped = e.dataTransfer?.files;
+      if (dropped?.length) handlersRef.current.onSelectFiles(dropped);
     };
     window.addEventListener("dragenter", onDragEnter);
     window.addEventListener("dragover", onDragOver);
@@ -508,11 +602,11 @@ function OcrPage() {
       const pasted = item?.getAsFile();
       if (!pasted) return;
       const extension = pasted.type.split("/")[1] ?? "png";
-      handlersRef.current.onSelectFile(
+      handlersRef.current.onSelectFiles([
         new File([pasted], pasted.name || `pasted-${Date.now()}.${extension}`, {
           type: pasted.type,
         }),
-      );
+      ]);
       toast.success(t("toastPastedImage"));
     };
     window.addEventListener("paste", onPaste);
@@ -526,13 +620,13 @@ function OcrPage() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const removeHistory = (id: string) => setHistory((prev) => removeHistoryItem(prev, id));
+  const removeHistory = (id: string) => void removeHistoryItem(id).then(setHistory);
 
-  const clearHistory = () => setHistory(clearHistoryItems());
+  const clearHistory = () => void clearHistoryItems().then(setHistory);
 
   const saveHistory = useCallback(
     (id: string, changes: { text: string; note: string }) =>
-      setHistory((prev) => updateHistoryItem(prev, id, changes)),
+      void updateHistoryItem(id, changes).then(setHistory),
     [],
   );
 
@@ -541,6 +635,18 @@ function OcrPage() {
     { Icon: BadgeCheck, label: t("heroStatFree") },
     { Icon: ShieldCheck, label: t("heroStatPrivate") },
   ];
+
+  const queuedFiles = jobs.filter((j) => j.file);
+  const isBatch = queuedFiles.length > 1;
+  const pendingCount = queuedFiles.filter((j) => j.status !== "done").length;
+
+  const statusLabel: Record<JobStatus, string> = {
+    idle: t("queueStatusIdle"),
+    queued: t("queueStatusQueued"),
+    processing: t("queueStatusProcessing"),
+    done: t("queueStatusDone"),
+    error: t("queueStatusError"),
+  };
 
   return (
     <div className="w-full">
@@ -622,7 +728,7 @@ function OcrPage() {
                     <SelectValue placeholder={t("ocrLanguageLabel")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {LANGUAGES.map((l) => (
+                    {OCR_LANGUAGES.map((l) => (
                       <SelectItem key={l.value} value={l.value}>
                         {l.label}
                       </SelectItem>
@@ -652,8 +758,9 @@ function OcrPage() {
                 type="file"
                 accept="image/*,application/pdf"
                 capture="environment"
+                multiple
                 className="hidden"
-                onChange={(e) => onSelectFile(e.target.files?.[0] ?? null)}
+                onChange={(e) => onSelectFiles(e.target.files)}
               />
               <span
                 className="specimen h-12 w-16 rounded-[14px] transition-transform duration-500 group-hover:rotate-3 group-hover:scale-105"
@@ -662,38 +769,132 @@ function OcrPage() {
               <p className="display mt-5 text-lg">{t("dropzoneTitle")}</p>
               <p className="mt-1.5 text-xs text-muted-foreground">{t("dropzoneSubtitle")}</p>
             </div>
+            <input
+              ref={addInputRef}
+              type="file"
+              accept="image/*,application/pdf"
+              multiple
+              className="hidden"
+              onChange={(e) => onSelectFiles(e.target.files, { append: true })}
+            />
 
-            {file && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-foreground/15 bg-muted/60 p-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground text-background">
-                  {isPdf ? (
-                    <FileText className="size-4 sm:size-5" />
-                  ) : (
-                    <ImageIcon className="size-4 sm:size-5" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium sm:text-sm">{file.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {(file.size / 1024).toFixed(1)} KB
-                  </p>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-9 shrink-0 rounded-full"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    clearAll();
-                  }}
-                  aria-label={t("removeFile")}
-                >
-                  <X className="size-4" />
-                </Button>
+            {jobs.length > 0 && (
+              <div className="mt-4 space-y-2">
+                {isBatch && (
+                  <div className="flex items-center justify-between px-1">
+                    <p className="eyebrow">
+                      {t("queueTitle")} · {queuedFiles.length}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => addInputRef.current?.click()}
+                      className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                      disabled={loading}
+                    >
+                      <Plus className="size-3.5" />
+                      {t("queueAddFiles")}
+                    </button>
+                  </div>
+                )}
+                <ul className={cn("space-y-2", isBatch && "max-h-64 overflow-y-auto")}>
+                  {jobs.map((job) => {
+                    const statuses = Object.values(job.pageStatuses);
+                    const finished = statuses.filter(
+                      (s) => s === "done" || s === "error" || s === "cached",
+                    ).length;
+                    const isActive = job.id === activeId;
+                    return (
+                      <li key={job.id}>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setActiveId(job.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") setActiveId(job.id);
+                          }}
+                          className={cn(
+                            "flex cursor-pointer items-center gap-3 rounded-2xl border bg-muted/60 p-3 transition-colors",
+                            isActive && jobs.length > 1
+                              ? "border-ember"
+                              : "border-foreground/15 hover:border-foreground/30",
+                          )}
+                        >
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-foreground text-background">
+                            {job.status === "processing" ? (
+                              <Loader2 className="size-4 animate-spin" />
+                            ) : !job.file ? (
+                              <History className="size-4 sm:size-5" />
+                            ) : isPdf(job.file) ? (
+                              <FileText className="size-4 sm:size-5" />
+                            ) : (
+                              <ImageIcon className="size-4 sm:size-5" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-medium sm:text-sm">{job.name}</p>
+                            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              {job.file && <span>{(job.file.size / 1024).toFixed(1)} KB</span>}
+                              {(isBatch || job.status !== "idle") && job.file && (
+                                <>
+                                  <span aria-hidden>·</span>
+                                  <span
+                                    className={cn(
+                                      job.status === "done" &&
+                                        "text-emerald-600 dark:text-emerald-400",
+                                      job.status === "error" && "text-destructive",
+                                    )}
+                                  >
+                                    {job.status === "processing" && statuses.length > 1
+                                      ? t("queuePagesProgress", {
+                                          done: finished,
+                                          total: statuses.length,
+                                        })
+                                      : statusLabel[job.status]}
+                                  </span>
+                                </>
+                              )}
+                            </p>
+                          </div>
+                          {job.status === "done" && isBatch && (
+                            <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          )}
+                          {job.status === "error" && (
+                            <AlertCircle className="size-4 shrink-0 text-destructive" />
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-9 shrink-0 rounded-full"
+                            disabled={loading && job.status === "processing"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (jobs.length === 1) clearAll();
+                              else removeJob(job.id);
+                            }}
+                            aria-label={jobs.length === 1 ? t("removeFile") : t("queueRemove")}
+                          >
+                            <X className="size-4" />
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!isBatch && queuedFiles.length === 1 && (
+                  <button
+                    type="button"
+                    onClick={() => addInputRef.current?.click()}
+                    className="flex items-center gap-1 px-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    disabled={loading}
+                  >
+                    <Plus className="size-3.5" />
+                    {t("queueAddFiles")}
+                  </button>
+                )}
               </div>
             )}
 
-            {previewUrl && !isPdf && (
+            {previewUrl && file && !activeIsPdf && (
               <div className="mt-4 overflow-hidden rounded-2xl border border-foreground/15 bg-muted/60">
                 <img
                   src={previewUrl}
@@ -702,21 +903,29 @@ function OcrPage() {
                 />
               </div>
             )}
-            {file && isPdf && (
+            {file && activeIsPdf && (
               <div className="mt-3 sm:mt-4">
                 <PdfThumbnails
                   file={file}
                   selected={selectedPages}
                   onChange={setSelectedPages}
                   onPageCount={setPageCount}
+                  highlighted={hoveredPage}
+                  onHoverPage={setHoveredPage}
                 />
-                {pageCount > 0 && (
+                {(active?.pageCount ?? 0) > 0 && (
                   <p className="mt-2 text-xs text-muted-foreground">{t("pdfPagesHint")}</p>
+                )}
+                {file.size > DIRECT_PDF_LIMIT && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Database className="size-3.5" />
+                    {t("largePdfHint")}
+                  </p>
                 )}
               </div>
             )}
 
-            {loading && totalPagesToProcess > 0 && (
+            {active?.status === "processing" && totalPagesToProcess > 0 && (
               <div className="mt-4 space-y-2 rounded-2xl border border-foreground/15 bg-muted/60 p-3">
                 <div className="flex items-center justify-between text-xs">
                   <span>
@@ -741,7 +950,7 @@ function OcrPage() {
             <div className="mt-4 flex gap-2 sm:mt-5 sm:gap-3">
               <Button
                 onClick={runOcr}
-                disabled={!file || loading}
+                disabled={queuedFiles.length === 0 || loading}
                 className="h-13 flex-1 rounded-full text-sm font-semibold sm:text-base"
               >
                 {loading ? (
@@ -752,7 +961,11 @@ function OcrPage() {
                 ) : (
                   <>
                     <Sparkles className="size-4" />
-                    <span className="ms-2">{t("extractButton")}</span>
+                    <span className="ms-2">
+                      {isBatch && pendingCount > 0
+                        ? t("extractAllButton", { count: pendingCount })
+                        : t("extractButton")}
+                    </span>
                   </>
                 )}
               </Button>
@@ -770,10 +983,16 @@ function OcrPage() {
             text={text}
             onChange={setText}
             loading={loading}
-            fileName={file?.name}
+            fileName={active?.name}
             detectedLanguage={detectedLanguage}
             onCopy={copyText}
             copied={copied}
+            pages={activePages}
+            images={images}
+            file={file}
+            language={language}
+            highlightedPage={hoveredPage}
+            onHoverPage={setHoveredPage}
           />
         </div>
 
@@ -816,7 +1035,7 @@ function OcrPage() {
                 <HistoryCard
                   key={h.id}
                   item={h}
-                  onLoad={setText}
+                  onLoad={loadFromHistory}
                   onRemove={removeHistory}
                   onSave={saveHistory}
                 />
