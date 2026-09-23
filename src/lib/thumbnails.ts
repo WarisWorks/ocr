@@ -1,4 +1,5 @@
 import { createStore, get, set, del, clear, keys } from "idb-keyval";
+import { isPdfFile, renderPdfPage } from "@/lib/pdf";
 
 const store = createStore("UyghurAI-ocr-thumbs", "thumbs");
 const MAX_DIM = 320;
@@ -44,29 +45,9 @@ async function downscaleImageBitmap(bitmap: ImageBitmap): Promise<string> {
 
 export async function generateThumbnail(file: File): Promise<string | null> {
   try {
-    const isPdf =
-      file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-    if (isPdf) {
-      const pdfjs = await import("pdfjs-dist");
-      const workerUrl = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
-      pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-      const buf = await file.arrayBuffer();
-      const doc = await pdfjs.getDocument({ data: buf }).promise;
-      try {
-        const page = await doc.getPage(1);
-        const viewport = page.getViewport({ scale: 1 });
-        const scale = MAX_DIM / Math.max(viewport.width, viewport.height);
-        const v = page.getViewport({ scale });
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(v.width);
-        canvas.height = Math.ceil(v.height);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return null;
-        await page.render({ canvas, canvasContext: ctx, viewport: v }).promise;
-        return canvas.toDataURL("image/jpeg", 0.78);
-      } finally {
-        void doc.cleanup();
-      }
+    if (isPdfFile(file)) {
+      const canvas = await renderPdfPage(file, 1, MAX_DIM);
+      return canvas.toDataURL("image/jpeg", 0.78);
     }
 
     const bitmap = await createImageBitmap(file);

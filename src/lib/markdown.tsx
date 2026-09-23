@@ -11,10 +11,15 @@ import { Fragment, type ReactNode } from "react";
 
 const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
 
-/** Splits inline markup into React nodes: `code`, **bold**, *italic*, ~~strike~~, links. */
-function renderInline(text: string, keyPrefix: string): ReactNode[] {
+/** Figures cut out of the page by the OCR model, by the id the Markdown uses. */
+export type ImageMap = Record<string, string>;
+
+const SAFE_IMAGE = /^data:image\/(png|jpe?g|webp|gif);base64,/i;
+
+/** Splits inline markup into React nodes: `code`, **bold**, *italic*, ~~strike~~, links, figures. */
+function renderInline(text: string, keyPrefix: string, images: ImageMap = {}): ReactNode[] {
   const pattern =
-    /(`[^`]+`)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*)|(~~[^~]+~~)|(\[[^\]]*\]\([^)\s]+\))/g;
+    /(!\[[^\]]*\]\([^)\s]+\))|(`[^`]+`)|(\*\*[^*]+\*\*)|(__[^_]+__)|(\*[^*\n]+\*)|(~~[^~]+~~)|(\[[^\]]*\]\([^)\s]+\))/g;
   const nodes: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -25,7 +30,26 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     const token = match[0];
     const key = `${keyPrefix}-i${i++}`;
 
-    if (token.startsWith("`")) {
+    if (token.startsWith("![")) {
+      // Only figures this result produced are shown — never a remote URL
+      // from the extracted text, which could be used to track the reader.
+      const split = token.indexOf("](");
+      const alt = token.slice(2, split);
+      const src = images[token.slice(split + 2, -1)];
+      nodes.push(
+        src && SAFE_IMAGE.test(src) ? (
+          <img
+            key={key}
+            src={src}
+            alt={alt}
+            loading="lazy"
+            className="my-2 max-h-80 rounded-lg border object-contain"
+          />
+        ) : (
+          <Fragment key={key} />
+        ),
+      );
+    } else if (token.startsWith("`")) {
       nodes.push(<code key={key}>{token.slice(1, -1)}</code>);
     } else if (token.startsWith("**") || token.startsWith("__")) {
       nodes.push(<strong key={key}>{token.slice(2, -2)}</strong>);
@@ -72,7 +96,7 @@ const isTableDivider = (line: string) =>
   /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.includes("-");
 
 /** Renders a Markdown string as React elements. Unknown syntax degrades to text. */
-export function renderMarkdown(source: string): ReactNode[] {
+export function renderMarkdown(source: string, images: ImageMap = {}): ReactNode[] {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let paragraph: string[] = [];
@@ -81,7 +105,7 @@ export function renderMarkdown(source: string): ReactNode[] {
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
     const text = paragraph.join(" ");
-    blocks.push(<p key={`p${key++}`}>{renderInline(text, `p${key}`)}</p>);
+    blocks.push(<p key={`p${key++}`}>{renderInline(text, `p${key}`, images)}</p>);
     paragraph = [];
   };
 
@@ -123,7 +147,7 @@ export function renderMarkdown(source: string): ReactNode[] {
       flushParagraph();
       const level = Math.min(heading[1].length, 3);
       const Tag = (["h1", "h2", "h3"] as const)[level - 1];
-      blocks.push(<Tag key={`h${key++}`}>{renderInline(heading[2], `h${key}`)}</Tag>);
+      blocks.push(<Tag key={`h${key++}`}>{renderInline(heading[2], `h${key}`, images)}</Tag>);
       continue;
     }
 
@@ -144,7 +168,7 @@ export function renderMarkdown(source: string): ReactNode[] {
             <thead>
               <tr>
                 {header.map((cell, c) => (
-                  <th key={c}>{renderInline(cell, `th${key}-${c}`)}</th>
+                  <th key={c}>{renderInline(cell, `th${key}-${c}`, images)}</th>
                 ))}
               </tr>
             </thead>
@@ -152,7 +176,7 @@ export function renderMarkdown(source: string): ReactNode[] {
               {rows.map((row, r) => (
                 <tr key={r}>
                   {row.map((cell, c) => (
-                    <td key={c}>{renderInline(cell, `td${key}-${r}-${c}`)}</td>
+                    <td key={c}>{renderInline(cell, `td${key}-${r}-${c}`, images)}</td>
                   ))}
                 </tr>
               ))}
@@ -181,7 +205,7 @@ export function renderMarkdown(source: string): ReactNode[] {
       blocks.push(
         <Tag key={`list${key++}`}>
           {items.map((item, index) => (
-            <li key={index}>{renderInline(item, `li${key}-${index}`)}</li>
+            <li key={index}>{renderInline(item, `li${key}-${index}`, images)}</li>
           ))}
         </Tag>,
       );

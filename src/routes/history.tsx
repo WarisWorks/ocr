@@ -1,10 +1,12 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { History as HistoryIcon, Search, Trash2 } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Download, History as HistoryIcon, Search, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Toaster } from "@/components/ui/sonner";
 import { HistoryCard } from "@/components/history-card";
+import { HistoryDetailDialog } from "@/components/history-detail-dialog";
 import { AppFooter } from "@/components/app-footer";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -12,12 +14,22 @@ import {
   removeHistoryItem,
   updateHistoryItem,
   clearHistoryItems,
+  exportHistory,
+  importHistory,
+  searchHistory,
   type HistoryItem,
 } from "@/lib/history";
+import { download } from "@/lib/export";
 
 const SITE_URL = "https://aicor.idirak.com";
 
+type HistorySearch = { q?: string; open?: string };
+
 export const Route = createFileRoute("/history")({
+  validateSearch: (search: Record<string, unknown>): HistorySearch => ({
+    q: typeof search.q === "string" && search.q ? search.q : undefined,
+    open: typeof search.open === "string" && search.open ? search.open : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "OCR History — UyghurAI OCR | View Past Text Extractions" },
@@ -41,30 +53,60 @@ export const Route = createFileRoute("/history")({
 
 function HistoryPage() {
   const { t } = useI18n();
+  const search = Route.useSearch();
+  const navigate = useNavigate();
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(search.q ?? "");
+  const importRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setHistory(loadHistory());
+    void loadHistory().then(setHistory);
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return history;
-    return history.filter(
-      (h) =>
-        h.fileName.toLowerCase().includes(q) ||
-        h.text.toLowerCase().includes(q) ||
-        h.note.toLowerCase().includes(q),
-    );
-  }, [history, query]);
+  // A search typed in the command palette arrives as ?q=.
+  useEffect(() => {
+    if (search.q !== undefined) setQuery(search.q);
+  }, [search.q]);
 
-  const remove = (id: string) => setHistory((prev) => removeHistoryItem(prev, id));
+  const filtered = useMemo(
+    () => (query.trim() ? searchHistory(history, query, Infinity).map((m) => m.item) : history),
+    [history, query],
+  );
+
+  // An entry picked in the command palette arrives as ?open=<id>.
+  const opened = search.open ? (history.find((h) => h.id === search.open) ?? null) : null;
+  const closeOpened = () =>
+    void navigate({ to: "/history", search: { q: search.q }, replace: true });
+
+  const remove = (id: string) => void removeHistoryItem(id).then(setHistory);
 
   const save = (id: string, changes: { text: string; note: string }) =>
-    setHistory((prev) => updateHistoryItem(prev, id, changes));
+    void updateHistoryItem(id, changes).then(setHistory);
 
-  const clearAll = () => setHistory(clearHistoryItems());
+  const clearAll = () => void clearHistoryItems().then(setHistory);
+
+  const exportAll = async () => {
+    const json = await exportHistory();
+    download(
+      json,
+      `uyghurai-ocr-history-${new Date().toISOString().slice(0, 10)}.json`,
+      "application/json",
+    );
+  };
+
+  const importFile = async (file: File | undefined) => {
+    if (importRef.current) importRef.current.value = "";
+    if (!file) return;
+    try {
+      const { items, added, total } = await importHistory(await file.text());
+      setHistory(items);
+      toast.success(t("toastHistoryImported", { added, total }));
+    } catch (e) {
+      toast.error(t("toastHistoryImportFailed"), {
+        description: e instanceof Error ? e.message : undefined,
+      });
+    }
+  };
 
   return (
     <div className="w-full">
@@ -90,16 +132,43 @@ function HistoryPage() {
               className="h-11 rounded-full border-foreground/20 ps-10 text-sm"
             />
           </div>
+          <input
+            ref={importRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => void importFile(e.target.files?.[0])}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-11 shrink-0 gap-1.5 rounded-full px-4 text-xs"
+            onClick={() => importRef.current?.click()}
+          >
+            <Upload className="size-3.5" />
+            <span className="hidden sm:inline">{t("historyImport")}</span>
+          </Button>
           {history.length > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-11 shrink-0 gap-1.5 rounded-full px-4 text-xs"
-              onClick={clearAll}
-            >
-              <Trash2 className="size-3.5" />
-              <span className="hidden sm:inline">{t("historyClearAll")}</span>
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-11 shrink-0 gap-1.5 rounded-full px-4 text-xs"
+                onClick={() => void exportAll()}
+              >
+                <Download className="size-3.5" />
+                <span className="hidden sm:inline">{t("historyExport")}</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-11 shrink-0 gap-1.5 rounded-full px-4 text-xs"
+                onClick={clearAll}
+              >
+                <Trash2 className="size-3.5" />
+                <span className="hidden sm:inline">{t("historyClearAll")}</span>
+              </Button>
+            </>
           )}
         </div>
 
@@ -114,6 +183,15 @@ function HistoryPage() {
             ))}
           </ul>
         )}
+
+        <HistoryDetailDialog
+          item={opened}
+          open={opened !== null}
+          onOpenChange={(open) => {
+            if (!open) closeOpened();
+          }}
+          onSave={save}
+        />
 
         <AppFooter />
       </div>

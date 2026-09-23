@@ -10,7 +10,7 @@ import { getThumbnail } from "@/lib/thumbnails";
 
 type Props = {
   item: HistoryItem;
-  onLoad?: (text: string) => void;
+  onLoad?: (item: HistoryItem) => void;
   onRemove: (id: string) => void;
   onSave: (id: string, changes: { text: string; note: string }) => void;
 };
@@ -85,7 +85,7 @@ export function HistoryCard({ item, onLoad, onRemove, onSave }: Props) {
               variant="outline"
               size="sm"
               className="h-8 rounded-lg text-xs"
-              onClick={() => onLoad(item.text)}
+              onClick={() => onLoad(item)}
             >
               {t("historyLoad")}
             </Button>
