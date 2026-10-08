@@ -4,14 +4,15 @@
 
 The OCR web app and bulk pipeline are implemented. The TanStack security fix
 and Mistral zero-allowance error handling reached `main` via PRs #13 and #14.
-The free-project constraint is now implemented locally: web image/PDF scanning
+The free-project constraint is now deployed: web image/PDF scanning
 runs with Tesseract.js 7 on the user's device and does not call `/api/ocr`.
 Uyghur is the default; 17 explicit languages and a Uyghur + English mode are
 available. Page progress, selection, cache, results, editing, history and exports
 remain in place. Optional AI actions and bulk pipeline stages still use their
-existing providers. Billing has not been enabled. The browser OCR change has
-passed automated and Chrome checks and is being prepared for a feature-branch
-push; production `main` still needs the new change merged and deployed.
+existing providers. Billing has not been enabled. The browser OCR code
+was pushed as `17f1bd0`, merged by the user through PR #15 (`b4a8159`), and passed
+Vercel's preview and production deployments. A synthetic Uyghur image scan also
+completed successfully on `https://aiocr.idirak.com/` with no console errors.
 
 ## Completed
 
@@ -54,13 +55,13 @@ push; production `main` still needs the new change merged and deployed.
 
 ## In Progress
 
-- Publishing the free browser scanner to the feature branch and production.
+- No remaining integration/deployment work for the selected free scanner.
 - Measuring quality on representative Uyghur books; mixed-language recognition
   introduced Latin fragments in a book scan, so Uyghur-only is the default.
 
 ## Remaining / TODO
 
-- Merge/deploy the free scanner and check a representative image/PDF on production.
+- Validate broader book quality and mobile/browser performance on production.
 - Validate mobile memory/performance and more book scans before claiming quality
   comparable to Mistral; handwriting, table and figure detection are not included.
 - Confirm migration/environment setup and the documented 20-page pipeline pilot
@@ -126,7 +127,7 @@ push; production `main` still needs the new change merged and deployed.
 
 ## Next Recommended Tasks
 
-1. Merge/deploy the feature-branch free scanner and verify production scanning.
+1. Check representative Uyghur book pages on production and manually assess errors.
 2. Validate real Uyghur book quality and mobile behavior; use explicit language.
 3. Verify database/environment setup before the independent digitization pilot.
 
@@ -451,7 +452,7 @@ Integrate the browser OCR engine the user selected, keeping web scanning free.
   Cold result-cache runs took roughly 1.6-4.4 seconds here; this is not a general
   performance claim. Language assets were already cached from previous trials.
 - Tested the actual app's clipboard-image input, completed extraction, result
-  controls and local history. Observed a user-loaded three-page Uyghur book PDF
+  controls, editable text, rendered preview, cached rerun and local history. Observed a user-loaded three-page Uyghur book PDF
   complete with page progress. Its output needs manual correction and was not
   scored against a reference.
 - Kept temporary fixtures outside committed source and removed the local public
@@ -481,6 +482,16 @@ Integrate the browser OCR engine the user selected, keeping web scanning free.
 - Remaining accuracy limits: handwriting, figures/tables, complex page layouts,
   mobile/browser compatibility and full offline behavior are not promised.
 
+- Pushed code commit `17f1bd0` to `feat/digitization-pipeline`. Confirmed the user
+  merged PR #15 into `main` as `b4a8159`; Vercel reported both preview and
+  production deployments completed successfully. The attempted draft PR was
+  unnecessary because the user had already created and merged the real PR.
+- Verified the live site shows the new Uyghur UI/scanner, completes a synthetic
+  Uyghur image scan, enables results/history, and has no captured console errors.
+  A user-created book PDF result was already present in production history.
+- Saved the production result screenshot at
+  `/private/tmp/text-weaver-free-ocr/production-free-ocr.png`.
+
 **Next**
-- Publish the reviewed change to the feature branch, merge/deploy, and verify an
-  actual image and PDF in production with an explicit document language.
+- Use Uyghur for book scans and validate recognition quality on representative
+  pages, especially complex layouts. Test mobile performance before broader claims.
