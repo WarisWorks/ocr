@@ -1,4 +1,4 @@
-import type { OcrPage, OcrResponse } from "@/lib/ocr-types";
+import type { OcrErrorResponse, OcrPage, OcrResponse } from "@/lib/ocr-types";
 import { cacheKey, getCachedPage, hashBlob, setCachedPage } from "@/lib/ocr-cache";
 import { canvasToBlob, isPdfFile, openPdf, renderPdfPage } from "@/lib/pdf";
 
@@ -13,7 +13,7 @@ import { canvasToBlob, isPdfFile, openPdf, renderPdfPage } from "@/lib/pdf";
  *                   whole file every time, and a 150 MB scan works at all.
  *
  * Every page is cached locally by file hash (see `ocr-cache.ts`), retried
- * once on a transient failure, and reported through `onPageStatus` as it
+ * on transient failures, and reported through `onPageStatus` as it
  * goes so the UI can show live progress.
  */
 
@@ -77,6 +77,9 @@ export async function ocrFile(file: File, options: OcrFileOptions): Promise<OcrF
 
   const results = new Map<number, OcrPage>();
   const errors: string[] = [];
+  // Account limits apply to every page. Keep reading cached results, but stop
+  // issuing requests once a worker learns the provider cannot accept any.
+  let providerFailure: OcrRequestError | undefined;
   let fromCache = 0;
   wanted.forEach((p) => options.onPageStatus?.(p, "queued"));
 
@@ -96,12 +99,14 @@ export async function ocrFile(file: File, options: OcrFileOptions): Promise<OcrF
           continue;
         }
 
+        if (providerFailure) throw providerFailure;
         options.onPageStatus?.(pageNumber, "processing");
         let response: OcrResponse;
         if (renderPages) {
           const canvas = await renderPdfPage(file, pageNumber, RENDER_LONGEST_EDGE);
           const jpeg = await canvasToBlob(canvas, "image/jpeg", 0.85);
           const image = new File([jpeg], `${file.name}-p${pageNumber}.jpg`, { type: "image/jpeg" });
+          if (providerFailure) throw providerFailure;
           response = await request(image, {
             language: options.language,
             pageNumber,
@@ -127,7 +132,12 @@ export async function ocrFile(file: File, options: OcrFileOptions): Promise<OcrF
         options.onPageResult?.(normalized);
       } catch (e) {
         if (options.signal?.aborted) return;
-        errors.push(`p.${pageNumber}: ${e instanceof Error ? e.message : "failed"}`);
+        if (e instanceof OcrRequestError && e.code === "OCR_PROVIDER_LIMIT_ZERO") {
+          if (!providerFailure) errors.push(e.message);
+          providerFailure = e;
+        } else {
+          errors.push(`p.${pageNumber}: ${e instanceof Error ? e.message : "failed"}`);
+        }
         options.onPageStatus?.(pageNumber, "error");
       }
     }
@@ -194,6 +204,16 @@ type RequestOptions = {
 /** How many times the client retries a transient (429/5xx) OCR request. */
 const OCR_MAX_ATTEMPTS = 3;
 
+class OcrRequestError extends Error {
+  constructor(
+    message: string,
+    readonly code?: OcrErrorResponse["code"],
+  ) {
+    super(message);
+    this.name = "OcrRequestError";
+  }
+}
+
 /** One call to /api/ocr, retried with backoff on rate limiting or a server error. */
 async function request(file: Blob, options: RequestOptions, attempt = 0): Promise<OcrResponse> {
   const fd = new FormData();
@@ -203,13 +223,10 @@ async function request(file: Blob, options: RequestOptions, attempt = 0): Promis
   if (options.pageNumber !== undefined) fd.append("pageNumber", String(options.pageNumber));
 
   const res = await fetch("/api/ocr", { method: "POST", body: fd, signal: options.signal });
-  const data = (await res.json().catch(() => ({}))) as Partial<OcrResponse> & {
-    error?: string;
-    retryAfterSeconds?: number;
-  };
+  const data = (await res.json().catch(() => ({}))) as Partial<OcrResponse & OcrErrorResponse>;
 
   if (!res.ok) {
-    const transient = res.status === 429 || res.status >= 500;
+    const transient = data.retryable !== false && (res.status === 429 || res.status >= 500);
     if (transient && attempt < OCR_MAX_ATTEMPTS - 1) {
       // Honour the server's Retry-After, else exponential backoff (2s, 4s) with
       // jitter so retries from parallel page workers don't resynchronise.
@@ -218,7 +235,7 @@ async function request(file: Blob, options: RequestOptions, attempt = 0): Promis
       await new Promise((resolve) => setTimeout(resolve, wait));
       return request(file, options, attempt + 1);
     }
-    throw new Error(data.error ?? `Request failed (${res.status})`);
+    throw new OcrRequestError(data.error ?? `Request failed (${res.status})`, data.code);
   }
 
   return {

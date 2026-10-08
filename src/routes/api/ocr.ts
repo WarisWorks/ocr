@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CORS_HEADERS, clientKey, json, rateLimit, tooManyRequests } from "@/lib/rate-limit.server";
-import type { OcrImage, OcrPage, OcrResponse } from "@/lib/ocr-types";
+import type { OcrErrorResponse, OcrImage, OcrPage, OcrResponse } from "@/lib/ocr-types";
 
 type MistralImage = {
   id?: string;
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/ocr")({
       POST: async ({ request }) => {
         const apiKey = process.env.MISTRAL_API_KEY;
         if (!apiKey) {
-          return json({ error: "Server is missing MISTRAL_API_KEY." }, 500);
+          return json({ error: "Server is missing MISTRAL_API_KEY.", retryable: false }, 500);
         }
 
         const limit = rateLimit(clientKey(request, "ocr"), { max: MAX_REQUESTS_PER_MINUTE });
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/api/ocr")({
 
         try {
           const payload = JSON.stringify({
-            model: "mistral-ocr-latest",
+            model: process.env.MISTRAL_OCR_MODEL || "mistral-ocr-latest",
             document,
             include_image_base64: includeImages,
             ...(isPdf && selectedPages && selectedPages.length > 0 ? { pages: selectedPages } : {}),
@@ -112,16 +112,34 @@ export const Route = createFileRoute("/api/ocr")({
             });
             if (res.ok) break;
 
-            const retryable = res.status === 429 || res.status >= 500;
+            // A zero allowance is an account/model access limit, not a burst of
+            // requests. Retrying it here and again in the browser cannot help.
+            const zeroLimit =
+              res.status === 429 && res.headers.get("x-ratelimit-limit-req-minute") === "0";
+            const retryable = !zeroLimit && (res.status === 429 || res.status >= 500);
             if (!retryable || attempt === MAX_OCR_ATTEMPTS - 1) {
               const detail = await res.text();
-              const retryAfterSeconds =
-                parseRetryAfter(res) ?? (res.status === 429 ? 5 : undefined);
+              const retryAfterSeconds = retryable
+                ? (parseRetryAfter(res) ?? (res.status === 429 ? 5 : undefined))
+                : undefined;
+              const failure: OcrErrorResponse = {
+                error: zeroLimit
+                  ? "Scanning is unavailable because the OCR service has a zero request limit. The site owner needs to check Mistral OCR access and account limits."
+                  : `OCR provider error (${res.status}).`,
+                ...(zeroLimit ? { code: "OCR_PROVIDER_LIMIT_ZERO" as const } : {}),
+                retryable,
+                ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+              };
+              console.warn("OCR provider rejected request", {
+                status: res.status,
+                code: failure.code,
+                requestLimit: res.headers.get("x-ratelimit-limit-req-minute"),
+                requestId: res.headers.get("x-kong-request-id"),
+              });
               return json(
                 {
-                  error: `OCR provider error (${res.status}).`,
+                  ...failure,
                   detail: detail.slice(0, 500),
-                  ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
                 },
                 res.status === 429 ? 429 : 502,
                 retryAfterSeconds ? { "Retry-After": String(retryAfterSeconds) } : {},
