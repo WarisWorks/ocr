@@ -26,6 +26,9 @@ const MAX_BYTES = 20 * 1024 * 1024; // 20MB
  */
 const MAX_REQUESTS_PER_MINUTE = 90;
 
+/** How many times to retry Mistral OCR on a transient 429/5xx before failing. */
+const MAX_OCR_ATTEMPTS = 3;
+
 export const Route = createFileRoute("/api/ocr")({
   server: {
     handlers: {
@@ -88,31 +91,48 @@ export const Route = createFileRoute("/api/ocr")({
           : { type: "image_url" as const, image_url: dataUrl };
 
         try {
-          const res = await fetch("https://api.mistral.ai/v1/ocr", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify({
-              model: "mistral-ocr-latest",
-              document,
-              include_image_base64: includeImages,
-              ...(isPdf && selectedPages && selectedPages.length > 0
-                ? { pages: selectedPages }
-                : {}),
-            }),
+          const payload = JSON.stringify({
+            model: "mistral-ocr-latest",
+            document,
+            include_image_base64: includeImages,
+            ...(isPdf && selectedPages && selectedPages.length > 0 ? { pages: selectedPages } : {}),
           });
 
-          if (!res.ok) {
-            const detail = await res.text();
-            return json(
-              { error: `OCR provider error (${res.status}).`, detail: detail.slice(0, 500) },
-              res.status === 429 ? 429 : 502,
-            );
+          // Absorb transient Mistral rate limits (429) and 5xx with backoff,
+          // honouring Retry-After, before surfacing an error to the client.
+          let res: Response | null = null;
+          for (let attempt = 0; attempt < MAX_OCR_ATTEMPTS; attempt++) {
+            res = await fetch("https://api.mistral.ai/v1/ocr", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${apiKey}`,
+              },
+              body: payload,
+            });
+            if (res.ok) break;
+
+            const retryable = res.status === 429 || res.status >= 500;
+            if (!retryable || attempt === MAX_OCR_ATTEMPTS - 1) {
+              const detail = await res.text();
+              const retryAfterSeconds =
+                parseRetryAfter(res) ?? (res.status === 429 ? 5 : undefined);
+              return json(
+                {
+                  error: `OCR provider error (${res.status}).`,
+                  detail: detail.slice(0, 500),
+                  ...(retryAfterSeconds ? { retryAfterSeconds } : {}),
+                },
+                res.status === 429 ? 429 : 502,
+                retryAfterSeconds ? { "Retry-After": String(retryAfterSeconds) } : {},
+              );
+            }
+
+            const waitSeconds = parseRetryAfter(res) ?? Math.min(8, 2 ** attempt);
+            await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
           }
 
-          const data = (await res.json()) as MistralOcrResponse;
+          const data = (await res!.json()) as MistralOcrResponse;
           const pages = (data.pages ?? []).map((p, i) =>
             toPage(p, {
               // Mistral's index is 0-based within the document it was given.
@@ -135,6 +155,14 @@ export const Route = createFileRoute("/api/ocr")({
     },
   },
 });
+
+/** Mistral's Retry-After header is in seconds; tolerate it missing or malformed. */
+function parseRetryAfter(res: Response): number | undefined {
+  const raw = res.headers.get("retry-after");
+  if (!raw) return undefined;
+  const seconds = Number.parseInt(raw, 10);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.min(30, seconds) : undefined;
+}
 
 function toPage(
   page: MistralPage,
