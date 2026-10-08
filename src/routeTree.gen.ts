@@ -9,31 +9,31 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryRouteImport } from './routes/history'
-import { Route as AdminDigitizeRouteImport } from './routes/admin/digitize'
-import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiOcrRouteImport } from './routes/api/ocr'
+import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as AdminDigitizeRouteImport } from './routes/admin/digitize'
 import { Route as ApiAdminDigitizeRouteImport } from './routes/api/admin/digitize'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAiRoute = ApiAiRouteImport.update({
-  id: '/api/ai',
-  path: '/api/ai',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiOcrRoute = ApiOcrRouteImport.update({
   id: '/api/ocr',
   path: '/api/ocr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiRoute = ApiAiRouteImport.update({
+  id: '/api/ai',
+  path: '/api/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDigitizeRoute = AdminDigitizeRouteImport.update({
@@ -82,7 +82,13 @@ export interface FileRouteTypes {
     | '/api/ocr'
     | '/api/admin/digitize'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/history' | '/admin/digitize' | '/api/ai' | '/api/ocr' | '/api/admin/digitize'
+  to:
+    | '/'
+    | '/history'
+    | '/admin/digitize'
+    | '/api/ai'
+    | '/api/ocr'
+    | '/api/admin/digitize'
   id:
     | '__root__'
     | '/'
@@ -104,13 +110,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/history': {
       id: '/history'
       path: '/history'
@@ -118,11 +117,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ai': {
-      id: '/api/ai'
-      path: '/api/ai'
-      fullPath: '/api/ai'
-      preLoaderRoute: typeof ApiAiRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ocr': {
@@ -130,6 +129,13 @@ declare module '@tanstack/react-router' {
       path: '/api/ocr'
       fullPath: '/api/ocr'
       preLoaderRoute: typeof ApiOcrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai': {
+      id: '/api/ai'
+      path: '/api/ai'
+      fullPath: '/api/ai'
+      preLoaderRoute: typeof ApiAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/digitize': {
