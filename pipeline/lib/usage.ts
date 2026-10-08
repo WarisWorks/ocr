@@ -49,10 +49,10 @@ export async function recordUsage(u: UsageInput): Promise<void> {
 
 /** Claude's `usage` block uses these field names across Messages and Batches. */
 export interface ClaudeUsageBlock {
-  input_tokens?: number;
-  output_tokens?: number;
-  cache_read_input_tokens?: number;
-  cache_creation_input_tokens?: number;
+  input_tokens?: number | null;
+  output_tokens?: number | null;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
 }
 
 /** Record a Claude call and return the USD it cost (so callers can tally spend). */
