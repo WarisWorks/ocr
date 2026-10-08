@@ -1,6 +1,14 @@
 import type en from "./en";
 
 const de: Record<keyof typeof en, string> = {
+  cleanSymbols: "Symbole bereinigen",
+  cleanupHint:
+    "Kostenlos auf Ihrem Gerät. Entfernt offensichtliche Störzeichen; prüfen Sie das Ergebnis.",
+  cleanupDone:
+    "Symbole bereinigt. Prüfen Sie die Änderungen oder machen Sie sie vor dem Bearbeiten rückgängig.",
+  cleanupNoChanges: "Keine offensichtlichen Störzeichen gefunden.",
+  cleanupUndo: "Bereinigung rückgängig",
+  cleanupRestored: "Originaltext wiederhergestellt.",
   appBadge: "Kostenlose Browser-OCR",
   title: "Text aus allem herausholen",
   subtitle: "Bild oder PDF ablegen und in Sekunden sauberen, bearbeitbaren Text erhalten.",

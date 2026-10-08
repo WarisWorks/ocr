@@ -55,6 +55,7 @@ import { OCR_LANGUAGES } from "@/lib/ocr-languages";
 import type { OcrPage as OcrPageResult } from "@/lib/ocr-types";
 import { MAX_INPUT_BYTES, imagesOf, joinPages, ocrFile, type PageStatus } from "@/lib/ocr-client";
 import { BrowserOcrError, type ScannerProgress } from "@/lib/browser-ocr";
+import { cleanOcrResult } from "@/lib/ocr-cleanup";
 
 /** Photos are decoded and downscaled locally; large PDFs are rendered per page. */
 const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
@@ -218,6 +219,7 @@ type Job = {
   detected: DetectedLanguage | null;
   error: string | null;
   scannerProgress: (ScannerProgress & { page: number }) | null;
+  cleanupUndo: Pick<Job, "text" | "pages" | "detected"> | null;
 };
 
 function makeJob(fields: Partial<Job> & Pick<Job, "name">): Job {
@@ -233,6 +235,7 @@ function makeJob(fields: Partial<Job> & Pick<Job, "name">): Job {
     detected: null,
     error: null,
     scannerProgress: null,
+    cleanupUndo: null,
     ...fields,
   };
 }
@@ -307,10 +310,29 @@ function OcrPage() {
 
   const setText = useCallback(
     (value: string) => {
-      if (activeId) updateJob(activeId, { text: value });
+      if (activeId) updateJob(activeId, { text: value, cleanupUndo: null });
     },
     [activeId, updateJob],
   );
+  const cleanSymbols = () => {
+    if (!active || loading) return;
+    const cleaned = cleanOcrResult(active.text, active.pages);
+    if (cleaned.text === active.text && cleaned.pages.every((p, i) => p === active.pages[i])) {
+      toast.info(t("cleanupNoChanges"));
+      return;
+    }
+    updateJob(active.id, {
+      ...cleaned,
+      detected: detectLanguage(cleaned.text),
+      cleanupUndo: { text: active.text, pages: active.pages, detected: active.detected },
+    });
+    toast.success(t("cleanupDone"));
+  };
+  const undoCleanup = () => {
+    if (!active?.cleanupUndo || loading) return;
+    updateJob(active.id, { ...active.cleanupUndo, cleanupUndo: null });
+    toast.info(t("cleanupRestored"));
+  };
   const setSelectedPages = useCallback(
     (pages: number[]) => {
       if (activeId) updateJob(activeId, { selectedPages: pages });
@@ -401,6 +423,7 @@ function OcrPage() {
       error: null,
       pageStatuses: {},
       scannerProgress: null,
+      cleanupUndo: null,
     });
 
     const result = await ocrFile(job.file, {
@@ -1033,6 +1056,9 @@ function OcrPage() {
           <ResultPanel
             text={text}
             onChange={setText}
+            onCleanSymbols={cleanSymbols}
+            onUndoCleanup={undoCleanup}
+            canUndoCleanup={!!active?.cleanupUndo}
             loading={loading}
             fileName={active?.name}
             detectedLanguage={detectedLanguage}

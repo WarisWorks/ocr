@@ -4,14 +4,20 @@
 
 The OCR web app and bulk pipeline are implemented. The TanStack security fix
 and Mistral zero-allowance error handling reached `main` via PRs #13 and #14.
-The free-project constraint is now implemented locally: web image/PDF scanning
+The free-project constraint is now deployed: web image/PDF scanning
 runs with Tesseract.js 7 on the user's device and does not call `/api/ocr`.
 Uyghur is the default; 17 explicit languages and a Uyghur + English mode are
 available. Page progress, selection, cache, results, editing, history and exports
 remain in place. Optional AI actions and bulk pipeline stages still use their
-existing providers. Billing has not been enabled. The browser OCR change has
-passed automated and Chrome checks and is being prepared for a feature-branch
-push; production `main` still needs the new change merged and deployed.
+existing providers. Billing has not been enabled. The browser OCR code
+was pushed as `17f1bd0`, merged by the user through PR #15 (`b4a8159`), and passed
+Vercel's preview and production deployments. A synthetic Uyghur image scan also
+completed successfully on `https://aiocr.idirak.com/` with no console errors.
+One-click local symbol cleanup is now implemented in the result editor, with
+per-file Undo, cleaned PDF page text and translations in all 13 UI languages.
+Code commit `4d9e12a` is pushed to `feat/digitization-pipeline`; draft PR #16 is
+open and Vercel's preview completed successfully. Cleanup awaits merge to `main`
+for production.
 
 ## Completed
 
@@ -51,16 +57,20 @@ push; production `main` still needs the new change merged and deployed.
   PDF page, mixed-language PDF and cached rerun) with zero `/api/ocr` calls.
 - Observed a three-page Uyghur book PDF finish in the local app, and tested the
   synthetic image through the app's clipboard input, extraction and history flow.
+- Added free local symbol cleanup for the reported backtick, bracket and corrupted
+  Arabic-token noise, with exact Undo and original cache/history preserved.
+- Added 14 cleanup regressions and verified the English/Uyghur UI, empty-result
+  Undo, repeated cleanup, manual-edit invalidation and independent file snapshots.
 
 ## In Progress
 
-- Publishing the free browser scanner to the feature branch and production.
+- No remaining integration/deployment work for the selected free scanner.
 - Measuring quality on representative Uyghur books; mixed-language recognition
   introduced Latin fragments in a book scan, so Uyghur-only is the default.
 
 ## Remaining / TODO
 
-- Merge/deploy the free scanner and check a representative image/PDF on production.
+- Validate broader book quality and mobile/browser performance on production.
 - Validate mobile memory/performance and more book scans before claiming quality
   comparable to Mistral; handwriting, table and figure detection are not included.
 - Confirm migration/environment setup and the documented 20-page pipeline pilot
@@ -86,6 +96,11 @@ push; production `main` still needs the new change merged and deployed.
 - Initial scanner use downloads public core/language assets from jsDelivr;
   blocked/offline asset loading shows an error. No fully offline availability is
   promised. Optional AI tools and bulk stages remain provider-dependent.
+- Symbol cleanup uses heuristics, not proofreading. Ambiguous text/letter errors
+  can remain, and intended dense symbol clusters can be removed. Review changes;
+  Undo is available until the next edit or rescan. The existing freeform editor
+  does not map arbitrary manual edits back into original per-page Markdown;
+  cleanup processes both representations independently without losing those edits.
 - Pipeline OCR still uses its independent retry policy; the local browser/API
   improvement does not change CLI behavior or lift provider limits.
 - Builds emit nonfatal large-chunk, vite-tsconfig-paths, and Cloudflare
@@ -118,6 +133,9 @@ push; production `main` still needs the new change merged and deployed.
 - Process PDF pages sequentially with one worker, and isolate result-cache keys
   by engine version and language. Release successful workers and page canvases.
 - Ignore `.vercel` in ESLint so generated server bundles do not stall linting.
+- Keep cleanup optional and local, without provider requests or extra packages.
+  Preserve original scan history/cache. Snapshot text, pages and detected language
+  on the job for Undo; manual/AI edits invalidate it to avoid erasing later work.
 - Keep the OCR trial isolated under `/private/tmp/text-weaver-free-ocr`. Its npm
   packages, model downloads, source files, and generated fixtures are not project
   dependencies or deployed assets. Reuse the existing pdf.js render path if adding
@@ -126,9 +144,13 @@ push; production `main` still needs the new change merged and deployed.
 
 ## Next Recommended Tasks
 
-1. Merge/deploy the feature-branch free scanner and verify production scanning.
+1. Check representative Uyghur book pages on production and manually assess errors.
 2. Validate real Uyghur book quality and mobile behavior; use explicit language.
 3. Verify database/environment setup before the independent digitization pilot.
+
+Check the new symbol cleanup on the user's book scans after the feature branch
+is reviewed/merged; adjust narrow patterns from real examples without guessing
+missing words or deleting ordinary page numbers.
 
 ## Session History
 
@@ -451,7 +473,7 @@ Integrate the browser OCR engine the user selected, keeping web scanning free.
   Cold result-cache runs took roughly 1.6-4.4 seconds here; this is not a general
   performance claim. Language assets were already cached from previous trials.
 - Tested the actual app's clipboard-image input, completed extraction, result
-  controls and local history. Observed a user-loaded three-page Uyghur book PDF
+  controls, editable text, rendered preview, cached rerun and local history. Observed a user-loaded three-page Uyghur book PDF
   complete with page progress. Its output needs manual correction and was not
   scored against a reference.
 - Kept temporary fixtures outside committed source and removed the local public
@@ -481,6 +503,72 @@ Integrate the browser OCR engine the user selected, keeping web scanning free.
 - Remaining accuracy limits: handwriting, figures/tables, complex page layouts,
   mobile/browser compatibility and full offline behavior are not promised.
 
+- Pushed code commit `17f1bd0` to `feat/digitization-pipeline`. Confirmed the user
+  merged PR #15 into `main` as `b4a8159`; Vercel reported both preview and
+  production deployments completed successfully. The attempted draft PR was
+  unnecessary because the user had already created and merged the real PR.
+- Verified the live site shows the new Uyghur UI/scanner, completes a synthetic
+  Uyghur image scan, enables results/history, and has no captured console errors.
+  A user-created book PDF result was already present in production history.
+- Saved the production result screenshot at
+  `/private/tmp/text-weaver-free-ocr/production-free-ocr.png`.
+
 **Next**
-- Publish the reviewed change to the feature branch, merge/deploy, and verify an
-  actual image and PDF in production with an explicit document language.
+- Use Uyghur for book scans and validate recognition quality on representative
+  pages, especially complex layouts. Test mobile performance before broader claims.
+
+### 2026-10-08
+
+**Goal**
+Add one-click cleanup for the symbol noise reported after OCR, keeping the
+project free and providing Undo.
+
+**Completed**
+- Added an independent local “Clean symbols” action beside the result view tabs.
+  It removes recognizable repeated symbol/bracket clusters, stray direction marks
+  and the reported Arabic token containing repeated @ signs and embedded digits.
+- Kept ordinary text, page/list numbers, dates, amounts, normal punctuation,
+  Markdown, links, contact details and code in the covered regression examples.
+  No provider calls or new dependencies are required.
+- Cleaned both editable document text and per-page Markdown without mutating
+  source pages, image metadata, OCR cache or saved scan history.
+- Added exact one-step Undo for text/pages/detected language on each job. Repeat
+  cleanup with no changes keeps Undo; manual/AI edits and rescans invalidate it.
+- Translated all six action/help/status messages into the 13 interface languages.
+- Passed 25 OCR/cleanup tests (14 new cleanup cases), 32 existing pipeline tests,
+  web and test TypeScript checks, repository lint (0 errors, 11 existing warnings),
+  the Vercel production build and `git diff --check`.
+- Verified the reported examples in desktop Chrome; checked exact Undo, empty
+  cleaned output with usable Undo, repeat/no-change behavior, manual edit protection,
+  original saved history, independent file snapshots, Copy, Preview and Uyghur RTL.
+- Completed another synthetic Uyghur image scan through the actual local app.
+  Added known artifact fixtures to its editable result to exercise cleanup.
+
+**Files Changed**
+- `src/lib/ocr-cleanup.ts`
+- `src/components/result-panel.tsx`, `src/routes/index.tsx`
+- `src/lib/i18n/locales/*.ts`
+- `tests/ocr-cleanup.test.ts`, `package.json`
+- `PROJECT.md`, `PROGRESS.md`
+
+**Important Notes**
+- Cleanup is heuristic symbol removal, not word correction. Dense intentional
+  symbol sequences can resemble artifacts; the UI asks users to review and offers
+  Undo before their next edit. Ambiguous recognition mistakes can remain.
+- Arbitrary manual editor changes already do not update original per-page text;
+  cleanup honors those document edits and separately cleans the stored pages.
+- Chrome dev logs showed existing root theme/browser-extension hydration attribute
+  mismatches (`html.className` and `body.cz-shortcut-listen`), unrelated to cleanup.
+- Visual proof: `/private/tmp/text-weaver-ocr-cleanup.png`.
+- The root test script now names both OCR test files explicitly. No dependency
+  versions changed, so the npm and Bun locks remain valid and unchanged.
+- Pushed `4d9e12a43a942dfd457506b11cb1a75d97435a36` and verified the remote
+  feature branch matches. Created draft PR #16:
+  `https://github.com/WarisWorks/text-weaver/pull/16`.
+- Vercel reported “Deployment has completed” for the code commit:
+  `https://vercel.com/warisworks-projects/ocr-ai-2026/HTYqRzmjJ6gYxg3NeT7B28kFypJQ`.
+  The PR is still open/draft; no production merge was performed.
+
+**Next**
+- Review/merge the feature branch for production, then try cleanup on real Uyghur
+  book pages and add narrowly targeted regressions for any remaining symbol noise.

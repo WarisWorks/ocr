@@ -1,5 +1,16 @@
 import { useMemo, useState } from "react";
-import { Check, Copy, Download, Eye, Files, Pencil, Volume2, VolumeX } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  Eraser,
+  Eye,
+  Files,
+  Pencil,
+  Undo2,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +30,9 @@ import { cn } from "@/lib/utils";
 type Props = {
   text: string;
   onChange: (text: string) => void;
+  onCleanSymbols: () => void;
+  onUndoCleanup: () => void;
+  canUndoCleanup: boolean;
   loading: boolean;
   fileName?: string;
   detectedLanguage: DetectedLanguage | null;
@@ -42,6 +56,9 @@ const NO_IMAGES: ImageMap = {};
 export function ResultPanel({
   text,
   onChange,
+  onCleanSymbols,
+  onUndoCleanup,
+  canUndoCleanup,
   loading,
   fileName,
   detectedLanguage,
@@ -148,34 +165,66 @@ export function ResultPanel({
         </div>
       </div>
 
-      {/* Text / rendered-Markdown switch */}
-      <div
-        className="mb-3 inline-flex w-fit rounded-full border border-foreground/15 bg-muted/60 p-1"
-        role="tablist"
-      >
-        {[
-          { id: "text" as const, label: t("tabText"), Icon: Pencil },
-          { id: "preview" as const, label: t("tabPreview"), Icon: Eye },
-          ...(hasPages ? [{ id: "pages" as const, label: t("tabPages"), Icon: Files }] : []),
-        ].map(({ id, label, Icon }) => (
-          <button
-            key={id}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        {/* Text / rendered-Markdown switch */}
+        <div
+          className="inline-flex w-fit rounded-full border border-foreground/15 bg-muted/60 p-1"
+          role="tablist"
+        >
+          {[
+            { id: "text" as const, label: t("tabText"), Icon: Pencil },
+            { id: "preview" as const, label: t("tabPreview"), Icon: Eye },
+            ...(hasPages ? [{ id: "pages" as const, label: t("tabPages"), Icon: Files }] : []),
+          ].map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              onClick={() => setView(id)}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                view === id
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon className="size-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
             type="button"
-            role="tab"
-            aria-selected={view === id}
-            onClick={() => setView(id)}
-            className={cn(
-              "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
-              view === id
-                ? "bg-foreground text-background"
-                : "text-muted-foreground hover:text-foreground",
-            )}
+            variant="outline"
+            size="sm"
+            className="h-9 gap-1.5 rounded-full text-xs"
+            onClick={onCleanSymbols}
+            disabled={!text || loading}
+            aria-describedby="ocr-cleanup-hint"
           >
-            <Icon className="size-3.5" />
-            {label}
-          </button>
-        ))}
+            <Eraser className="size-3.5" />
+            {t("cleanSymbols")}
+          </Button>
+          {canUndoCleanup && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-9 gap-1.5 rounded-full text-xs"
+              onClick={onUndoCleanup}
+              disabled={loading}
+            >
+              <Undo2 className="size-3.5" />
+              {t("cleanupUndo")}
+            </Button>
+          )}
+        </div>
       </div>
+      <p id="ocr-cleanup-hint" className="mb-3 text-xs text-muted-foreground">
+        {canUndoCleanup ? t("cleanupDone") : t("cleanupHint")}
+      </p>
 
       <AiActions
         text={text}

@@ -1,6 +1,14 @@
 import type en from "./en";
 
 const fr: Record<keyof typeof en, string> = {
+  cleanSymbols: "Nettoyer les symboles",
+  cleanupHint:
+    "Nettoyage gratuit sur votre appareil. Supprime les symboles manifestement parasites ; vérifiez le résultat.",
+  cleanupDone:
+    "Symboles nettoyés. Vérifiez les modifications ou annulez avant de modifier le texte.",
+  cleanupNoChanges: "Aucun symbole manifestement parasite trouvé.",
+  cleanupUndo: "Annuler le nettoyage",
+  cleanupRestored: "Texte original restauré.",
   appBadge: "OCR gratuit dans le navigateur",
   title: "Extrayez le texte de n'importe quoi",
   subtitle:

@@ -1,6 +1,14 @@
 import type en from "./en";
 
 const uz: Record<keyof typeof en, string> = {
+  cleanSymbols: "Belgilarni tozalash",
+  cleanupHint:
+    "Qurilmangizda bepul tozalash. Aniq noto‘g‘ri belgilarni olib tashlaydi; natijani tekshiring.",
+  cleanupDone:
+    "Belgilar tozalandi. Tahrirlashdan oldin o‘zgarishlarni tekshiring yoki bekor qiling.",
+  cleanupNoChanges: "Aniq noto‘g‘ri belgilar topilmadi.",
+  cleanupUndo: "Tozalashni bekor qilish",
+  cleanupRestored: "Asl matn tiklandi.",
   appBadge: "Bepul brauzer OCR",
   title: "Har qanday narsadan matn ajratib oling",
   subtitle: "Rasm yoki PDF tashlang va bir necha soniyada toza, tahrirlanadigan matn oling.",

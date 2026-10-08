@@ -1,6 +1,12 @@
 import type en from "./en";
 
 const ko: Record<keyof typeof en, string> = {
+  cleanSymbols: "기호 정리",
+  cleanupHint: "기기에서 무료로 처리합니다. 명백한 기호 오류를 제거하므로 결과를 확인하세요.",
+  cleanupDone: "기호를 정리했습니다. 편집 전에 변경 사항을 확인하거나 취소하세요.",
+  cleanupNoChanges: "명백한 기호 오류가 없습니다.",
+  cleanupUndo: "정리 취소",
+  cleanupRestored: "원본 텍스트를 복원했습니다.",
   appBadge: "무료 브라우저 OCR",
   title: "무엇에서든 텍스트를 추출하세요",
   subtitle: "이미지나 PDF를 놓기만 하면 몇 초 만에 편집 가능한 깔끔한 텍스트가 나옵니다.",

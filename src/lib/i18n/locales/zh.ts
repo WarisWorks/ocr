@@ -1,6 +1,12 @@
 import type en from "./en";
 
 const zh: Record<keyof typeof en, string> = {
+  cleanSymbols: "清理符号",
+  cleanupHint: "在设备上免费处理。删除明显的杂乱符号；请检查结果。",
+  cleanupDone: "符号已清理。编辑前请检查更改或撤销。",
+  cleanupNoChanges: "未发现明显的杂乱符号。",
+  cleanupUndo: "撤销清理",
+  cleanupRestored: "已恢复原始文本。",
   appBadge: "免费浏览器 OCR",
   title: "从任何东西中提取文字",
   subtitle: "拖入图片或 PDF，几秒内获得干净、可编辑的文本。",
