@@ -1,6 +1,12 @@
 import type en from "./en";
 
 const ar: Record<keyof typeof en, string> = {
+  cleanSymbols: "تنظيف الرموز",
+  cleanupHint: "تنظيف مجاني على جهازك. يزيل الرموز المشوشة الواضحة؛ راجع النتيجة.",
+  cleanupDone: "تم تنظيف الرموز. راجع التغييرات أو تراجع قبل التحرير.",
+  cleanupNoChanges: "لم يُعثر على رموز مشوشة واضحة.",
+  cleanupUndo: "التراجع عن التنظيف",
+  cleanupRestored: "تمت استعادة النص الأصلي.",
   appBadge: "OCR مجاني في المتصفح",
   title: "استخرج النص من أي شيء",
   subtitle: "أفلت صورة أو ملف PDF واحصل على نص نظيف قابل للتحرير خلال ثوانٍ.",

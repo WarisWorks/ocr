@@ -12,6 +12,7 @@ building a searchable collection of scanned Uyghur books.
 - Free image, camera, and PDF text recognition with Tesseract.js in the browser,
   explicit language choice, page selection, progress, and a local result cache.
 - Editable results, AI text actions, exports, sharing, and browser-local history.
+- One-click local OCR symbol cleanup, including PDF page text, with per-file Undo.
 - Multilingual UI, RTL support, and light/dark themes.
 - Resumable bulk ingestion, OCR, Claude proofreading/QA, chunking, embeddings,
   Supabase storage, usage accounting, and budget controls.
@@ -66,6 +67,11 @@ building a searchable collection of scanned Uyghur books.
 - Browser results contain plain text, without Mistral's table/figure extraction.
   Existing editing, preview, page views, history and exports accept that shape;
   table/figure exports need suitable content and do not imply detection.
+- Symbol cleanup is an optional local edit, independent of paid AI actions.
+  Target recognizable symbol clusters and a narrow corrupted Arabic token form;
+  keep normal numbers/punctuation, links and code where possible. Keep original
+  text/page metadata for one-step Undo per job, and clear that snapshot after
+  a manual or AI edit or a rescan. OCR cache and saved originals stay unchanged.
 - The independent Mistral OCR API honors `MISTRAL_OCR_MODEL`. An explicitly zero
   provider request allowance is a nonretryable account/access failure.
 - Paid pipeline stages must remain resumable, idempotent, and budget-controlled.
@@ -82,7 +88,8 @@ building a searchable collection of scanned Uyghur books.
 - `npx tsc --noEmit`: web app typecheck.
 - `npx tsc --noEmit -p pipeline/tsconfig.json`: pipeline typecheck.
 - `bun run test:pipeline`: existing offline pipeline tests.
-- `bun run test:ocr`: browser client/cache/lifecycle and optional OCR API regressions.
+- `bun run test:ocr`: local cleanup, browser client/cache/lifecycle and optional
+  OCR API regressions.
 - `npx tsc --noEmit -p tests/tsconfig.json`: OCR test types, with Bun declarations
   separated from the browser app's TypeScript configuration.
 - `npm run lint`: repository ESLint command; targeted lint is useful for narrow

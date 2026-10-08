@@ -1,6 +1,12 @@
 import type en from "./en";
 
 const ja: Record<keyof typeof en, string> = {
+  cleanSymbols: "記号を除去",
+  cleanupHint: "端末内で無料処理。明らかな記号ノイズを除去します。結果を確認してください。",
+  cleanupDone: "記号を除去しました。編集前に変更を確認するか、元に戻してください。",
+  cleanupNoChanges: "明らかな記号ノイズは見つかりませんでした。",
+  cleanupUndo: "除去を取り消す",
+  cleanupRestored: "元のテキストを復元しました。",
   appBadge: "無料のブラウザーOCR",
   title: "あらゆるテキストを抽出",
   subtitle: "画像やPDFをドロップするだけで、数秒でクリーンな編集可能なテキストを取得できます。",

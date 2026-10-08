@@ -1,4 +1,10 @@
 const en = {
+  cleanSymbols: "Clean symbols",
+  cleanupHint: "Free cleanup on your device. Removes obvious symbol noise; review the result.",
+  cleanupDone: "Symbols cleaned. Review the changes or undo before editing.",
+  cleanupNoChanges: "No obvious symbol noise found.",
+  cleanupUndo: "Undo cleanup",
+  cleanupRestored: "Original text restored.",
   appBadge: "Free browser OCR",
   title: "Extract text from anything",
   subtitle: "Drop an image or PDF and get clean, editable text in seconds.",

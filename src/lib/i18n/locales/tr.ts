@@ -1,6 +1,13 @@
 import type en from "./en";
 
 const tr: Record<keyof typeof en, string> = {
+  cleanSymbols: "Simgeleri temizle",
+  cleanupHint:
+    "Cihazınızda ücretsiz temizlik. Belirgin simge hatalarını kaldırır; sonucu kontrol edin.",
+  cleanupDone: "Simgeler temizlendi. Düzenlemeden önce değişiklikleri kontrol edin veya geri alın.",
+  cleanupNoChanges: "Belirgin simge hatası bulunamadı.",
+  cleanupUndo: "Temizliği geri al",
+  cleanupRestored: "Orijinal metin geri yüklendi.",
   appBadge: "Ücretsiz tarayıcı OCR",
   title: "Her şeyden metin çıkarın",
   subtitle: "Bir görsel veya PDF bırakın, saniyeler içinde temiz, düzenlenebilir metin elde edin.",

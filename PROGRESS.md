@@ -13,6 +13,8 @@ existing providers. Billing has not been enabled. The browser OCR code
 was pushed as `17f1bd0`, merged by the user through PR #15 (`b4a8159`), and passed
 Vercel's preview and production deployments. A synthetic Uyghur image scan also
 completed successfully on `https://aiocr.idirak.com/` with no console errors.
+One-click local symbol cleanup is now implemented in the result editor, with
+per-file Undo, cleaned PDF page text and translations in all 13 UI languages.
 
 ## Completed
 
@@ -52,6 +54,10 @@ completed successfully on `https://aiocr.idirak.com/` with no console errors.
   PDF page, mixed-language PDF and cached rerun) with zero `/api/ocr` calls.
 - Observed a three-page Uyghur book PDF finish in the local app, and tested the
   synthetic image through the app's clipboard input, extraction and history flow.
+- Added free local symbol cleanup for the reported backtick, bracket and corrupted
+  Arabic-token noise, with exact Undo and original cache/history preserved.
+- Added 14 cleanup regressions and verified the English/Uyghur UI, empty-result
+  Undo, repeated cleanup, manual-edit invalidation and independent file snapshots.
 
 ## In Progress
 
@@ -87,6 +93,11 @@ completed successfully on `https://aiocr.idirak.com/` with no console errors.
 - Initial scanner use downloads public core/language assets from jsDelivr;
   blocked/offline asset loading shows an error. No fully offline availability is
   promised. Optional AI tools and bulk stages remain provider-dependent.
+- Symbol cleanup uses heuristics, not proofreading. Ambiguous text/letter errors
+  can remain, and intended dense symbol clusters can be removed. Review changes;
+  Undo is available until the next edit or rescan. The existing freeform editor
+  does not map arbitrary manual edits back into original per-page Markdown;
+  cleanup processes both representations independently without losing those edits.
 - Pipeline OCR still uses its independent retry policy; the local browser/API
   improvement does not change CLI behavior or lift provider limits.
 - Builds emit nonfatal large-chunk, vite-tsconfig-paths, and Cloudflare
@@ -119,6 +130,9 @@ completed successfully on `https://aiocr.idirak.com/` with no console errors.
 - Process PDF pages sequentially with one worker, and isolate result-cache keys
   by engine version and language. Release successful workers and page canvases.
 - Ignore `.vercel` in ESLint so generated server bundles do not stall linting.
+- Keep cleanup optional and local, without provider requests or extra packages.
+  Preserve original scan history/cache. Snapshot text, pages and detected language
+  on the job for Undo; manual/AI edits invalidate it to avoid erasing later work.
 - Keep the OCR trial isolated under `/private/tmp/text-weaver-free-ocr`. Its npm
   packages, model downloads, source files, and generated fixtures are not project
   dependencies or deployed assets. Reuse the existing pdf.js render path if adding
@@ -130,6 +144,10 @@ completed successfully on `https://aiocr.idirak.com/` with no console errors.
 1. Check representative Uyghur book pages on production and manually assess errors.
 2. Validate real Uyghur book quality and mobile behavior; use explicit language.
 3. Verify database/environment setup before the independent digitization pilot.
+
+Check the new symbol cleanup on the user's book scans after the feature branch
+is reviewed/merged; adjust narrow patterns from real examples without guessing
+missing words or deleting ordinary page numbers.
 
 ## Session History
 
@@ -495,3 +513,53 @@ Integrate the browser OCR engine the user selected, keeping web scanning free.
 **Next**
 - Use Uyghur for book scans and validate recognition quality on representative
   pages, especially complex layouts. Test mobile performance before broader claims.
+
+### 2026-10-08
+
+**Goal**
+Add one-click cleanup for the symbol noise reported after OCR, keeping the
+project free and providing Undo.
+
+**Completed**
+- Added an independent local “Clean symbols” action beside the result view tabs.
+  It removes recognizable repeated symbol/bracket clusters, stray direction marks
+  and the reported Arabic token containing repeated @ signs and embedded digits.
+- Kept ordinary text, page/list numbers, dates, amounts, normal punctuation,
+  Markdown, links, contact details and code in the covered regression examples.
+  No provider calls or new dependencies are required.
+- Cleaned both editable document text and per-page Markdown without mutating
+  source pages, image metadata, OCR cache or saved scan history.
+- Added exact one-step Undo for text/pages/detected language on each job. Repeat
+  cleanup with no changes keeps Undo; manual/AI edits and rescans invalidate it.
+- Translated all six action/help/status messages into the 13 interface languages.
+- Passed 25 OCR/cleanup tests (14 new cleanup cases), 32 existing pipeline tests,
+  web and test TypeScript checks, repository lint (0 errors, 11 existing warnings),
+  the Vercel production build and `git diff --check`.
+- Verified the reported examples in desktop Chrome; checked exact Undo, empty
+  cleaned output with usable Undo, repeat/no-change behavior, manual edit protection,
+  original saved history, independent file snapshots, Copy, Preview and Uyghur RTL.
+- Completed another synthetic Uyghur image scan through the actual local app.
+  Added known artifact fixtures to its editable result to exercise cleanup.
+
+**Files Changed**
+- `src/lib/ocr-cleanup.ts`
+- `src/components/result-panel.tsx`, `src/routes/index.tsx`
+- `src/lib/i18n/locales/*.ts`
+- `tests/ocr-cleanup.test.ts`, `package.json`
+- `PROJECT.md`, `PROGRESS.md`
+
+**Important Notes**
+- Cleanup is heuristic symbol removal, not word correction. Dense intentional
+  symbol sequences can resemble artifacts; the UI asks users to review and offers
+  Undo before their next edit. Ambiguous recognition mistakes can remain.
+- Arbitrary manual editor changes already do not update original per-page text;
+  cleanup honors those document edits and separately cleans the stored pages.
+- Chrome dev logs showed existing root theme/browser-extension hydration attribute
+  mismatches (`html.className` and `body.cz-shortcut-listen`), unrelated to cleanup.
+- Visual proof: `/private/tmp/text-weaver-ocr-cleanup.png`.
+- The root test script now names both OCR test files explicitly. No dependency
+  versions changed, so the npm and Bun locks remain valid and unchanged.
+
+**Next**
+- Review/merge the feature branch for production, then try cleanup on real Uyghur
+  book pages and add narrowly targeted regressions for any remaining symbol noise.
