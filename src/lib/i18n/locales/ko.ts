@@ -1,9 +1,18 @@
 import type en from "./en";
 
 const ko: Record<keyof typeof en, string> = {
-  appBadge: "AI 기반 OCR",
+  appBadge: "무료 브라우저 OCR",
   title: "무엇에서든 텍스트를 추출하세요",
   subtitle: "이미지나 PDF를 놓기만 하면 몇 초 만에 편집 가능한 깔끔한 텍스트가 나옵니다.",
+  ocrCombinedLanguage: "위구르어 + 영어",
+  ocrLocalHint:
+    "기기에서 무료 스캔. 처음에는 언어 데이터를 다운로드합니다. 문서 언어를 선택하면 더 정확합니다.",
+  ocrLoading: "스캐너 준비 중… {progress}%",
+  ocrRecognizing: "{page}페이지 읽는 중… {progress}%",
+  ocrDownloadFailed: "스캐너를 준비할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+  ocrImageUnreadable: "이 브라우저에서 이미지를 열 수 없습니다. PNG 또는 JPEG를 사용하세요.",
+  ocrReadingFailed: "이 페이지를 읽을 수 없습니다. 선명한 스캔이나 다른 언어를 시도하세요.",
+  ocrNoText: "텍스트가 없습니다. 문서 언어를 선택하거나 선명한 스캔을 사용하세요.",
   uiLanguageLabel: "인터페이스 언어",
 
   // Navigation
@@ -17,7 +26,7 @@ const ko: Record<keyof typeof en, string> = {
   heroCtaSecondary: "사용 방법",
   heroStatLanguages: "{count}개 인터페이스 언어",
   heroStatFree: "무료, 가입 불필요",
-  heroStatPrivate: "파일은 저장되지 않음",
+  heroStatPrivate: "파일은 기기에 보관",
 
   // Camera
   cameraButton: "카메라",
@@ -31,7 +40,7 @@ const ko: Record<keyof typeof en, string> = {
   uploadTitle: "업로드",
   ocrLanguageLabel: "언어",
   dropzoneTitle: "끌어다 놓거나 클릭해서 업로드",
-  dropzoneSubtitle: "이미지 또는 PDF · 최대 20 MB",
+  dropzoneSubtitle: "이미지 최대 50 MB / PDF 최대 200 MB",
   removeFile: "파일 삭제",
   dropOverlayTitle: "어디에나 놓으세요",
   dropOverlaySubtitle: "놓으면 이미지나 PDF를 불러옵니다",
@@ -108,37 +117,40 @@ const ko: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "실제 문서를 위해 만들었습니다",
-  featuresSubtitle: "손글씨, 스캔, 스크린샷, 오래된 책 — 하나의 모델로 모든 문자를.",
+  featuresSubtitle: "인쇄물 스캔, 스크린샷, PDF를 기기에서 읽습니다.",
   feature1Title: "모든 문자 체계",
-  feature1Body: "아랍 문자, 키릴 문자, CJK, 라틴 문자를 고르게 인식합니다. 위구르어도 지원합니다.",
+  feature1Body: "위구르어를 포함해 아랍·키릴·CJK·라틴 문자 17개 언어를 선택하세요.",
   feature2Title: "페이지 단위 제어",
   feature2Body: "PDF를 미리 보고 필요한 페이지만 골라 처리 상황을 실시간으로 확인하세요.",
-  feature3Title: "레이아웃 유지",
-  feature3Body: "제목·목록·표가 뭉개진 텍스트가 아니라 Markdown으로 돌아옵니다.",
+  feature3Title: "편집 가능한 텍스트",
+  feature3Body:
+    "추출한 텍스트를 확인하고 수정하고 내보내세요. 복잡한 레이아웃은 편집이 필요할 수 있습니다.",
   feature4Title: "기본적으로 비공개",
-  feature4Body: "기록과 썸네일은 브라우저에만 남습니다. 서버에는 아무것도 보관하지 않습니다.",
+  feature4Body: "스캔은 기기에서 처리합니다. 기록과 미리보기는 브라우저에만 저장됩니다.",
 
   // How it works
   howTitle: "세 단계",
-  howSubtitle: "계정도, 설정도, 기다림도 없습니다.",
+  howSubtitle: "계정이나 결제가 필요 없습니다.",
   step1Title: "파일 추가",
   step1Body: "이미지나 PDF를 놓거나, 클립보드에서 붙여넣거나, 카메라로 촬영하세요.",
-  step2Title: "AI가 읽습니다",
-  step2Body: "페이지를 병렬로 처리하므로 긴 문서도 빠르게 끝납니다.",
+  step2Title: "기기에서 읽기",
+  step2Body: "PDF를 한 페이지씩 읽으며 진행 상황과 로컬 캐시를 제공합니다.",
   step3Title: "그대로 활용",
   step3Body: "바로 편집한 뒤 복사하거나 .txt·.md로 저장하고, 듣거나 공유하세요.",
 
   // FAQ
   faqTitle: "자주 묻는 질문",
   faq1Q: "정말 무료인가요?",
-  faq1A: "네. 계정도 카드도 필요 없고 문서당 페이지 제한도 없습니다 — 파일당 최대 20 MB입니다.",
+  faq1A:
+    "네. 계정, 카드, OCR API 요금 없이 기기에서 실행됩니다. 이미지는 50 MB, PDF는 200 MB까지 지원합니다.",
   faq2Q: "파일을 보관하나요?",
-  faq2A: "아니요. 파일은 OCR 모델로 바로 전달된 뒤 폐기됩니다. 기록은 본인 브라우저에만 남습니다.",
+  faq2A:
+    "스캔 시 파일을 업로드하지 않습니다. 기록은 브라우저에 저장됩니다. 선택형 AI 도구를 사용하면 텍스트를 제공업체에 전송합니다.",
   faq3Q: "손글씨나 오래된 인쇄물도 되나요?",
   faq3A:
-    "대체로 가능합니다. 밝고 선명한 스캔일수록 정확도가 높으니 흐린 사진은 다시 촬영해 보세요.",
+    "인쇄된 글자에 가장 적합합니다. 손글씨, 흐릿한 책, 복잡한 레이아웃은 수동 수정이 필요할 수 있습니다. 문서 언어와 선명한 스캔을 선택하세요.",
 
-  footerText: "Mistral AI OCR 제공",
+  footerText: "Tesseract.js로 무료 스캔",
   themeSwitchToLight: "라이트 모드로 전환",
   themeSwitchToDark: "다크 모드로 전환",
   socialInstagram: "Instagram",
@@ -180,7 +192,7 @@ const ko: Record<keyof typeof en, string> = {
   toastBatchDone: "{count}개 파일 추출 완료",
   toastFromCache: "브라우저 캐시에서 {count}페이지를 재사용했습니다 — 업로드 불필요",
   toastSomePagesFailed: "일부 페이지를 읽지 못했습니다: {pages}",
-  largePdfHint: "대용량 PDF — 페이지를 브라우저에서 렌더링해 한 장씩 업로드합니다.",
+  largePdfHint: "기기에서 PDF를 한 페이지씩 읽습니다.",
   tabPages: "페이지",
   pagesViewHint: "페이지에 마우스를 올리면 썸네일에서 강조됩니다.",
   pageLabel: "{page}페이지",

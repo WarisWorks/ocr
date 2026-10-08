@@ -1,9 +1,20 @@
 import type en from "./en";
 
 const de: Record<keyof typeof en, string> = {
-  appBadge: "KI-gestützte OCR",
+  appBadge: "Kostenlose Browser-OCR",
   title: "Text aus allem herausholen",
   subtitle: "Bild oder PDF ablegen und in Sekunden sauberen, bearbeitbaren Text erhalten.",
+  ocrCombinedLanguage: "Uigurisch + Englisch",
+  ocrLocalHint:
+    "Kostenlos auf deinem Gerät scannen. Beim ersten Mal werden Sprachdaten geladen; wähle die Dokumentsprache für bessere Ergebnisse.",
+  ocrLoading: "Scanner wird vorbereitet… {progress}%",
+  ocrRecognizing: "Seite {page} wird gelesen… {progress}%",
+  ocrDownloadFailed:
+    "Scanner konnte nicht vorbereitet werden. Prüfe die Internetverbindung und versuche es erneut.",
+  ocrImageUnreadable: "Dieser Browser konnte das Bild nicht öffnen. Versuche PNG oder JPEG.",
+  ocrReadingFailed:
+    "Diese Seite konnte nicht gelesen werden. Versuche einen klareren Scan oder eine andere Sprache.",
+  ocrNoText: "Kein Text gefunden. Wähle die Dokumentsprache oder versuche einen klareren Scan.",
   uiLanguageLabel: "Oberflächensprache",
 
   // Navigation
@@ -17,7 +28,7 @@ const de: Record<keyof typeof en, string> = {
   heroCtaSecondary: "So funktioniert's",
   heroStatLanguages: "{count} Oberflächensprachen",
   heroStatFree: "Kostenlos, ohne Anmeldung",
-  heroStatPrivate: "Dateien werden nicht gespeichert",
+  heroStatPrivate: "Dateien bleiben auf deinem Gerät",
 
   // Camera
   cameraButton: "Kamera",
@@ -31,7 +42,7 @@ const de: Record<keyof typeof en, string> = {
   uploadTitle: "Hochladen",
   ocrLanguageLabel: "Sprache",
   dropzoneTitle: "Ziehen und ablegen oder zum Hochladen klicken",
-  dropzoneSubtitle: "Bilder oder PDF · bis 20 MB",
+  dropzoneSubtitle: "Bilder bis 50 MB / PDF bis 200 MB",
   removeFile: "Datei entfernen",
   dropOverlayTitle: "Einfach irgendwo ablegen",
   dropOverlaySubtitle: "Loslassen, um Bild oder PDF zu laden",
@@ -108,41 +119,43 @@ const de: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "Für echte Dokumente gemacht",
-  featuresSubtitle: "Handschrift, Scans, Screenshots, alte Bücher – ein Modell für jede Schrift.",
+  featuresSubtitle: "Gedruckte Scans, Screenshots und PDFs auf deinem Gerät lesen.",
   feature1Title: "Jede Schrift",
   feature1Body:
-    "Arabische, kyrillische, CJK- und lateinische Schrift werden gleich gut gelesen – auch Uigurisch.",
+    "Wähle aus 17 Sprachen mit arabischer, kyrillischer, CJK- und lateinischer Schrift, einschließlich Uigurisch.",
   feature2Title: "Seitengenaue Kontrolle",
   feature2Body: "PDF ansehen, nur die nötigen Seiten wählen und jede Seite live mitverfolgen.",
-  feature3Title: "Layout bleibt erhalten",
+  feature3Title: "Bearbeitbarer Text",
   feature3Body:
-    "Überschriften, Listen und Tabellen kommen als Markdown zurück, nicht als Textwüste.",
+    "Prüfe, korrigiere und exportiere den Text. Komplexe Layouts können Nachbearbeitung brauchen.",
   feature4Title: "Standardmäßig privat",
-  feature4Body: "Verlauf und Vorschaubilder bleiben im Browser. Bei uns wird nichts gespeichert.",
+  feature4Body:
+    "Scans bleiben auf deinem Gerät. Verlauf und Vorschaubilder werden nur im Browser gespeichert.",
 
   // How it works
   howTitle: "Drei Schritte",
-  howSubtitle: "Kein Konto, keine Einrichtung, kein Warten.",
+  howSubtitle: "Kein Konto oder Zahlung nötig.",
   step1Title: "Datei hinzufügen",
   step1Body:
     "Bild oder PDF ablegen, aus der Zwischenablage einfügen oder mit der Kamera aufnehmen.",
-  step2Title: "Die KI liest",
-  step2Body: "Seiten werden parallel verarbeitet – auch lange Dokumente sind schnell fertig.",
+  step2Title: "Auf deinem Gerät lesen",
+  step2Body: "PDFs werden Seite für Seite mit Fortschritt und lokalem Cache gelesen.",
   step3Title: "Ergebnis mitnehmen",
   step3Body: "Direkt bearbeiten, dann kopieren, als .txt oder .md laden, anhören oder teilen.",
 
   // FAQ
   faqTitle: "Fragen",
   faq1Q: "Ist das wirklich kostenlos?",
-  faq1A: "Ja. Kein Konto, keine Kreditkarte, kein Seitenlimit pro Dokument – bis 20 MB je Datei.",
+  faq1A:
+    "Ja. Das Scannen läuft auf deinem Gerät ohne Konto, Kreditkarte oder OCR-API-Gebühren. Bilder bis 50 MB, PDFs bis 200 MB.",
   faq2Q: "Speichert ihr meine Dateien?",
   faq2A:
-    "Nein. Dateien gehen direkt an das OCR-Modell und werden danach verworfen. Der Verlauf bleibt allein in deinem Browser.",
+    "Beim Scannen werden keine Dateien hochgeladen. Der Verlauf bleibt im Browser. Optionale KI-Werkzeuge senden Text bei Nutzung an ihren Anbieter.",
   faq3Q: "Klappt das auch mit Handschrift und alten Drucken?",
   faq3A:
-    "Meistens ja. Saubere, gut ausgeleuchtete Scans liefern die besten Ergebnisse – unscharfe Fotos noch einmal aufnehmen bringt viel.",
+    "Gedruckter Text funktioniert am besten. Handschrift, verblasste Bücher und komplexe Layouts können manuelle Korrekturen brauchen. Wähle die Dokumentsprache und einen klaren Scan.",
 
-  footerText: "Unterstützt von Mistral AI OCR",
+  footerText: "Kostenlos scannen mit Tesseract.js",
   themeSwitchToLight: "Zum hellen Modus wechseln",
   themeSwitchToDark: "Zum dunklen Modus wechseln",
   socialInstagram: "Instagram",
@@ -185,7 +198,7 @@ const de: Record<keyof typeof en, string> = {
   toastBatchDone: "{count} Dateien extrahiert",
   toastFromCache: "{count} Seite(n) aus dem Browser-Cache übernommen – kein Upload nötig",
   toastSomePagesFailed: "Einige Seiten konnten nicht gelesen werden: {pages}",
-  largePdfHint: "Großes PDF – Seiten werden im Browser gerendert und einzeln hochgeladen.",
+  largePdfHint: "PDFs werden auf deinem Gerät Seite für Seite gelesen.",
   tabPages: "Seiten",
   pagesViewHint: "Fahre über eine Seite, um sie unter den Vorschaubildern zu finden.",
   pageLabel: "Seite {page}",

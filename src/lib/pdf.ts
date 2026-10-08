@@ -2,7 +2,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 
 /**
  * One place that loads pdf.js, shared by thumbnails, page rendering for
- * large-PDF upload, and history thumbnails.
+ * browser OCR, and history thumbnails.
  *
  * The legacy build, deliberately: pdf.js 6's default build calls brand-new
  * built-ins (`Map.prototype.getOrInsertComputed`, among others) that current

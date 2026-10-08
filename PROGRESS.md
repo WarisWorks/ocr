@@ -2,13 +2,16 @@
 
 ## Current Status
 
-The OCR web app and bulk digitization pipeline are implemented. The TanStack
-security fix was pushed as `edc1ed4`, passed its Vercel preview, and reached `main`
-through PR #13 (`9202ecc`). Production is running, but scanning is blocked by
-Mistral account/API access: the matching OCR key returns 429 with a zero effective
-request allowance. Clear error handling and retry suppression for this condition
-are validated. The user's requested publication uses `feat/digitization-pipeline`;
-production needs the OCR changes merged into `main`.
+The OCR web app and bulk pipeline are implemented. The TanStack security fix
+and Mistral zero-allowance error handling reached `main` via PRs #13 and #14.
+The free-project constraint is now implemented locally: web image/PDF scanning
+runs with Tesseract.js 7 on the user's device and does not call `/api/ocr`.
+Uyghur is the default; 17 explicit languages and a Uyghur + English mode are
+available. Page progress, selection, cache, results, editing, history and exports
+remain in place. Optional AI actions and bulk pipeline stages still use their
+existing providers. Billing has not been enabled. The browser OCR change has
+passed automated and Chrome checks and is being prepared for a feature-branch
+push; production `main` still needs the new change merged and deployed.
 
 ## Completed
 
@@ -33,16 +36,33 @@ production needs the OCR changes merged into `main`.
 - Confirmed a synthetic one-page PDF also returns the same live 429/zero allowance.
 - Stopped later PDF provider requests on the account-limit error, preserved cached
   and completed pages, and deduplicated the account error across page workers.
+- Pushed OCR improvements as `608369d`, verified the remote branch matches, and
+  confirmed their merge into `main` through PR #14.
+- Checked Mistral workspace restrictions: monthly spending cap disabled, $0
+  current workspace usage, API key creation enabled, and no workspace quota rules.
+- Validated free browser OCR on synthetic English/Uyghur images and two PDF pages,
+  with measured Uyghur character error of 0.8-3.1% on one short printed paragraph.
+- Prepared an unsent Mistral support draft and saved the browser trial report.
+- Implemented free browser OCR for images and PDF pages, with one lazy worker
+  per document, bounded render size, progress, cancellation cleanup, and cache.
+- Localized scanner status/error/privacy copy across all 13 interface languages
+  and corrected claims about layout, handwriting, supported languages and limits.
+- Verified five real browser-client checks (fresh English/Uyghur images, selected
+  PDF page, mixed-language PDF and cached rerun) with zero `/api/ocr` calls.
+- Observed a three-page Uyghur book PDF finish in the local app, and tested the
+  synthetic image through the app's clipboard input, extraction and history flow.
 
 ## In Progress
 
-- Restoring Mistral OCR account access and verifying an actual successful scan.
-- Publishing the verified OCR error-handling changes through the feature branch.
+- Publishing the free browser scanner to the feature branch and production.
+- Measuring quality on representative Uyghur books; mixed-language recognition
+  introduced Latin fragments in a book scan, so Uyghur-only is the default.
 
 ## Remaining / TODO
 
-- Resolve the Mistral account/API access restriction and retest an image and PDF.
-- Merge the OCR error-handling changes into `main` and verify the deployment.
+- Merge/deploy the free scanner and check a representative image/PDF on production.
+- Validate mobile memory/performance and more book scans before claiming quality
+  comparable to Mistral; handwriting, table and figure detection are not included.
 - Confirm migration/environment setup and the documented 20-page pipeline pilot
   before a bulk run; live provider/database execution was not checked this session.
 
@@ -53,6 +73,19 @@ production needs the OCR changes merged into `main`.
   general Limits page lists 625 OCR pages/minute. The account setting is a likely
   access restriction; restoring service still needs a billing/access change or
   clarification from Mistral support, followed by a successful live OCR request.
+- Official Mistral documentation describes free included API usage, while the
+  current key is denied at runtime. Disabled pay-as-you-go does not establish
+  why this account's free OCR allowance is unavailable; ask support for the
+  precise restriction before treating payment as the only remedy. No visible
+  workspace spending cap or quota rule explains the zero allowance.
+- Browser OCR runs successfully on synthetic printed paragraphs and a three-page
+  book PDF in desktop Chrome. The book output contains recognition errors; its
+  accuracy has not been measured against a reference. Handwriting, complex
+  layouts and mobile performance still need validation. There is no automatic
+  detection across all languages or built-in table/figure extraction.
+- Initial scanner use downloads public core/language assets from jsDelivr;
+  blocked/offline asset loading shows an error. No fully offline availability is
+  promised. Optional AI tools and bulk stages remain provider-dependent.
 - Pipeline OCR still uses its independent retry policy; the local browser/API
   improvement does not change CLI behavior or lift provider limits.
 - Builds emit nonfatal large-chunk, vite-tsconfig-paths, and Cloudflare
@@ -71,18 +104,31 @@ production needs the OCR changes merged into `main`.
 - Ignore `.vercel/` because it contains local deployment metadata/build artifacts.
 - Treat an explicitly zero provider allowance as nonretryable; retries cannot
   repair account access. Preserve existing retry behavior for transient 429/5xx.
-- Share zero-allowance failures across PDF workers so remaining pages do not issue
-  doomed requests. Continue reading cached pages and retain in-flight successes;
-  individual page errors still allow the rest of a PDF to scan.
+- The optional Mistral endpoint retains zero-allowance handling. Web scanning
+  bypasses that provider entirely, while preserving cached and successful pages
+  across local recognition failures.
 - Provider diagnostics log status, effective limit, and request ID only, without
   API keys or document content. Model choice remains configurable; no fallback
   model or provider was silently substituted.
+- Preserve the user's free-project constraint. Paid activation was investigated,
+  not authorized or performed. Tesseract.js 7 is now the web scanning engine;
+  API/CLI provider architecture remains independent.
+- Default to Uyghur instead of combined Uyghur/English for book accuracy. Keep
+  the combined mode explicitly labelled; it is not all-language auto detection.
+- Process PDF pages sequentially with one worker, and isolate result-cache keys
+  by engine version and language. Release successful workers and page canvases.
+- Ignore `.vercel` in ESLint so generated server bundles do not stall linting.
+- Keep the OCR trial isolated under `/private/tmp/text-weaver-free-ocr`. Its npm
+  packages, model downloads, source files, and generated fixtures are not project
+  dependencies or deployed assets. Reuse the existing pdf.js render path if adding
+  browser OCR; the related `WarisWorks/uyghur-ocr` repository already wraps
+  Tesseract.js 5.1.0 with reusable worker/segmentation/layout conventions.
 
 ## Next Recommended Tasks
 
-1. Restore Mistral OCR API access and verify image and PDF scans.
-2. Publish the OCR error-handling changes and confirm the production behavior.
-3. Verify the database/environment setup and run the 20-page digitization pilot.
+1. Merge/deploy the feature-branch free scanner and verify production scanning.
+2. Validate real Uyghur book quality and mobile behavior; use explicit language.
+3. Verify database/environment setup before the independent digitization pilot.
 
 ## Session History
 
@@ -257,3 +303,184 @@ Commit and push the verified image/PDF OCR error-handling changes at the user's 
 **Next**
 - Verify the feature branch preview and merge the OCR changes into `main`.
 - Restore Mistral account access and confirm successful image/PDF scans.
+
+### 2026-10-08
+
+**Goal**
+Investigate the specific zero-request-limit message seen after deployment.
+
+**Completed**
+- Confirmed GitHub `main` is merge commit `b80ea096`, containing the OCR fix
+  through PR #14. The reported message comes from the new account-error path.
+- Rechecked the signed-in Mistral Subscription page: Free plan and API
+  pay-as-you-go disabled, with an Enable link still available.
+- Read current official Mistral subscription/rate-limit documentation. Enabling
+  pay-as-you-go unlocks Tier 1, but a successful live request is still required
+  to establish that this specific account's OCR access has been restored.
+- Opened the Enable PAYG form and left it available for user handoff. It requires
+  billing information, payment setup, and acceptance of terms before subscription.
+- Saved a screenshot at `/private/tmp/text-weaver-mistral-enable-payg.png`.
+
+**Files Changed**
+- `PROGRESS.md`
+
+**Important Notes**
+- No application code, account settings, billing fields, payment details, or terms
+  were changed. No subscription was activated and no support message was sent.
+- The remaining blocker is provider account access. This investigation did not
+  rerun builds/tests or send another OCR probe; existing validation is unchanged.
+- Official references: https://docs.mistral.ai/admin/billing-usage/subscriptions
+  and https://help.mistral.ai/en/articles/698531-why-am-i-hitting-api-rate-limits-and-how-do-i-increase-them
+
+**Next**
+- User completes API pay-as-you-go setup, then verify one live image and PDF.
+- If the effective OCR allowance remains zero, contact Mistral support with the
+  organization and request IDs, without including API keys or private documents.
+
+### 2026-10-08
+
+**Goal**
+Answer the OCR pricing question and preserve the user's free-project constraint.
+
+**Completed**
+- Checked current official pricing: standard OCR 4.1 is USD $4 per 1,000 pages
+  ($0.004/page). This is OCR pricing only, before taxes and other AI services.
+- Confirmed official documentation describes free included API usage. The live
+  zero-allowance rejection does not establish that payment is the only remedy.
+- Checked Tesseract.js browser support and Tesseract's available Uyghur (`uig`)
+  language model. The app already renders PDFs via pdf.js; a browser OCR trial
+  could reuse that path without OCR API charges.
+- Recorded the user preference for a free project in persistent project notes.
+
+**Files Changed**
+- `PROJECT.md`
+- `PROGRESS.md`
+
+**Important Notes**
+- No paid billing was enabled, no model/provider was changed, and no API requests
+  or support messages were sent. Browser OCR quality remains untested.
+- Sources: https://docs.mistral.ai/inference/pricing,
+  https://docs.mistral.ai/admin/billing-usage/usage-limits,
+  https://github.com/naptha/tesseract.js, and
+  https://tesseract-ocr.github.io/tessdoc/Data-Files-in-different-versions.html
+
+**Next**
+- Choose between investigating the blocked free account allowance and validating
+  browser OCR before changing the existing OCR implementation.
+
+### 2026-10-08
+
+**Goal**
+Check free Mistral access and practically validate browser OCR for Uyghur images
+and PDFs at the user's request.
+
+**Completed**
+- Read current project state and current official free-usage/support documentation.
+- Inspected the signed-in Subscription, Billing, workspace Settings, Limits, and
+  Quota pages without changing account state. The account is Free, pay-as-you-go
+  is off, no payment method is added, monthly workspace usage is $0, its spending
+  cap is disabled, and no workspace quota rules exist. No UI remedy was found
+  that explains or restores the effective zero OCR request allowance.
+- Read OCR engine/assets configuration from the related `WarisWorks/uyghur-ocr`
+  repository, which already uses Tesseract.js 5.1.0 and an ALKATIP Gezit font.
+- Installed Tesseract.js 7.0.0 in a temporary folder, leaving this app's package
+  manifest and lockfiles unchanged. Created a localhost-only browser trial using
+  the existing pdf.js and pdf-lib packages, without a provider API or credentials.
+- Ran six synthetic cases in Chrome: English PNG, Uyghur PNG in ALKATIP Gezit and
+  Noto Naskh Arabic, lightly blurred Uyghur PNG, and English/Uyghur PDF pages.
+  Both English cases had 0/91 character edits; the Uyghur cases had 1-4/130 edits
+  (0.8-3.1%), involving punctuation and spaces. Warm recognition took 0.20-0.36 s
+  per case on this desktop; cold startup/recognition was slower.
+- Measured edit distance against known input after NFKC normalization, removal
+  of direction controls, and whitespace collapse. Tesseract confidence was not
+  treated as accuracy. The same short Uyghur paragraph was reused across cases.
+- Fixed a trial-only pdf.js cleanup call to use the loading task's `destroy()`;
+  reran the trial and verified its complete status, all six outputs, and report.
+- Visually inspected generated Uyghur PNG/PDF-rendered inputs for legibility and
+  clipping. Used the app's browser pdf.js renderer; Poppler is not installed.
+- Saved a standalone report, metrics JSON, screenshot, and unsent support draft
+  under `/private/tmp/text-weaver-free-ocr`.
+
+**Files Changed**
+- `PROGRESS.md`
+- Temporary trial files/artifacts under `/private/tmp/text-weaver-free-ocr` only.
+
+**Important Notes**
+- No paid billing, account settings, API keys, app dependencies, production code,
+  or deployment were changed. No Mistral OCR request or support message was sent
+  during this trial; third-party downloads were public runtime/model/font assets.
+- No real scan path was supplied, so the results establish synthetic feasibility
+  rather than real book accuracy or full parity with Mistral's Markdown/figures.
+- Results: `/private/tmp/text-weaver-free-ocr/results.html` and `report.json`;
+  screenshot: `report-preview.png`; support draft: `mistral-support.txt`.
+- Current app builds/tests were not repeated because application code is unchanged.
+  Trial JS/Python syntax checks and report assertions passed; `git diff --check`
+  also passed.
+
+**Next**
+- Integrate a free browser OCR option if selected, preserving page progress/cache
+  and existing editing/export/history behavior, then test an actual Uyghur scan.
+- Have Mistral support clarify the free allowance/runtime-access mismatch using
+  the prepared draft, without sharing secret keys or private documents.
+
+### 2026-10-08
+
+**Goal**
+Integrate the browser OCR engine the user selected, keeping web scanning free.
+
+**Completed**
+- Added pinned Tesseract.js 7.0.0 and synchronized npm/Bun locks. Resolved package
+  versions match, including the patched TanStack framework and core packages.
+- Replaced web `/api/ocr` uploads with local photo decoding and existing pdf.js
+  rendering. One lazy WASM worker reads selected pages and is terminated after
+  the document; canvases are released per page. First use downloads language data.
+- Preserved progress, streamed page results, partial failures, cached reruns,
+  history, editable text and export shapes. Engine/version/language cache keys
+  isolate old Mistral data. Startup failures are bounded and reported once.
+- Added localized startup/recognition progress and useful unreadable-image,
+  download, page-read and empty-result states in all 13 UI locales.
+- Corrected privacy, file-size, language-count, handwriting and layout claims.
+  Browser OCR is plain text, with no table/figure detection. Optional AI remains
+  Mistral-backed and retains its explicit provider privacy note.
+- Set the default to Uyghur after observing Latin fragments in the combined-mode
+  book scan. Seventeen explicit languages and optional Uyghur + English remain.
+- Ran five Chrome integration checks through the actual client/worker/PDF/cache:
+  fresh English and Uyghur images, selected PDF page 2, mixed two-page PDF and a
+  cached rerun. All passed, with zero `/api/ocr` calls. English character error
+  was 0%; Uyghur image 3.1%, Uyghur PDF 3.8% on the short synthetic paragraph.
+  Cold result-cache runs took roughly 1.6-4.4 seconds here; this is not a general
+  performance claim. Language assets were already cached from previous trials.
+- Tested the actual app's clipboard-image input, completed extraction, result
+  controls and local history. Observed a user-loaded three-page Uyghur book PDF
+  complete with page progress. Its output needs manual correction and was not
+  scored against a reference.
+- Kept temporary fixtures outside committed source and removed the local public
+  smoke page before final build. Saved metrics in the temporary trial directory.
+- Passed all 11 OCR tests and 32 pipeline tests, web/test/pipeline typechecks,
+  repository lint (zero errors; 11 pre-existing warnings), Vercel production
+  build, and `git diff --check`. Generated worker assets are present in the build.
+- Excluded generated `.vercel` output from lint after it caused a stalled check.
+
+**Files Changed**
+- `src/lib/browser-ocr.ts`
+- `src/lib/ocr-client.ts`, `ocr-cache.ts`, `ocr-languages.ts`, `ocr-types.ts`, `pdf.ts`
+- `src/routes/index.tsx`
+- `src/lib/i18n/locales/*.ts`
+- `tests/ocr.test.ts`
+- `package.json`, `package-lock.json`, `bun.lock`, `eslint.config.js`
+- `PROJECT.md`, `PROGRESS.md`
+
+**Important Notes**
+- No billing, provider credentials, account settings or bulk pipeline behavior
+  were changed. The Mistral account restriction is unresolved but no longer blocks
+  the new web scanner. Optional AI actions can still depend on provider access.
+- Chrome extension file-chooser upload required file-URL access; did not change
+  extension permissions. Used the existing clipboard flow and a temporary local
+  developer smoke page for automated browser verification instead.
+- Browser integration metrics: `/private/tmp/text-weaver-free-ocr/integration-results.json`.
+- Remaining accuracy limits: handwriting, figures/tables, complex page layouts,
+  mobile/browser compatibility and full offline behavior are not promised.
+
+**Next**
+- Publish the reviewed change to the feature branch, merge/deploy, and verify an
+  actual image and PDF in production with an explicit document language.

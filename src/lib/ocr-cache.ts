@@ -5,7 +5,7 @@ import type { OcrPage } from "@/lib/ocr-types";
  * Local cache of OCR results, keyed by a hash of the file's bytes.
  *
  * Re-reading the same scan — a second pass with a different page selection,
- * the same file dropped again next week — costs an API call and a wait for a
+ * the same file dropped again next week — would repeat recognition of a
  * result we already had. This keeps each recognised page in the browser's
  * IndexedDB, so a repeat is instant and free.
  *

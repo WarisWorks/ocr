@@ -1,10 +1,19 @@
 import type en from "./en";
 
 const fr: Record<keyof typeof en, string> = {
-  appBadge: "OCR propulsé par l'IA",
+  appBadge: "OCR gratuit dans le navigateur",
   title: "Extrayez le texte de n'importe quoi",
   subtitle:
     "Déposez une image ou un PDF et obtenez un texte propre et modifiable en quelques secondes.",
+  ocrCombinedLanguage: "Ouïghour + anglais",
+  ocrLocalHint:
+    "Lecture gratuite sur votre appareil. Le premier usage télécharge les données linguistiques ; choisissez la langue du document pour de meilleurs résultats.",
+  ocrLoading: "Préparation du lecteur… {progress}%",
+  ocrRecognizing: "Lecture de la page {page}… {progress}%",
+  ocrDownloadFailed: "Impossible de préparer le lecteur. Vérifiez votre connexion et réessayez.",
+  ocrImageUnreadable: "Ce navigateur ne peut pas ouvrir l’image. Essayez un fichier PNG ou JPEG.",
+  ocrReadingFailed: "Impossible de lire cette page. Essayez un scan plus net ou une autre langue.",
+  ocrNoText: "Aucun texte trouvé. Choisissez la langue du document ou un scan plus net.",
   uiLanguageLabel: "Langue de l'interface",
 
   // Navigation
@@ -18,7 +27,7 @@ const fr: Record<keyof typeof en, string> = {
   heroCtaSecondary: "Comment ça marche",
   heroStatLanguages: "{count} langues d'interface",
   heroStatFree: "Gratuit, sans inscription",
-  heroStatPrivate: "Aucun fichier conservé",
+  heroStatPrivate: "Les fichiers restent sur votre appareil",
 
   // Camera
   cameraButton: "Appareil photo",
@@ -32,7 +41,7 @@ const fr: Record<keyof typeof en, string> = {
   uploadTitle: "Import",
   ocrLanguageLabel: "Langue",
   dropzoneTitle: "Glissez-déposez ou cliquez pour importer",
-  dropzoneSubtitle: "Images ou PDF · jusqu'à 20 Mo",
+  dropzoneSubtitle: "Images jusqu’à 50 Mo / PDF jusqu’à 200 Mo",
   removeFile: "Retirer le fichier",
   dropOverlayTitle: "Déposez où vous voulez",
   dropOverlaySubtitle: "Relâchez pour charger votre image ou votre PDF",
@@ -109,28 +118,28 @@ const fr: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "Conçu pour de vrais documents",
-  featuresSubtitle:
-    "Manuscrits, scans, captures d'écran, vieux livres : un seul modèle, toutes les écritures.",
+  featuresSubtitle: "Scans imprimés, captures et PDF, lus sur votre appareil.",
   feature1Title: "Toutes les écritures",
   feature1Body:
-    "Écritures arabe, cyrillique, CJC et latine lues avec la même qualité — ouïghour compris.",
+    "Choisissez parmi 17 langues en écriture arabe, cyrillique, CJK et latine, dont l’ouïghour.",
   feature2Title: "Contrôle page par page",
   feature2Body:
     "Prévisualisez le PDF, choisissez seulement les pages utiles et suivez chacune en direct.",
-  feature3Title: "Mise en forme préservée",
-  feature3Body: "Titres, listes et tableaux reviennent en Markdown, pas en bloc de texte brut.",
+  feature3Title: "Texte modifiable",
+  feature3Body:
+    "Relisez, corrigez et exportez le texte. Les mises en page complexes peuvent nécessiter des retouches.",
   feature4Title: "Confidentiel par défaut",
   feature4Body:
-    "L'historique et les miniatures restent dans votre navigateur. Rien n'est conservé chez nous.",
+    "Les scans restent sur votre appareil. L’historique et les miniatures sont stockés uniquement dans le navigateur.",
 
   // How it works
   howTitle: "Trois étapes",
-  howSubtitle: "Sans compte, sans configuration, sans attente.",
+  howSubtitle: "Sans compte ni paiement.",
   step1Title: "Ajoutez votre fichier",
   step1Body:
     "Déposez une image ou un PDF, collez depuis le presse-papiers ou photographiez le document.",
-  step2Title: "Laissez l'IA lire",
-  step2Body: "Les pages sont traitées en parallèle : les longs documents se terminent vite.",
+  step2Title: "Lire sur votre appareil",
+  step2Body: "Les PDF sont lus page par page avec suivi et cache local.",
   step3Title: "Emportez le résultat",
   step3Body: "Modifiez sur place, puis copiez, téléchargez en .txt ou .md, écoutez ou partagez.",
 
@@ -138,15 +147,15 @@ const fr: Record<keyof typeof en, string> = {
   faqTitle: "Questions",
   faq1Q: "C'est vraiment gratuit ?",
   faq1A:
-    "Oui. Sans compte, sans carte bancaire et sans limite de pages par document — jusqu'à 20 Mo par fichier.",
+    "Oui. La lecture se fait sur votre appareil, sans compte, carte ni frais d’API OCR. Images jusqu’à 50 Mo ; PDF jusqu’à 200 Mo.",
   faq2Q: "Conservez-vous mes fichiers ?",
   faq2A:
-    "Non. Les fichiers sont transmis directement au modèle OCR puis supprimés. Votre historique reste dans votre navigateur.",
+    "La lecture ne téléverse pas vos fichiers. L’historique reste dans le navigateur. Les outils IA facultatifs envoient le texte à leur fournisseur lorsque vous les utilisez.",
   faq3Q: "Gère-t-il l'écriture manuscrite et les vieux imprimés ?",
   faq3A:
-    "Le plus souvent oui. Des scans nets et bien éclairés donnent les meilleurs résultats — reprenez les photos floues pour gagner en précision.",
+    "Le texte imprimé donne les meilleurs résultats. L’écriture manuscrite, les livres pâlis et les mises en page complexes peuvent nécessiter une correction manuelle. Choisissez la langue et un scan net.",
 
-  footerText: "Propulsé par Mistral AI OCR",
+  footerText: "Lecture gratuite avec Tesseract.js",
   themeSwitchToLight: "Passer en mode clair",
   themeSwitchToDark: "Passer en mode sombre",
   socialInstagram: "Instagram",
@@ -189,8 +198,7 @@ const fr: Record<keyof typeof en, string> = {
   toastBatchDone: "{count} fichiers extraits",
   toastFromCache: "{count} page(s) reprise(s) du cache du navigateur — aucun envoi nécessaire",
   toastSomePagesFailed: "Certaines pages n'ont pas pu être lues : {pages}",
-  largePdfHint:
-    "PDF volumineux — les pages sont rendues dans votre navigateur et envoyées une par une.",
+  largePdfHint: "Les PDF sont lus sur votre appareil, page par page.",
   tabPages: "Pages",
   pagesViewHint: "Survolez une page pour la retrouver parmi les miniatures.",
   pageLabel: "Page {page}",
