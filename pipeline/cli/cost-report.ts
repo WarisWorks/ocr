@@ -4,8 +4,9 @@
  *   bun run digitize:cost --estimate 1000     # project cost for N pages, per stage + per 1,000
  *   bun run digitize:cost [--days 30]         # actual spend from usage_log, by day and stage, + budget
  *
- * The projection is offline (no DB). The summary reads usage_log and the budget
- * cap, and shows pipeline progress at a glance.
+ * The projection is offline (no DB). The summary reads the aggregation views
+ * (usage_daily / document_progress — see migration 0002) so it stays correct at
+ * scale, plus the budget cap and pipeline progress.
  */
 
 import { parseArgs } from "node:util";
@@ -19,39 +20,36 @@ import { log } from "../lib/log";
 
 const money = (n: number) => `$${n.toFixed(4)}`;
 
-interface UsageRowLite {
+interface DailyRow {
+  day: string;
   stage: string;
   provider: string;
   usd: number | string;
-  input_tokens: number | string;
-  output_tokens: number | string;
+  tokens: number | string;
   pages: number | string;
-  created_at: string;
 }
 
 async function summary(days: number) {
   const db = supabase();
-  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
   const { data, error } = await db
-    .from("usage_log")
-    .select("stage,provider,usd,input_tokens,output_tokens,pages,created_at")
-    .gte("created_at", cutoff)
-    .order("created_at");
-  if (error) throw new Error(`Could not read usage_log: ${error.message}`);
-  const rows = (data ?? []) as UsageRowLite[];
+    .from("usage_daily")
+    .select("day,stage,provider,usd,tokens,pages")
+    .gte("day", cutoff)
+    .order("day");
+  if (error) throw new Error(`Could not read usage_daily: ${error.message}`);
+  const rows = (data ?? []) as DailyRow[];
 
-  // Daily × stage aggregation.
   const byDay = new Map<string, Map<string, { usd: number; tok: number; pages: number }>>();
   const byStage = new Map<string, { usd: number; tok: number; pages: number }>();
   let total = 0;
   for (const r of rows) {
-    const day = r.created_at.slice(0, 10);
     const usd = Number(r.usd);
-    const tok = Number(r.input_tokens) + Number(r.output_tokens);
+    const tok = Number(r.tokens);
     const pages = Number(r.pages);
     total += usd;
-    if (!byDay.has(day)) byDay.set(day, new Map());
-    const d = byDay.get(day)!;
+    if (!byDay.has(r.day)) byDay.set(r.day, new Map());
+    const d = byDay.get(r.day)!;
     const cur = d.get(r.stage) ?? { usd: 0, tok: 0, pages: 0 };
     d.set(r.stage, { usd: cur.usd + usd, tok: cur.tok + tok, pages: cur.pages + pages });
     const s = byStage.get(r.stage) ?? { usd: 0, tok: 0, pages: 0 };
@@ -68,11 +66,10 @@ async function summary(days: number) {
         console.log(`    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`);
       }
     }
-  }
-
-  console.log(`\n  By stage (total):`);
-  for (const [stage, v] of [...byStage.entries()].sort()) {
-    console.log(`    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`);
+    console.log(`\n  By stage (window):`);
+    for (const [stage, v] of [...byStage.entries()].sort()) {
+      console.log(`    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`);
+    }
   }
   console.log(`\n  Total (window):   ${money(total)}`);
 
@@ -81,28 +78,44 @@ async function summary(days: number) {
   console.log(`  Claude spend (all-time): ${money(claude)} / $${budgetUsd.toFixed(2)} cap  →  $${remaining.toFixed(2)} remaining`);
 }
 
+interface ProgressRow {
+  status: string;
+  page_count: number | string;
+  ocr_done: number | string;
+  proofread_done: number | string;
+  qa_done: number | string;
+  needs_review: number | string;
+  chunks: number | string;
+  chunks_embedded: number | string;
+}
+
 async function progress() {
   const db = supabase();
-  const { data: docs } = await db.from("documents").select("status");
-  const { data: pages } = await db.from("pages").select("status,needs_review");
-  const { count: chunkTotal } = await db.from("chunks").select("id", { count: "exact", head: true });
-  const { count: chunkPending } = await db
-    .from("chunks")
-    .select("id", { count: "exact", head: true })
-    .is("embedding", null);
+  const { data, error } = await db
+    .from("document_progress")
+    .select("status,page_count,ocr_done,proofread_done,qa_done,needs_review,chunks,chunks_embedded");
+  if (error) throw new Error(`Could not read document_progress: ${error.message}`);
+  const rows = (data ?? []) as ProgressRow[];
 
-  const tally = (rows: { status: string }[] | null) => {
-    const m = new Map<string, number>();
-    for (const r of rows ?? []) m.set(r.status, (m.get(r.status) ?? 0) + 1);
-    return [...m.entries()].sort().map(([k, v]) => `${k}:${v}`).join("  ");
-  };
-  const review = (pages ?? []).filter((p) => (p as { needs_review: boolean }).needs_review).length;
+  const byStatus = new Map<string, number>();
+  const sum = { pages: 0, ocr: 0, proofread: 0, qa: 0, review: 0, chunks: 0, embedded: 0 };
+  for (const r of rows) {
+    byStatus.set(r.status, (byStatus.get(r.status) ?? 0) + 1);
+    sum.pages += Number(r.page_count);
+    sum.ocr += Number(r.ocr_done);
+    sum.proofread += Number(r.proofread_done);
+    sum.qa += Number(r.qa_done);
+    sum.review += Number(r.needs_review);
+    sum.chunks += Number(r.chunks);
+    sum.embedded += Number(r.chunks_embedded);
+  }
+  const docTally = [...byStatus.entries()].sort().map(([k, v]) => `${k}:${v}`).join("  ") || "(none)";
 
   console.log(`\nPipeline progress:`);
-  console.log(`  documents  ${tally(docs as { status: string }[]) || "(none)"}`);
-  console.log(`  pages      ${tally(pages as { status: string }[]) || "(none)"}`);
-  console.log(`  chunks     ${(chunkTotal ?? 0).toLocaleString()} total, ${(chunkPending ?? 0).toLocaleString()} unembedded`);
-  console.log(`  review     ${review} page(s) flagged for native-speaker review`);
+  console.log(`  documents  ${rows.length} total — ${docTally}`);
+  console.log(`  pages      ${sum.pages.toLocaleString()} total · ${sum.ocr.toLocaleString()} OCR'd · ${sum.proofread.toLocaleString()} proofread · ${sum.qa.toLocaleString()} QA'd`);
+  console.log(`  chunks     ${sum.chunks.toLocaleString()} total, ${sum.embedded.toLocaleString()} embedded`);
+  console.log(`  review     ${sum.review.toLocaleString()} page(s) flagged for native-speaker review`);
 }
 
 async function main() {
