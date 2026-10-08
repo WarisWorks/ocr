@@ -191,7 +191,10 @@ type RequestOptions = {
   signal?: AbortSignal;
 };
 
-/** One call to /api/ocr, retried once on rate limiting or a server error. */
+/** How many times the client retries a transient (429/5xx) OCR request. */
+const OCR_MAX_ATTEMPTS = 3;
+
+/** One call to /api/ocr, retried with backoff on rate limiting or a server error. */
 async function request(file: Blob, options: RequestOptions, attempt = 0): Promise<OcrResponse> {
   const fd = new FormData();
   fd.append("file", file);
@@ -207,8 +210,11 @@ async function request(file: Blob, options: RequestOptions, attempt = 0): Promis
 
   if (!res.ok) {
     const transient = res.status === 429 || res.status >= 500;
-    if (transient && attempt === 0) {
-      const wait = Math.min(10, data.retryAfterSeconds ?? 2) * 1000;
+    if (transient && attempt < OCR_MAX_ATTEMPTS - 1) {
+      // Honour the server's Retry-After, else exponential backoff (2s, 4s) with
+      // jitter so retries from parallel page workers don't resynchronise.
+      const base = data.retryAfterSeconds ?? 2 ** (attempt + 1);
+      const wait = Math.min(15, base) * 1000 + Math.floor(Math.random() * 400);
       await new Promise((resolve) => setTimeout(resolve, wait));
       return request(file, options, attempt + 1);
     }
