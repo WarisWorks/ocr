@@ -114,7 +114,10 @@ function proofreadStage(
   };
 }
 
-export function estimatePipeline(pages: number, overrides: Partial<EstimateAssumptions> = {}): PipelineEstimate {
+export function estimatePipeline(
+  pages: number,
+  overrides: Partial<EstimateAssumptions> = {},
+): PipelineEstimate {
   const a = { ...defaultAssumptions(), ...overrides };
   const proofreadPrefix = estimateTokens(proofreadSystemText());
   const qaPrefix = estimateTokens(qaSystemText());
@@ -141,7 +144,14 @@ export function estimatePipeline(pages: number, overrides: Partial<EstimateAssum
   stages.push(proofreadStage("proofread", models.proofread, haikuPages, a, proofreadPrefix, true));
   if (sonnetPages > 0) {
     stages.push(
-      proofreadStage("proofread (escalated)", models.escalation, sonnetPages, a, proofreadPrefix, true),
+      proofreadStage(
+        "proofread (escalated)",
+        models.escalation,
+        sonnetPages,
+        a,
+        proofreadPrefix,
+        true,
+      ),
     );
   }
 

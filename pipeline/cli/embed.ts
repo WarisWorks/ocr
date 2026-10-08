@@ -95,10 +95,14 @@ async function embedChunks(onlyDoc: string | undefined): Promise<number> {
   const { data, error } = await q;
   if (error) fail(`Could not load chunks: ${error.message}`);
 
-  const pending = chunksPendingEmbed((data ?? []) as Pick<ChunkRow, "id" | "content" | "embedding" | "document_id">[]);
+  const pending = chunksPendingEmbed(
+    (data ?? []) as Pick<ChunkRow, "id" | "content" | "embedding" | "document_id">[],
+  );
   if (pending.length === 0) return 0;
 
-  log.step(`Embedding ${pending.length} chunk(s) via ${embedding.provider}/${embedding.model} (dim ${embedding.dim})`);
+  log.step(
+    `Embedding ${pending.length} chunk(s) via ${embedding.provider}/${embedding.model} (dim ${embedding.dim})`,
+  );
   let embedded = 0;
 
   for (let i = 0; i < pending.length; i += EMBED_BATCH) {
@@ -135,7 +139,10 @@ async function embedChunks(onlyDoc: string | undefined): Promise<number> {
 /** Mark documents whose chunks are all embedded as done. */
 async function advanceDocuments() {
   const db = supabase();
-  const { data: docs } = await db.from("documents").select("id,status").in("status", ["proofread", "qa", "embedded"]);
+  const { data: docs } = await db
+    .from("documents")
+    .select("id,status")
+    .in("status", ["proofread", "qa", "embedded"]);
   for (const doc of docs ?? []) {
     const { count: total } = await db
       .from("chunks")
@@ -169,7 +176,11 @@ async function main() {
     const { data: docs } = await q;
     let totalChunks = 0;
     for (const doc of (docs ?? []) as DocumentRow[]) {
-      const { data: pages } = await db.from("pages").select("*").eq("document_id", doc.id).order("page_number");
+      const { data: pages } = await db
+        .from("pages")
+        .select("*")
+        .eq("document_id", doc.id)
+        .order("page_number");
       const pageTexts = ((pages ?? []) as PageRow[])
         .map((p) => ({ page_number: p.page_number, text: bestText(p) }))
         .filter((p) => p.text.trim().length > 0);
@@ -177,7 +188,9 @@ async function main() {
       totalChunks += n;
       log.info(`  "${doc.title ?? doc.id}" → ~${n} chunk(s)`);
     }
-    log.done(`Dry run: ~${totalChunks} chunk(s) would be embedded (~$${embeddingCost(embedding.model, totalChunks * 650).toFixed(4)}).`);
+    log.done(
+      `Dry run: ~${totalChunks} chunk(s) would be embedded (~$${embeddingCost(embedding.model, totalChunks * 650).toFixed(4)}).`,
+    );
     return;
   }
 

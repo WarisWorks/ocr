@@ -60,7 +60,12 @@ async function main() {
   const seed = intFlag(values.seed) ?? 1;
   const db = supabase();
 
-  let q = db.from("pages").select("*").not("proofread_text", "is", null).order("document_id").order("page_number");
+  let q = db
+    .from("pages")
+    .select("*")
+    .not("proofread_text", "is", null)
+    .order("document_id")
+    .order("page_number");
   if (values.document) q = q.eq("document_id", values.document);
   const { data, error } = await q;
   if (error) fail(`Could not load proofread pages: ${error.message}`);
@@ -92,7 +97,9 @@ async function main() {
 
   for (const page of todo) {
     if (!(await withinBudget(estimatePageUsd(page)))) {
-      log.warn(`Budget cap reached after ${scored} QA page(s); stopping. Raise CLAUDE_BUDGET_USD to continue.`);
+      log.warn(
+        `Budget cap reached after ${scored} QA page(s); stopping. Raise CLAUDE_BUDGET_USD to continue.`,
+      );
       break;
     }
 
@@ -119,7 +126,8 @@ async function main() {
       continue;
     }
 
-    const needsReview = parsed.verdict === "needs_review" || parsed.score < thresholds.qaReviewThreshold;
+    const needsReview =
+      parsed.verdict === "needs_review" || parsed.score < thresholds.qaReviewThreshold;
     await db
       .from("pages")
       .update({
@@ -134,7 +142,9 @@ async function main() {
 
     scored += 1;
     if (needsReview) flagged += 1;
-    log.info(`  p.${page.page_number}: score ${parsed.score.toFixed(2)} ${needsReview ? "→ REVIEW" : "ok"} ${preview(parsed.issues?.join("; ") ?? "")}`);
+    log.info(
+      `  p.${page.page_number}: score ${parsed.score.toFixed(2)} ${needsReview ? "→ REVIEW" : "ok"} ${preview(parsed.issues?.join("; ") ?? "")}`,
+    );
   }
 
   // Advance fully-proofread documents to the qa stage.
@@ -151,7 +161,9 @@ async function main() {
     }
   }
 
-  log.done(`QA complete: scored ${scored} page(s), flagged ${flagged} for review. Next: bun run digitize:embed`);
+  log.done(
+    `QA complete: scored ${scored} page(s), flagged ${flagged} for review. Next: bun run digitize:embed`,
+  );
 }
 
 runCli(main);

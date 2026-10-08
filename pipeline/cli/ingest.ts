@@ -87,7 +87,9 @@ async function planIngest(inputs: string[]): Promise<IngestPlan> {
     return { kind: "pdf", files: pdfs, pageCount, checksum: sha256(bytes) };
   }
   if (pdfs.length > 0) {
-    fail("Mix of PDF and images, or multiple PDFs. Ingest one PDF, or a set of page images, at a time.");
+    fail(
+      "Mix of PDF and images, or multiple PDFs. Ingest one PDF, or a set of page images, at a time.",
+    );
   }
 
   // Image set → one multi-page document. Checksum is stable across runs: the
@@ -110,7 +112,9 @@ async function main() {
   });
 
   if (positionals.length === 0) {
-    fail("Usage: digitize:ingest <file.pdf | image... | dir> [--title] [--author] [--year] [--language] [--dry-run]");
+    fail(
+      "Usage: digitize:ingest <file.pdf | image... | dir> [--title] [--author] [--year] [--language] [--dry-run]",
+    );
   }
 
   const plan = await planIngest(positionals);
@@ -160,21 +164,36 @@ async function main() {
 
   log.info(`Created document ${doc.id}. Uploading originals…`);
 
-  const pageRows: Array<{ document_id: string; page_number: number; storage_path: string | null; status: string }> = [];
+  const pageRows: Array<{
+    document_id: string;
+    page_number: number;
+    storage_path: string | null;
+    status: string;
+  }> = [];
 
   if (plan.kind === "pdf") {
     const path = `${doc.id}/original/${basename(plan.files[0]!)}`;
     await uploadOriginal(path, new Uint8Array(readFileSync(plan.files[0]!)), "application/pdf");
     await db.from("documents").update({ storage_path: path }).eq("id", doc.id);
     for (let i = 1; i <= plan.pageCount; i++) {
-      pageRows.push({ document_id: doc.id, page_number: i, storage_path: null, status: "ingested" });
+      pageRows.push({
+        document_id: doc.id,
+        page_number: i,
+        storage_path: null,
+        status: "ingested",
+      });
     }
   } else {
     for (let i = 0; i < plan.files.length; i++) {
       const file = plan.files[i]!;
       const path = `${doc.id}/pages/${String(i + 1).padStart(4, "0")}-${basename(file)}`;
       await uploadOriginal(path, new Uint8Array(readFileSync(file)), contentType(file));
-      pageRows.push({ document_id: doc.id, page_number: i + 1, storage_path: path, status: "ingested" });
+      pageRows.push({
+        document_id: doc.id,
+        page_number: i + 1,
+        storage_path: path,
+        status: "ingested",
+      });
     }
   }
 
@@ -184,7 +203,9 @@ async function main() {
     if (error) fail(`Could not insert page rows: ${error.message}`);
   }
 
-  log.done(`Ingested ${doc.id}: ${plan.pageCount} page(s). Next: bun run digitize:ocr --document ${doc.id}`);
+  log.done(
+    `Ingested ${doc.id}: ${plan.pageCount} page(s). Next: bun run digitize:ocr --document ${doc.id}`,
+  );
 }
 
 runCli(main);

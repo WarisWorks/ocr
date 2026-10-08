@@ -16,12 +16,12 @@ export interface EmbedResult {
   tokens: number;
 }
 
-async function postJson(
+async function postJson<T>(
   url: string,
   headers: Record<string, string>,
   body: unknown,
   attempt = 0,
-): Promise<any> {
+): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...headers },
@@ -30,11 +30,18 @@ async function postJson(
   if (!res.ok) {
     if ((res.status === 429 || res.status >= 500) && attempt < 3) {
       await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
-      return postJson(url, headers, body, attempt + 1);
+      return postJson<T>(url, headers, body, attempt + 1);
     }
-    throw new Error(`Embedding provider error (${res.status}): ${(await res.text()).slice(0, 300)}`);
+    throw new Error(
+      `Embedding provider error (${res.status}): ${(await res.text()).slice(0, 300)}`,
+    );
   }
-  return res.json();
+  return (await res.json()) as T;
+}
+
+interface IndexedEmbeddings {
+  data: { index: number; embedding: number[] }[];
+  usage?: { total_tokens?: number };
 }
 
 function estimatedTokens(texts: string[]): number {
@@ -42,19 +49,20 @@ function estimatedTokens(texts: string[]): number {
 }
 
 async function openai(texts: string[]): Promise<EmbedResult> {
-  const data = await postJson(
+  const data = await postJson<IndexedEmbeddings>(
     "https://api.openai.com/v1/embeddings",
     { Authorization: `Bearer ${requireEmbeddingKey()}` },
     { model: embedding.model, input: texts, dimensions: embedding.dim },
   );
-  const vectors = (data.data as Array<{ index: number; embedding: number[] }>)
-    .sort((a, b) => a.index - b.index)
-    .map((d) => d.embedding);
+  const vectors = data.data.sort((a, b) => a.index - b.index).map((d) => d.embedding);
   return { vectors, tokens: data.usage?.total_tokens ?? estimatedTokens(texts) };
 }
 
 async function cohere(texts: string[]): Promise<EmbedResult> {
-  const data = await postJson(
+  const data = await postJson<{
+    embeddings?: { float?: number[][] };
+    meta?: { billed_units?: { input_tokens?: number } };
+  }>(
     "https://api.cohere.com/v2/embed",
     { Authorization: `Bearer ${requireEmbeddingKey()}` },
     { model: embedding.model, texts, input_type: "search_document", embedding_types: ["float"] },
@@ -66,26 +74,22 @@ async function cohere(texts: string[]): Promise<EmbedResult> {
 }
 
 async function voyage(texts: string[]): Promise<EmbedResult> {
-  const data = await postJson(
+  const data = await postJson<IndexedEmbeddings>(
     "https://api.voyageai.com/v1/embeddings",
     { Authorization: `Bearer ${requireEmbeddingKey()}` },
     { model: embedding.model, input: texts, input_type: "document" },
   );
-  const vectors = (data.data as Array<{ index: number; embedding: number[] }>)
-    .sort((a, b) => a.index - b.index)
-    .map((d) => d.embedding);
+  const vectors = data.data.sort((a, b) => a.index - b.index).map((d) => d.embedding);
   return { vectors, tokens: data.usage?.total_tokens ?? estimatedTokens(texts) };
 }
 
 async function mistral(texts: string[]): Promise<EmbedResult> {
-  const data = await postJson(
+  const data = await postJson<IndexedEmbeddings>(
     "https://api.mistral.ai/v1/embeddings",
     { Authorization: `Bearer ${requireEmbeddingKey()}` },
     { model: embedding.model, input: texts },
   );
-  const vectors = (data.data as Array<{ index: number; embedding: number[] }>)
-    .sort((a, b) => a.index - b.index)
-    .map((d) => d.embedding);
+  const vectors = data.data.sort((a, b) => a.index - b.index).map((d) => d.embedding);
   return { vectors, tokens: data.usage?.total_tokens ?? estimatedTokens(texts) };
 }
 

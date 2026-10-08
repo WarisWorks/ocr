@@ -63,19 +63,25 @@ async function summary(days: number) {
     for (const [day, stages] of [...byDay.entries()].sort()) {
       console.log(`  ${day}`);
       for (const [stage, v] of [...stages.entries()].sort()) {
-        console.log(`    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`);
+        console.log(
+          `    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`,
+        );
       }
     }
     console.log(`\n  By stage (window):`);
     for (const [stage, v] of [...byStage.entries()].sort()) {
-      console.log(`    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`);
+      console.log(
+        `    ${stage.padEnd(16)}${v.pages.toLocaleString().padStart(8)} pg${v.tok.toLocaleString().padStart(14)} tok${money(v.usd).padStart(12)}`,
+      );
     }
   }
   console.log(`\n  Total (window):   ${money(total)}`);
 
   const claude = await claudeSpendUsd();
   const remaining = await remainingBudgetUsd();
-  console.log(`  Claude spend (all-time): ${money(claude)} / $${budgetUsd.toFixed(2)} cap  →  $${remaining.toFixed(2)} remaining`);
+  console.log(
+    `  Claude spend (all-time): ${money(claude)} / $${budgetUsd.toFixed(2)} cap  →  $${remaining.toFixed(2)} remaining`,
+  );
 }
 
 interface ProgressRow {
@@ -93,7 +99,9 @@ async function progress() {
   const db = supabase();
   const { data, error } = await db
     .from("document_progress")
-    .select("status,page_count,ocr_done,proofread_done,qa_done,needs_review,chunks,chunks_embedded");
+    .select(
+      "status,page_count,ocr_done,proofread_done,qa_done,needs_review,chunks,chunks_embedded",
+    );
   if (error) throw new Error(`Could not read document_progress: ${error.message}`);
   const rows = (data ?? []) as ProgressRow[];
 
@@ -109,13 +117,23 @@ async function progress() {
     sum.chunks += Number(r.chunks);
     sum.embedded += Number(r.chunks_embedded);
   }
-  const docTally = [...byStatus.entries()].sort().map(([k, v]) => `${k}:${v}`).join("  ") || "(none)";
+  const docTally =
+    [...byStatus.entries()]
+      .sort()
+      .map(([k, v]) => `${k}:${v}`)
+      .join("  ") || "(none)";
 
   console.log(`\nPipeline progress:`);
   console.log(`  documents  ${rows.length} total — ${docTally}`);
-  console.log(`  pages      ${sum.pages.toLocaleString()} total · ${sum.ocr.toLocaleString()} OCR'd · ${sum.proofread.toLocaleString()} proofread · ${sum.qa.toLocaleString()} QA'd`);
-  console.log(`  chunks     ${sum.chunks.toLocaleString()} total, ${sum.embedded.toLocaleString()} embedded`);
-  console.log(`  review     ${sum.review.toLocaleString()} page(s) flagged for native-speaker review`);
+  console.log(
+    `  pages      ${sum.pages.toLocaleString()} total · ${sum.ocr.toLocaleString()} OCR'd · ${sum.proofread.toLocaleString()} proofread · ${sum.qa.toLocaleString()} QA'd`,
+  );
+  console.log(
+    `  chunks     ${sum.chunks.toLocaleString()} total, ${sum.embedded.toLocaleString()} embedded`,
+  );
+  console.log(
+    `  review     ${sum.review.toLocaleString()} page(s) flagged for native-speaker review`,
+  );
 }
 
 async function main() {

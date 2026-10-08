@@ -4,24 +4,10 @@
  */
 
 export type DocumentStatus =
-  | "ingested"
-  | "ocr"
-  | "proofread"
-  | "qa"
-  | "embedded"
-  | "done"
-  | "paused_budget"
-  | "error";
+  "ingested" | "ocr" | "proofread" | "qa" | "embedded" | "done" | "paused_budget" | "error";
 
 export type PageStatus =
-  | "ingested"
-  | "ocr"
-  | "proofreading"
-  | "proofread"
-  | "qa"
-  | "embedded"
-  | "paused_budget"
-  | "error";
+  "ingested" | "ocr" | "proofreading" | "proofread" | "qa" | "embedded" | "paused_budget" | "error";
 
 export type ReviewStatus = "none" | "pending" | "approved" | "edited" | "rejected";
 
@@ -106,6 +92,8 @@ export interface UsageRow {
 }
 
 /** The best available text for a page: human edit > proofread > raw OCR. */
-export function bestText(page: Pick<PageRow, "reviewed_text" | "proofread_text" | "ocr_text">): string {
+export function bestText(
+  page: Pick<PageRow, "reviewed_text" | "proofread_text" | "ocr_text">,
+): string {
   return page.reviewed_text ?? page.proofread_text ?? page.ocr_text ?? "";
 }

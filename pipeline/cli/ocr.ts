@@ -61,7 +61,11 @@ async function writePage(pageId: string, text: string, language: string) {
 
 async function processDocument(docId: string, remaining: () => number): Promise<number> {
   const db = supabase();
-  const { data: doc } = await db.from("documents").select("*").eq("id", docId).single<DocumentRow>();
+  const { data: doc } = await db
+    .from("documents")
+    .select("*")
+    .eq("id", docId)
+    .single<DocumentRow>();
   if (!doc) {
     log.warn(`Document ${docId} not found; skipping.`);
     return 0;

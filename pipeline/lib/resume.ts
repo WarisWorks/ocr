@@ -11,7 +11,10 @@
 import type { ChunkRow, PageRow } from "./types";
 
 type OcrFields = Pick<PageRow, "status" | "ocr_text">;
-type ProofreadFields = Pick<PageRow, "status" | "ocr_text" | "proofread_text" | "proofread_batch_id">;
+type ProofreadFields = Pick<
+  PageRow,
+  "status" | "ocr_text" | "proofread_text" | "proofread_batch_id"
+>;
 type QaFields = Pick<PageRow, "id" | "proofread_text" | "qa_score">;
 type EmbedFields = Pick<ChunkRow, "embedding">;
 

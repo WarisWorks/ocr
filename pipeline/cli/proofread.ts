@@ -25,7 +25,12 @@ import { runCli, intFlag } from "../lib/cli";
 import { supabase } from "../lib/supabase";
 import { anthropic, extractJson } from "../lib/anthropic";
 import { models, thresholds } from "../lib/config";
-import { proofreadSystemBlocks, proofreadSystemText, proofreadUser, PROOFREAD_SCHEMA } from "../lib/prompts";
+import {
+  proofreadSystemBlocks,
+  proofreadSystemText,
+  proofreadUser,
+  PROOFREAD_SCHEMA,
+} from "../lib/prompts";
 import { estimateTokens } from "../lib/tokens";
 import { claudeCost } from "../lib/pricing";
 import { recordClaudeUsage } from "../lib/usage";
@@ -73,7 +78,10 @@ function estimateBatchUsd(pages: PageRow[]): number {
   return usd;
 }
 
-function buildRequest(page: PageRow, language: string): Anthropic.Messages.Batches.BatchCreateParams.Request {
+function buildRequest(
+  page: PageRow,
+  language: string,
+): Anthropic.Messages.Batches.BatchCreateParams.Request {
   const model = modelFor(page);
   return {
     custom_id: page.id,
@@ -139,7 +147,9 @@ async function ingestBatch(batchId: string): Promise<number> {
       batch: true,
     });
     written += 1;
-    log.info(`  page ${pageId}: ${preview(parsed.text)}${uncertain.length ? ` [${uncertain.length} uncertain]` : ""}`);
+    log.info(
+      `  page ${pageId}: ${preview(parsed.text)}${uncertain.length ? ` [${uncertain.length} uncertain]` : ""}`,
+    );
   }
 
   // Advance any document that is now fully proofread.
@@ -149,7 +159,10 @@ async function ingestBatch(batchId: string): Promise<number> {
 
 async function advanceProofreadDocuments() {
   const db = supabase();
-  const { data: docs } = await db.from("documents").select("id,status").in("status", ["ocr", "ingested"]);
+  const { data: docs } = await db
+    .from("documents")
+    .select("id,status")
+    .in("status", ["ocr", "ingested"]);
   for (const doc of docs ?? []) {
     const { count: pending } = await db
       .from("pages")
@@ -167,7 +180,11 @@ async function advanceProofreadDocuments() {
 async function pollInFlight(onlyDoc?: string): Promise<number> {
   const db = supabase();
   const client = anthropic();
-  let q = db.from("pages").select("proofread_batch_id").eq("status", "proofreading").not("proofread_batch_id", "is", null);
+  let q = db
+    .from("pages")
+    .select("proofread_batch_id")
+    .eq("status", "proofreading")
+    .not("proofread_batch_id", "is", null);
   if (onlyDoc) q = q.eq("document_id", onlyDoc);
   const { data } = await q;
   const batchIds = [...new Set((data ?? []).map((r) => r.proofread_batch_id as string))];
@@ -199,11 +216,15 @@ async function waitForBatch(batchId: string) {
       await ingestBatch(batchId);
       return true;
     }
-    log.info(`  batch ${batchId}: ${batch.processing_status} (${batch.request_counts.processing} processing)…`);
+    log.info(
+      `  batch ${batchId}: ${batch.processing_status} (${batch.request_counts.processing} processing)…`,
+    );
     await new Promise((r) => setTimeout(r, delay));
     delay = Math.min(60_000, Math.round(delay * 1.5));
   }
-  log.warn(`Batch ${batchId} not finished within the wait window; re-run digitize:proofread to collect it.`);
+  log.warn(
+    `Batch ${batchId} not finished within the wait window; re-run digitize:proofread to collect it.`,
+  );
   return false;
 }
 
@@ -222,7 +243,9 @@ async function main() {
   // 1. Always collect any batches already in flight.
   const stillRunning = await pollInFlight(values.document);
   if (stillRunning > 0) {
-    log.info(`${stillRunning} batch(es) still processing. Re-run later (or use --wait) to collect them.`);
+    log.info(
+      `${stillRunning} batch(es) still processing. Re-run later (or use --wait) to collect them.`,
+    );
   }
   if (values["poll-only"]) {
     log.done("Poll-only: done.");
@@ -246,21 +269,27 @@ async function main() {
 
   // 3. Estimate + budget check (hard cap).
   const estUsd = estimateBatchUsd(pending);
-  log.step(`Proofread: ${pending.length} page(s), estimated $${estUsd.toFixed(4)} (batch, before caching gains)`);
+  log.step(
+    `Proofread: ${pending.length} page(s), estimated $${estUsd.toFixed(4)} (batch, before caching gains)`,
+  );
   if (values["dry-run"]) {
     log.done("Dry run — no batch submitted.");
     return;
   }
   if (!(await withinBudget(estUsd))) {
     await markPausedBudget(pending.map((p) => p.id));
-    log.warn(`Marked ${pending.length} page(s) paused_budget. Raise CLAUDE_BUDGET_USD and re-run to resume.`);
+    log.warn(
+      `Marked ${pending.length} page(s) paused_budget. Raise CLAUDE_BUDGET_USD and re-run to resume.`,
+    );
     return;
   }
 
   // 4. Submit one batch for all pending pages (each request uses its doc's language).
   const docIds = [...new Set(pending.map((p) => p.document_id))];
   const { data: docs } = await db.from("documents").select("id,language").in("id", docIds);
-  const langById = new Map((docs ?? []).map((d) => [d.id as string, (d.language as string) ?? "ug"]));
+  const langById = new Map(
+    (docs ?? []).map((d) => [d.id as string, (d.language as string) ?? "ug"]),
+  );
   const requests = pending.map((p) => buildRequest(p, langById.get(p.document_id) ?? "ug"));
   const client = anthropic();
   const batch = await client.messages.batches.create({ requests });
