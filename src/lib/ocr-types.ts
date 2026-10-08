@@ -1,7 +1,8 @@
 /**
  * Shapes shared by the OCR API route and the client.
  *
- * Mistral returns one Markdown document per page plus the figures it cut out
+ * Browser OCR produces plain text in the markdown field. The optional Mistral
+ * API returns one Markdown document per page plus the figures it cut out
  * of that page. Keeping pages separate (rather than joining them into one
  * string on the server, as before) is what lets the client show page-by-page
  * results, sync text with thumbnails, and export images and tables.
@@ -33,7 +34,7 @@ export type OcrResponse = {
   language: string;
 };
 
-/** Failure metadata shared by the OCR API and its retrying client. */
+/** Failure metadata returned by the optional Mistral OCR API. */
 export type OcrErrorResponse = {
   error: string;
   code?: "OCR_PROVIDER_LIMIT_ZERO";

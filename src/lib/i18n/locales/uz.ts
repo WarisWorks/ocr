@@ -1,9 +1,18 @@
 import type en from "./en";
 
 const uz: Record<keyof typeof en, string> = {
-  appBadge: "Sun'iy intellektga asoslangan OCR",
+  appBadge: "Bepul brauzer OCR",
   title: "Har qanday narsadan matn ajratib oling",
   subtitle: "Rasm yoki PDF tashlang va bir necha soniyada toza, tahrirlanadigan matn oling.",
+  ocrCombinedLanguage: "Uyg‘urcha + inglizcha",
+  ocrLocalHint:
+    "Qurilmangizda bepul skanerlash. Birinchi foydalanishda til ma’lumotlari yuklanadi; yaxshi natija uchun hujjat tilini tanlang.",
+  ocrLoading: "Skaner tayyorlanmoqda… {progress}%",
+  ocrRecognizing: "{page}-sahifa o‘qilmoqda… {progress}%",
+  ocrDownloadFailed: "Skanerni tayyorlab bo‘lmadi. Internetni tekshiring va qayta urinib ko‘ring.",
+  ocrImageUnreadable: "Brauzer rasmni ocha olmadi. PNG yoki JPEG faylini sinab ko‘ring.",
+  ocrReadingFailed: "Sahifani o‘qib bo‘lmadi. Aniqroq skan yoki boshqa tilni sinab ko‘ring.",
+  ocrNoText: "Matn topilmadi. Hujjat tilini yoki aniqroq skanni tanlang.",
   uiLanguageLabel: "Interfeys tili",
 
   // Navigation
@@ -24,7 +33,7 @@ const uz: Record<keyof typeof en, string> = {
   uploadTitle: "Yuklash",
   ocrLanguageLabel: "Til",
   dropzoneTitle: "Sudrab tashlang yoki yuklash uchun bosing",
-  dropzoneSubtitle: "Rasm yoki PDF · 20 MB gacha",
+  dropzoneSubtitle: "Rasmlar 50 MB / PDF 200 MB gacha",
   removeFile: "Faylni o‘chirish",
 
   pdfPagesHint:
@@ -75,7 +84,7 @@ const uz: Record<keyof typeof en, string> = {
   shareFacebook: "Facebook",
   shareEmail: "Email",
 
-  footerText: "Mistral AI OCR asosida ishlaydi",
+  footerText: "Tesseract.js bilan bepul skanerlash",
   themeSwitchToLight: "Yorug‘ rejimga o‘tish",
   themeSwitchToDark: "Qorong‘i rejimga o‘tish",
   socialInstagram: "Instagram",
@@ -102,7 +111,7 @@ const uz: Record<keyof typeof en, string> = {
   heroCtaSecondary: "Qanday ishlaydi",
   heroStatLanguages: "{count} ta interfeys tili",
   heroStatFree: "Bepul, ro‘yxatdan o‘tishsiz",
-  heroStatPrivate: "Fayllar saqlanmaydi",
+  heroStatPrivate: "Fayllar qurilmangizda qoladi",
 
   // Dropzone overlay
   dropOverlayTitle: "Istalgan joyga tashlang",
@@ -136,24 +145,25 @@ const uz: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "Haqiqiy hujjatlar uchun",
-  featuresSubtitle: "Qo‘lyozma, skan, ekran rasmi, eski kitoblar — bitta model, barcha yozuvlar.",
+  featuresSubtitle: "Bosma matn, ekran rasmlari va PDF qurilmangizda o‘qiladi.",
   feature1Title: "Barcha yozuvlar",
-  feature1Body: "Arab, kirill, CJK va lotin yozuvlarini bir xil yaxshi o‘qiydi — uyg‘urcha ham.",
+  feature1Body: "Uyg‘urcha hamda arab, kirill, CJK va lotin yozuvidagi 17 tildan tanlang.",
   feature2Title: "Sahifa darajasida nazorat",
   feature2Body:
     "PDF’ni ko‘rib chiqing, faqat kerakli sahifalarni tanlang va jarayonni jonli kuzating.",
-  feature3Title: "Tuzilma saqlanadi",
-  feature3Body: "Sarlavha, ro‘yxat va jadvallar quruq matn emas, Markdown ko‘rinishida qaytadi.",
+  feature3Title: "Tahrirlanadigan matn",
+  feature3Body:
+    "Olingan matnni ko‘ring, tuzating va eksport qiling. Murakkab maketlar tahrir talab qilishi mumkin.",
   feature4Title: "Boshidanoq maxfiy",
-  feature4Body: "Tarix va eskizlar brauzeringizda qoladi. Biz tomonda hech narsa saqlanmaydi.",
+  feature4Body: "Fayllar qurilmangizda qoladi. Tarix va kichik rasmlar faqat brauzerda saqlanadi.",
 
   // How it works
   howTitle: "Uch qadam",
-  howSubtitle: "Hisob yo‘q, sozlash yo‘q, kutish yo‘q.",
+  howSubtitle: "Hisob yoki to‘lov talab qilinmaydi.",
   step1Title: "Faylni qo‘shing",
   step1Body: "Rasm yoki PDF tashlang, buferdan joylashtiring yoki kamerada suratga oling.",
-  step2Title: "Sun’iy intellekt o‘qisin",
-  step2Body: "Sahifalar parallel qayta ishlanadi, shuning uchun uzun hujjatlar tez tugaydi.",
+  step2Title: "Qurilmangizda o‘qing",
+  step2Body: "PDF sahifalari birma-bir, jarayon ko‘rsatkichi va mahalliy kesh bilan o‘qiladi.",
   step3Title: "O‘zingiz bilan oling",
   step3Body:
     "Shu yerda tahrirlang, so‘ng nusxalang, .txt yoki .md qilib yuklang, tinglang yoki ulashing.",
@@ -162,13 +172,13 @@ const uz: Record<keyof typeof en, string> = {
   faqTitle: "Savollar",
   faq1Q: "Rostdan ham bepulmi?",
   faq1A:
-    "Ha. Hisob ham, karta ham kerak emas, hujjatdagi sahifalar soni cheklanmagan — har bir fayl 20 MB gacha.",
+    "Ha. Skanerlash hisob, karta yoki OCR API to‘lovisiz qurilmangizda ishlaydi. Rasmlar 50 MB, PDF 200 MB gacha bo‘lishi mumkin.",
   faq2Q: "Fayllarimni saqlaysizmi?",
   faq2A:
-    "Yo‘q. Fayllar to‘g‘ridan-to‘g‘ri OCR modeliga uzatiladi va keyin o‘chiriladi. Tarix faqat o‘z brauzeringizda qoladi.",
+    "Skanerlash fayllarni yuklamaydi. Tarix brauzerda qoladi. Ixtiyoriy AI vositalari ishlatilganda matn provayderga yuboriladi.",
   faq3Q: "Qo‘lyozma va eski bosmalarni uddalaydimi?",
   faq3A:
-    "Odatda ha. Toza va yaxshi yoritilgan skanlar eng yaxshi natija beradi — xira suratlarni qayta oling.",
+    "Bosma matn yaxshi natija beradi. Qo‘lyozma, xira kitoblar va murakkab maketlarni qo‘lda tuzatish kerak bo‘lishi mumkin. Hujjat tilini va aniq skanni tanlang.",
 
   // Language switcher
   languageSearchPlaceholder: "Til qidirish…",
@@ -191,7 +201,7 @@ const uz: Record<keyof typeof en, string> = {
   toastBatchDone: "{count} ta fayldan matn ajratildi",
   toastFromCache: "{count} sahifa brauzer keshidan olindi — yuklash shart emas",
   toastSomePagesFailed: "Ba’zi sahifalarni o‘qib bo‘lmadi: {pages}",
-  largePdfHint: "Katta PDF — sahifalar brauzeringizda chizilib, birma-bir yuklanadi.",
+  largePdfHint: "PDF sahifalari qurilmangizda birma-bir o‘qiladi.",
   tabPages: "Sahifalar",
   pagesViewHint: "Kichik rasmlar orasidan topish uchun sahifa ustiga olib boring.",
   pageLabel: "{page}-sahifa",

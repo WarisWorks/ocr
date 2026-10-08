@@ -1,9 +1,19 @@
 import type en from "./en";
 
 const es: Record<keyof typeof en, string> = {
-  appBadge: "OCR con IA",
+  appBadge: "OCR gratuito en el navegador",
   title: "Extrae texto de cualquier cosa",
   subtitle: "Suelta una imagen o un PDF y obtén texto limpio y editable en segundos.",
+  ocrCombinedLanguage: "Uigur + inglés",
+  ocrLocalHint:
+    "Escaneo gratuito en tu dispositivo. El primer uso descarga datos de idioma; elige el idioma del documento para obtener mejores resultados.",
+  ocrLoading: "Preparando el escáner… {progress}%",
+  ocrRecognizing: "Leyendo página {page}… {progress}%",
+  ocrDownloadFailed:
+    "No se pudo preparar el escáner. Revisa la conexión a internet e inténtalo de nuevo.",
+  ocrImageUnreadable: "Este navegador no pudo abrir la imagen. Prueba un archivo PNG o JPEG.",
+  ocrReadingFailed: "No se pudo leer esta página. Prueba un escaneo más nítido u otro idioma.",
+  ocrNoText: "No se encontró texto. Elige el idioma del documento o prueba un escaneo más nítido.",
   uiLanguageLabel: "Idioma de la interfaz",
 
   // Navigation
@@ -17,7 +27,7 @@ const es: Record<keyof typeof en, string> = {
   heroCtaSecondary: "Cómo funciona",
   heroStatLanguages: "{count} idiomas de interfaz",
   heroStatFree: "Gratis, sin registro",
-  heroStatPrivate: "Los archivos no se guardan",
+  heroStatPrivate: "Los archivos se quedan en tu dispositivo",
 
   // Camera
   cameraButton: "Cámara",
@@ -31,7 +41,7 @@ const es: Record<keyof typeof en, string> = {
   uploadTitle: "Subir",
   ocrLanguageLabel: "Idioma",
   dropzoneTitle: "Arrastra y suelta o haz clic para subir",
-  dropzoneSubtitle: "Imágenes o PDF · hasta 20 MB",
+  dropzoneSubtitle: "Imágenes hasta 50 MB / PDF hasta 200 MB",
   removeFile: "Quitar archivo",
   dropOverlayTitle: "Suéltalo donde quieras",
   dropOverlaySubtitle: "Suelta para cargar tu imagen o PDF",
@@ -108,26 +118,27 @@ const es: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "Pensado para documentos reales",
-  featuresSubtitle:
-    "Manuscritos, escaneos, capturas, libros antiguos: un modelo para todas las escrituras.",
+  featuresSubtitle: "Escaneos impresos, capturas y PDF, leídos en tu dispositivo.",
   feature1Title: "Cualquier escritura",
-  feature1Body: "Lee igual de bien alfabetos árabe, cirílico, CJK y latino, incluido el uigur.",
+  feature1Body:
+    "Elige entre 17 idiomas con escritura árabe, cirílica, CJK y latina, incluido el uigur.",
   feature2Title: "Control por páginas",
   feature2Body:
     "Previsualiza el PDF, elige solo las páginas que necesitas y sigue cada una en vivo.",
-  feature3Title: "Se conserva el formato",
-  feature3Body: "Títulos, listas y tablas vuelven como Markdown, no como un bloque de texto.",
+  feature3Title: "Texto editable",
+  feature3Body:
+    "Revisa, corrige y exporta el texto. Los diseños complejos pueden necesitar edición.",
   feature4Title: "Privado por defecto",
   feature4Body:
-    "El historial y las miniaturas se quedan en tu navegador. No guardamos nada de tu lado.",
+    "Los escaneos se quedan en tu dispositivo. El historial y las miniaturas se guardan solo en el navegador.",
 
   // How it works
   howTitle: "Tres pasos",
-  howSubtitle: "Sin cuenta, sin configuración, sin esperas.",
+  howSubtitle: "Sin cuenta ni pago.",
   step1Title: "Añade tu archivo",
   step1Body: "Suelta una imagen o un PDF, pega desde el portapapeles o hazle una foto.",
-  step2Title: "Deja que lea la IA",
-  step2Body: "Las páginas se procesan en paralelo, así que los documentos largos terminan rápido.",
+  step2Title: "Leer en tu dispositivo",
+  step2Body: "Los PDF se leen página a página, con progreso y caché local.",
   step3Title: "Llévatelo",
   step3Body: "Edita al momento y luego copia, descarga en .txt o .md, escúchalo o compártelo.",
 
@@ -135,15 +146,15 @@ const es: Record<keyof typeof en, string> = {
   faqTitle: "Preguntas",
   faq1Q: "¿De verdad es gratis?",
   faq1A:
-    "Sí. Sin cuenta, sin tarjeta y sin límite de páginas por documento: hasta 20 MB por archivo.",
+    "Sí. El escaneo se ejecuta en tu dispositivo sin cuenta, tarjeta ni cargos de OCR API. Imágenes hasta 50 MB; PDF hasta 200 MB.",
   faq2Q: "¿Guardáis mis archivos?",
   faq2A:
-    "No. Los archivos pasan directamente al modelo de OCR y se descartan. Tu historial vive solo en tu navegador.",
+    "El escaneo no sube tus archivos. El historial queda en el navegador. Las herramientas de IA opcionales envían texto a su proveedor cuando las usas.",
   faq3Q: "¿Funciona con manuscritos e impresiones antiguas?",
   faq3A:
-    "Normalmente sí. Los escaneos nítidos y bien iluminados dan el mejor resultado: repetir una foto borrosa mejora mucho la precisión.",
+    "El texto impreso funciona mejor. La escritura a mano, los libros descoloridos y los diseños complejos pueden necesitar correcciones manuales. Elige el idioma y un escaneo nítido.",
 
-  footerText: "Con la tecnología de Mistral AI OCR",
+  footerText: "Escaneo gratuito con Tesseract.js",
   themeSwitchToLight: "Cambiar al modo claro",
   themeSwitchToDark: "Cambiar al modo oscuro",
   socialInstagram: "Instagram",
@@ -185,7 +196,7 @@ const es: Record<keyof typeof en, string> = {
   toastBatchDone: "{count} archivos extraídos",
   toastFromCache: "{count} página(s) reutilizadas de la caché del navegador: sin volver a subir",
   toastSomePagesFailed: "No se pudieron leer algunas páginas: {pages}",
-  largePdfHint: "PDF grande: las páginas se renderizan en tu navegador y se suben una a una.",
+  largePdfHint: "Los PDF se leen en tu dispositivo, página a página.",
   tabPages: "Páginas",
   pagesViewHint: "Pasa el cursor por una página para encontrarla entre las miniaturas.",
   pageLabel: "Página {page}",

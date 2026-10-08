@@ -1,9 +1,18 @@
 import type en from "./en";
 
 const ja: Record<keyof typeof en, string> = {
-  appBadge: "AI搭載OCR",
+  appBadge: "無料のブラウザーOCR",
   title: "あらゆるテキストを抽出",
   subtitle: "画像やPDFをドロップするだけで、数秒でクリーンな編集可能なテキストを取得できます。",
+  ocrCombinedLanguage: "ウイグル語 + 英語",
+  ocrLocalHint:
+    "端末で無料読み取り。初回は言語データをダウンロードします。文書の言語を選ぶと精度が上がります。",
+  ocrLoading: "スキャナーを準備中… {progress}%",
+  ocrRecognizing: "{page}ページを読み取り中… {progress}%",
+  ocrDownloadFailed: "スキャナーを準備できませんでした。ネット接続を確認して再試行してください。",
+  ocrImageUnreadable: "このブラウザーでは画像を開けません。PNGまたはJPEGをお試しください。",
+  ocrReadingFailed: "ページを読み取れませんでした。鮮明な画像や別の言語をお試しください。",
+  ocrNoText: "文字が見つかりません。文書の言語を選ぶか、鮮明な画像をお試しください。",
   uiLanguageLabel: "表示言語",
 
   // Navigation
@@ -24,7 +33,7 @@ const ja: Record<keyof typeof en, string> = {
   uploadTitle: "アップロード",
   ocrLanguageLabel: "言語",
   dropzoneTitle: "ドラッグ&ドロップ、またはクリックしてアップロード",
-  dropzoneSubtitle: "画像またはPDF・最大20MB",
+  dropzoneSubtitle: "画像は50 MB、PDFは200 MBまで",
   removeFile: "ファイルを削除",
 
   pdfPagesHint:
@@ -73,7 +82,7 @@ const ja: Record<keyof typeof en, string> = {
   shareFacebook: "Facebook",
   shareEmail: "メール",
 
-  footerText: "Mistral AI OCR提供",
+  footerText: "Tesseract.jsで無料読み取り",
   themeSwitchToLight: "ライトモードに切り替え",
   themeSwitchToDark: "ダークモードに切り替え",
   socialInstagram: "Instagram",
@@ -101,7 +110,7 @@ const ja: Record<keyof typeof en, string> = {
   heroCtaSecondary: "使い方を見る",
   heroStatLanguages: "{count} 言語の UI",
   heroStatFree: "無料・登録不要",
-  heroStatPrivate: "ファイルは保存しません",
+  heroStatPrivate: "ファイルは端末内で処理",
 
   // Dropzone overlay
   dropOverlayTitle: "どこにでもドロップ",
@@ -135,23 +144,24 @@ const ja: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "実際の書類のために",
-  featuresSubtitle: "手書き、スキャン、スクリーンショット、古書 — ひとつのモデルであらゆる文字を。",
+  featuresSubtitle: "印刷物、スクリーンショット、PDFを端末で読み取ります。",
   feature1Title: "あらゆる文字体系",
-  feature1Body: "アラビア文字、キリル文字、CJK、ラテン文字を同等に認識。ウイグル語にも対応します。",
+  feature1Body: "ウイグル語を含む、アラビア文字・キリル文字・CJK・ラテン文字の17言語から選べます。",
   feature2Title: "ページ単位の指定",
   feature2Body: "PDF をプレビューし、必要なページだけを選択。処理状況もその場で確認できます。",
-  feature3Title: "レイアウトを維持",
-  feature3Body: "見出し・箇条書き・表を Markdown として復元。ベタ書きのテキストにはなりません。",
+  feature3Title: "編集できるテキスト",
+  feature3Body:
+    "抽出したテキストを確認、修正、書き出しできます。複雑なレイアウトは編集が必要な場合があります。",
   feature4Title: "既定でプライベート",
-  feature4Body: "履歴とサムネイルはブラウザ内に保存。サーバー側には何も残しません。",
+  feature4Body: "スキャンは端末内で処理。履歴とサムネイルはブラウザーにだけ保存します。",
 
   // How it works
   howTitle: "3 ステップ",
-  howSubtitle: "アカウント不要、設定不要、待ち時間なし。",
+  howSubtitle: "登録や支払いは不要です。",
   step1Title: "ファイルを追加",
   step1Body: "画像や PDF をドロップ、クリップボードから貼り付け、カメラで撮影。",
-  step2Title: "AI が読み取る",
-  step2Body: "ページを並列処理するため、長い書類でもすぐに完了します。",
+  step2Title: "端末で読み取る",
+  step2Body: "PDFを1ページずつ読み取り、進捗を表示し、結果を端末に保存します。",
   step3Title: "そのまま活用",
   step3Body: "その場で編集し、コピー・.txt / .md で保存・読み上げ・共有ができます。",
 
@@ -159,13 +169,13 @@ const ja: Record<keyof typeof en, string> = {
   faqTitle: "よくある質問",
   faq1Q: "本当に無料ですか？",
   faq1A:
-    "はい。アカウントもクレジットカードも不要で、1 ファイル 20 MB までならページ数の制限もありません。",
+    "はい。読み取りは端末で実行し、登録・カード・OCR API料金は不要です。画像は50 MB、PDFは200 MBまで対応します。",
   faq2Q: "ファイルは保存されますか？",
   faq2A:
-    "いいえ。ファイルは OCR モデルに直接渡され、その後破棄されます。履歴はご自身のブラウザ内にのみ残ります。",
+    "読み取り時にファイルは送信しません。履歴はブラウザー内に保存します。任意のAIツールを使うとテキストを提供元へ送信します。",
   faq3Q: "手書きや古い印刷物にも対応しますか？",
   faq3A:
-    "多くの場合対応できます。明るく鮮明なスキャンほど精度が上がるため、ぼやけた写真は撮り直しをおすすめします。",
+    "印刷文字に適しています。手書き、薄れた本、複雑なレイアウトは手直しが必要な場合があります。文書の言語と鮮明な画像を選んでください。",
 
   // Language switcher
   languageSearchPlaceholder: "言語を検索…",
@@ -188,7 +198,7 @@ const ja: Record<keyof typeof en, string> = {
   toastBatchDone: "{count}件のファイルを抽出しました",
   toastFromCache: "{count}ページをブラウザのキャッシュから再利用しました（アップロード不要）",
   toastSomePagesFailed: "一部のページを読み取れませんでした: {pages}",
-  largePdfHint: "大きなPDF — ページはブラウザで描画され、1ページずつアップロードされます。",
+  largePdfHint: "PDFを端末で1ページずつ読み取ります。",
   tabPages: "ページ",
   pagesViewHint: "ページにカーソルを合わせると、サムネイル上で強調表示されます。",
   pageLabel: "{page}ページ",

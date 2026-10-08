@@ -1,9 +1,18 @@
 import type en from "./en";
 
 const tr: Record<keyof typeof en, string> = {
-  appBadge: "Yapay zeka destekli OCR",
+  appBadge: "Ücretsiz tarayıcı OCR",
   title: "Her şeyden metin çıkarın",
   subtitle: "Bir görsel veya PDF bırakın, saniyeler içinde temiz, düzenlenebilir metin elde edin.",
+  ocrCombinedLanguage: "Uygurca + İngilizce",
+  ocrLocalHint:
+    "Cihazınızda ücretsiz tarama. İlk kullanımda dil verileri indirilir; iyi sonuç için belge dilini seçin.",
+  ocrLoading: "Tarayıcı hazırlanıyor… {progress}%",
+  ocrRecognizing: "Sayfa {page} okunuyor… {progress}%",
+  ocrDownloadFailed: "Tarayıcı hazırlanamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+  ocrImageUnreadable: "Bu tarayıcı görseli açamadı. PNG veya JPEG dosyası deneyin.",
+  ocrReadingFailed: "Bu sayfa okunamadı. Daha net bir tarama veya farklı bir dil deneyin.",
+  ocrNoText: "Metin bulunamadı. Belge dilini seçin veya daha net bir tarama deneyin.",
   uiLanguageLabel: "Arayüz dili",
 
   // Navigation
@@ -24,7 +33,7 @@ const tr: Record<keyof typeof en, string> = {
   uploadTitle: "Yükle",
   ocrLanguageLabel: "Dil",
   dropzoneTitle: "Sürükleyip bırakın veya yüklemek için tıklayın",
-  dropzoneSubtitle: "Görsel veya PDF · 20 MB'a kadar",
+  dropzoneSubtitle: "Görseller 50 MB / PDF 200 MB’a kadar",
   removeFile: "Dosyayı kaldır",
 
   pdfPagesHint:
@@ -73,7 +82,7 @@ const tr: Record<keyof typeof en, string> = {
   shareFacebook: "Facebook",
   shareEmail: "E-posta",
 
-  footerText: "Mistral AI OCR ile çalışır",
+  footerText: "Tesseract.js ile ücretsiz tarama",
   themeSwitchToLight: "Açık moda geç",
   themeSwitchToDark: "Koyu moda geç",
   socialInstagram: "Instagram",
@@ -100,7 +109,7 @@ const tr: Record<keyof typeof en, string> = {
   heroCtaSecondary: "Nasıl çalışır",
   heroStatLanguages: "{count} arayüz dili",
   heroStatFree: "Ücretsiz, kayıt yok",
-  heroStatPrivate: "Dosyalar saklanmaz",
+  heroStatPrivate: "Dosyalar cihazınızda kalır",
 
   // Dropzone overlay
   dropOverlayTitle: "İstediğin yere bırak",
@@ -134,26 +143,25 @@ const tr: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "Gerçek belgeler için",
-  featuresSubtitle:
-    "El yazısı, tarama, ekran görüntüsü, eski kitaplar — tek model, tüm yazı sistemleri.",
+  featuresSubtitle: "Basılı taramalar, ekran görüntüleri ve PDF’ler cihazınızda okunur.",
   feature1Title: "Her yazı sistemi",
-  feature1Body: "Arap, Kiril, CJK ve Latin yazılarını aynı başarıyla okur — Uygurca dahil.",
+  feature1Body: "Uygurca dahil Arap, Kiril, CJK ve Latin yazılarındaki 17 dilden birini seçin.",
   feature2Title: "Sayfa düzeyinde denetim",
   feature2Body: "PDF'i önizle, yalnızca gereken sayfaları seç ve her birini anlık olarak izle.",
-  feature3Title: "Düzen korunur",
+  feature3Title: "Düzenlenebilir metin",
   feature3Body:
-    "Başlıklar, listeler ve tablolar düz metin yığını olarak değil Markdown olarak döner.",
+    "Çıkarılan metni okuyun, düzeltin ve dışa aktarın. Karmaşık düzenler düzenleme gerektirebilir.",
   feature4Title: "Varsayılan olarak gizli",
   feature4Body:
-    "Geçmiş ve küçük görseller tarayıcında kalır. Bizim tarafımızda hiçbir şey tutulmaz.",
+    "Taramalar cihazınızda kalır. Geçmiş ve küçük resimler yalnızca tarayıcınızda saklanır.",
 
   // How it works
   howTitle: "Üç adım",
-  howSubtitle: "Hesap yok, kurulum yok, bekleme yok.",
+  howSubtitle: "Hesap veya ödeme gerekmez.",
   step1Title: "Dosyanı ekle",
   step1Body: "Görsel ya da PDF bırak, panodan yapıştır veya kameranla çek.",
-  step2Title: "Yapay zekâ okusun",
-  step2Body: "Sayfalar paralel işlenir, böylece uzun belgeler hızla biter.",
+  step2Title: "Cihazınızda okuyun",
+  step2Body: "PDF sayfaları ilerleme göstergesi ve yerel önbellekle tek tek okunur.",
   step3Title: "Yanında götür",
   step3Body: "Yerinde düzenle; kopyala, .txt veya .md olarak indir, dinle ya da paylaş.",
 
@@ -161,13 +169,13 @@ const tr: Record<keyof typeof en, string> = {
   faqTitle: "Sorular",
   faq1Q: "Gerçekten ücretsiz mi?",
   faq1A:
-    "Evet. Hesap yok, kredi kartı yok, belge başına sayfa sınırı yok — dosya başına 20 MB'a kadar.",
+    "Evet. Tarama hesap, kart veya OCR API ücreti olmadan cihazınızda çalışır. Görseller 50 MB, PDF’ler 200 MB’a kadar olabilir.",
   faq2Q: "Dosyalarımı saklıyor musunuz?",
   faq2A:
-    "Hayır. Dosyalar doğrudan OCR modeline iletilir ve ardından silinir. Geçmişin yalnızca kendi tarayıcında durur.",
+    "Tarama dosyalarınızı yüklemez. Geçmiş tarayıcınızda kalır. İsteğe bağlı AI araçları kullanıldığında metni sağlayıcıya gönderir.",
   faq3Q: "El yazısı ve eski baskılarla başa çıkar mı?",
   faq3A:
-    "Genellikle evet. Temiz ve iyi aydınlatılmış taramalar en iyi sonucu verir — bulanık fotoğrafları yeniden çekmek doğruluğu belirgin artırır.",
+    "Basılı metin en iyi sonucu verir. El yazısı, solmuş kitaplar ve karmaşık düzenler elle düzeltme gerektirebilir. Belge dilini ve net bir taramayı seçin.",
 
   // Language switcher
   languageSearchPlaceholder: "Dil ara…",
@@ -190,7 +198,7 @@ const tr: Record<keyof typeof en, string> = {
   toastBatchDone: "{count} dosya çıkarıldı",
   toastFromCache: "{count} sayfa tarayıcı önbelleğinden kullanıldı — yükleme gerekmedi",
   toastSomePagesFailed: "Bazı sayfalar okunamadı: {pages}",
-  largePdfHint: "Büyük PDF — sayfalar tarayıcınızda işlenip tek tek yüklenir.",
+  largePdfHint: "PDF sayfaları cihazınızda tek tek okunur.",
   tabPages: "Sayfalar",
   pagesViewHint: "Küçük resimler arasında bulmak için bir sayfanın üzerine gelin.",
   pageLabel: "Sayfa {page}",

@@ -53,16 +53,10 @@ import {
 import { generateThumbnail, setThumbnail } from "@/lib/thumbnails";
 import { OCR_LANGUAGES } from "@/lib/ocr-languages";
 import type { OcrPage as OcrPageResult } from "@/lib/ocr-types";
-import {
-  DIRECT_PDF_LIMIT,
-  MAX_INPUT_BYTES,
-  imagesOf,
-  joinPages,
-  ocrFile,
-  type PageStatus,
-} from "@/lib/ocr-client";
+import { MAX_INPUT_BYTES, imagesOf, joinPages, ocrFile, type PageStatus } from "@/lib/ocr-client";
+import { BrowserOcrError, type ScannerProgress } from "@/lib/browser-ocr";
 
-/** Photos over the upload limit are downscaled in the browser, up to this size. */
+/** Photos are decoded and downscaled locally; large PDFs are rendered per page. */
 const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 const ACCEPTED_PREFIXES = ["image/"];
 const ACCEPTED_EXACT = ["application/pdf"];
@@ -93,7 +87,7 @@ const structuredData = {
       name: "UyghurAI OCR",
       url: SITE_URL,
       description:
-        "Free AI-powered OCR tool that extracts text from images and PDF documents. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese, and more.",
+        "Free browser OCR that extracts text from images and PDF documents on your device. Supports 17 languages including Uyghur, Arabic, Chinese, Japanese, and more.",
       applicationCategory: "UtilityApplication",
       operatingSystem: "Any",
       browserRequirements: "Requires JavaScript. Requires HTML5.",
@@ -105,7 +99,7 @@ const structuredData = {
       featureList: [
         "Extract text from images",
         "Extract text from PDFs",
-        "Support for 18+ languages",
+        "Support for 17 languages",
         "Camera capture on mobile",
         "Download extracted text",
         "Copy to clipboard",
@@ -137,7 +131,7 @@ const structuredData = {
           name: "What is UyghurAI OCR?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "UyghurAI OCR is a free AI-powered tool that extracts text from images and PDF documents. It supports over 18 languages including Uyghur, Arabic, Chinese, Japanese, Korean, and many European languages.",
+            text: "UyghurAI OCR is a free AI-powered tool that extracts text from images and PDF documents. It supports 17 languages including Uyghur, Arabic, Chinese, Japanese, Korean, and many European languages.",
           },
         },
         {
@@ -145,7 +139,7 @@ const structuredData = {
           name: "Is UyghurAI OCR free to use?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Yes, UyghurAI OCR is completely free to use. No signup or registration required. Simply upload your image or PDF and extract text instantly.",
+            text: "Yes, UyghurAI OCR is completely free to use. No signup or registration required. Choose your document’s language and scan an image or PDF on your device.",
           },
         },
         {
@@ -153,7 +147,7 @@ const structuredData = {
           name: "What file formats does UyghurAI OCR support?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "UyghurAI OCR supports images (PNG, JPG, JPEG, WebP, GIF, BMP, TIFF, HEIC, AVIF) and PDF documents up to 20MB in size.",
+            text: "UyghurAI OCR supports images (PNG, JPG, JPEG, WebP, GIF, BMP, TIFF, HEIC, AVIF) and PDF documents. Image decoding depends on your browser; images can be up to 50 MB and PDFs up to 200 MB.",
           },
         },
         {
@@ -172,18 +166,18 @@ const structuredData = {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "UyghurAI OCR — Free AI Text Extraction from Images & PDFs | 18+ Languages" },
+      { title: "UyghurAI OCR — Free AI Text Extraction from Images & PDFs | 17 Languages" },
       {
         name: "description",
         content:
-          "Extract text from images and PDFs instantly with our free AI-powered OCR. Supports Uyghur, Arabic, Chinese, Japanese, Korean & 13 more languages. No signup required. Works on mobile with camera capture.",
+          "Extract text from images and PDFs instantly with our free AI-powered OCR. Supports Uyghur, Arabic, Chinese, Japanese, Korean & 12 more languages. No signup required. Works on mobile with camera capture.",
       },
       // Page-specific Open Graph
       { property: "og:title", content: "UyghurAI OCR — Free AI Text Extraction" },
       {
         property: "og:description",
         content:
-          "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages including Uyghur, Arabic, Chinese, Japanese.",
+          "Extract text from images and PDFs instantly. Free AI OCR supporting 17 languages including Uyghur, Arabic, Chinese, Japanese.",
       },
       { property: "og:url", content: SITE_URL },
       // Page-specific Twitter
@@ -191,7 +185,7 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:description",
         content:
-          "Extract text from images and PDFs instantly. Free AI OCR supporting 18+ languages.",
+          "Extract text from images and PDFs instantly. Free AI OCR supporting 17 languages.",
       },
     ],
     scripts: [
@@ -223,6 +217,7 @@ type Job = {
   text: string;
   detected: DetectedLanguage | null;
   error: string | null;
+  scannerProgress: (ScannerProgress & { page: number }) | null;
 };
 
 function makeJob(fields: Partial<Job> & Pick<Job, "name">): Job {
@@ -237,6 +232,7 @@ function makeJob(fields: Partial<Job> & Pick<Job, "name">): Job {
     text: "",
     detected: null,
     error: null,
+    scannerProgress: null,
     ...fields,
   };
 }
@@ -257,7 +253,7 @@ function OcrPage() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [language, setLanguage] = useState<string>("auto");
+  const [language, setLanguage] = useState<string>("ug");
   const [loading, setLoading] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [dragOver, setDragOver] = useState(false);
@@ -398,12 +394,26 @@ function OcrPage() {
   const processJob = async (job: Job): Promise<boolean> => {
     if (!job.file) return false;
     const id = job.id;
-    updateJob(id, { status: "processing", pages: [], text: "", error: null, pageStatuses: {} });
+    updateJob(id, {
+      status: "processing",
+      pages: [],
+      text: "",
+      error: null,
+      pageStatuses: {},
+      scannerProgress: null,
+    });
 
     const result = await ocrFile(job.file, {
       language,
       pages: job.selectedPages,
       pageCount: job.pageCount || undefined,
+      onProgress: (scannerProgress) => updateJob(id, { scannerProgress }),
+      errorMessage: (error) =>
+        error instanceof BrowserOcrError
+          ? t(error.code)
+          : error instanceof Error
+            ? error.message
+            : t("toastSomethingWentWrong"),
       onPageStatus: (page, status) =>
         updateJob(id, (j) => ({ pageStatuses: { ...j.pageStatuses, [page]: status } })),
       onPageResult: (page) =>
@@ -427,6 +437,18 @@ function OcrPage() {
     }
 
     const extracted = joinPages(result.pages);
+    if (!extracted) {
+      const message = result.errors.length
+        ? `${t("ocrNoText")} ${t("toastSomePagesFailed", { pages: result.errors.join("; ") })}`
+        : t("ocrNoText");
+      updateJob(id, {
+        status: result.errors.length ? "error" : "done",
+        pages: result.pages,
+        error: message,
+      });
+      toast.info(message);
+      return false;
+    }
     const detected = detectLanguage(extracted);
     updateJob(id, {
       status: "done",
@@ -720,7 +742,7 @@ function OcrPage() {
                 <Label htmlFor="lang" className="sr-only">
                   {t("ocrLanguageLabel")}
                 </Label>
-                <Select value={language} onValueChange={setLanguage}>
+                <Select value={language} onValueChange={setLanguage} disabled={loading}>
                   <SelectTrigger
                     id="lang"
                     className="h-9 w-[130px] rounded-full text-xs sm:w-[165px] sm:text-sm"
@@ -730,13 +752,17 @@ function OcrPage() {
                   <SelectContent>
                     {OCR_LANGUAGES.map((l) => (
                       <SelectItem key={l.value} value={l.value}>
-                        {l.label}
+                        {l.value === "auto" ? t("ocrCombinedLanguage") : l.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
+
+            <p className="mb-4 text-xs leading-relaxed text-muted-foreground">
+              {t("ocrLocalHint")}
+            </p>
 
             <div
               onDragOver={(e) => {
@@ -916,33 +942,58 @@ function OcrPage() {
                 {(active?.pageCount ?? 0) > 0 && (
                   <p className="mt-2 text-xs text-muted-foreground">{t("pdfPagesHint")}</p>
                 )}
-                {file.size > DIRECT_PDF_LIMIT && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Database className="size-3.5" />
-                    {t("largePdfHint")}
-                  </p>
-                )}
+                <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Database className="size-3.5" />
+                  {t("largePdfHint")}
+                </p>
               </div>
             )}
 
-            {active?.status === "processing" && totalPagesToProcess > 0 && (
-              <div className="mt-4 space-y-2 rounded-2xl border border-foreground/15 bg-muted/60 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span>
-                    {t("progressPagesDone", {
-                      done: completedCount,
-                      total: totalPagesToProcess,
-                    })}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {Math.round((completedCount / totalPagesToProcess) * 100)}%
-                  </span>
-                </div>
-                <Progress value={(completedCount / totalPagesToProcess) * 100} className="h-1.5" />
-                {processingPages.length > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {t("progressProcessingPages", { pages: processingPages.join(", ") })}
-                  </p>
+            {active?.status === "processing" && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mt-4 space-y-2 rounded-2xl border border-foreground/15 bg-muted/60 p-3"
+              >
+                {active.scannerProgress && (
+                  <>
+                    <p className="text-xs">
+                      {t(
+                        active.scannerProgress.stage === "loading"
+                          ? "ocrLoading"
+                          : "ocrRecognizing",
+                        {
+                          page: active.scannerProgress.page,
+                          progress: Math.round(active.scannerProgress.progress * 100),
+                        },
+                      )}
+                    </p>
+                    <Progress value={active.scannerProgress.progress * 100} className="h-1.5" />
+                  </>
+                )}
+                {totalPagesToProcess > 0 && (
+                  <>
+                    <div className="flex items-center justify-between text-xs">
+                      <span>
+                        {t("progressPagesDone", {
+                          done: completedCount,
+                          total: totalPagesToProcess,
+                        })}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {Math.round((completedCount / totalPagesToProcess) * 100)}%
+                      </span>
+                    </div>
+                    <Progress
+                      value={(completedCount / totalPagesToProcess) * 100}
+                      className="h-1.5"
+                    />
+                    {processingPages.length > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        {t("progressProcessingPages", { pages: processingPages.join(", ") })}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             )}

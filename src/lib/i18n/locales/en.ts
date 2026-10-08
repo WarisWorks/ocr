@@ -1,7 +1,16 @@
 const en = {
-  appBadge: "AI-powered OCR",
+  appBadge: "Free browser OCR",
   title: "Extract text from anything",
   subtitle: "Drop an image or PDF and get clean, editable text in seconds.",
+  ocrCombinedLanguage: "Uyghur + English",
+  ocrLocalHint:
+    "Free scanning on your device. First use downloads language data; choose the document’s language for best results.",
+  ocrLoading: "Preparing scanner… {progress}%",
+  ocrRecognizing: "Reading page {page}… {progress}%",
+  ocrDownloadFailed: "Could not prepare the scanner. Check your internet connection and try again.",
+  ocrImageUnreadable: "This browser could not open the image. Try a PNG or JPEG file.",
+  ocrReadingFailed: "Could not read this page. Try a clearer scan or a different language.",
+  ocrNoText: "No text found. Choose the document’s language or try a clearer scan.",
   uiLanguageLabel: "Interface language",
 
   // Navigation
@@ -15,7 +24,7 @@ const en = {
   heroCtaSecondary: "How it works",
   heroStatLanguages: "{count} interface languages",
   heroStatFree: "Free, no sign-up",
-  heroStatPrivate: "Files never stored",
+  heroStatPrivate: "Scans stay on your device",
 
   // Camera
   cameraButton: "Camera",
@@ -29,7 +38,7 @@ const en = {
   uploadTitle: "Upload",
   ocrLanguageLabel: "Language",
   dropzoneTitle: "Drag & drop or click to upload",
-  dropzoneSubtitle: "Images or PDF · up to 20 MB",
+  dropzoneSubtitle: "Images · up to 50 MB / PDF · up to 200 MB",
   removeFile: "Remove file",
   dropOverlayTitle: "Drop it anywhere",
   dropOverlaySubtitle: "Release to load your image or PDF",
@@ -106,38 +115,40 @@ const en = {
 
   // Features
   featuresTitle: "Made for real documents",
-  featuresSubtitle: "Handwriting, scans, screenshots, old books — one model, every script.",
+  featuresSubtitle: "Printed scans, screenshots and PDFs — read on your own device.",
   feature1Title: "Every script",
-  feature1Body: "Arabic, Cyrillic, CJK and Latin scripts read equally well — including Uyghur.",
+  feature1Body:
+    "Choose from 17 languages across Arabic, Cyrillic, CJK and Latin scripts, including Uyghur.",
   feature2Title: "Page-level control",
   feature2Body: "Preview a PDF, pick only the pages you need, and watch each one land live.",
-  feature3Title: "Layout preserved",
-  feature3Body: "Headings, lists and tables come back as Markdown, not a wall of text.",
+  feature3Title: "Editable text",
+  feature3Body: "Read, correct and export the extracted text. Complex layouts may need editing.",
   feature4Title: "Private by default",
-  feature4Body: "History and thumbnails stay in your browser. Nothing is kept on our side.",
+  feature4Body: "Scans stay on your device. History and thumbnails are saved only in your browser.",
 
   // How it works
   howTitle: "Three steps",
-  howSubtitle: "No account, no setup, no waiting.",
+  howSubtitle: "No account or payment required.",
   step1Title: "Add your file",
   step1Body: "Drop an image or PDF, paste from the clipboard, or shoot one with your camera.",
-  step2Title: "Let the AI read",
-  step2Body: "Pages are processed in parallel, so long documents finish fast.",
+  step2Title: "Read on your device",
+  step2Body: "PDF pages are read one at a time, with live progress and a local cache.",
   step3Title: "Take it with you",
   step3Body: "Edit inline, then copy, download as .txt or .md, listen to it, or share it.",
 
   // FAQ
   faqTitle: "Questions",
   faq1Q: "Is it really free?",
-  faq1A: "Yes. No account, no credit card, no page limit per document — up to 20 MB per file.",
+  faq1A:
+    "Yes. Scanning runs on your device with no account, credit card or OCR API charges. Images can be up to 50 MB; PDFs up to 200 MB.",
   faq2Q: "Do you keep my files?",
   faq2A:
-    "No. Files are passed straight to the OCR model and dropped. Your history lives only in your own browser.",
+    "Scanning does not upload your files. History stays in your browser. Optional AI tools send text to their provider when you use them.",
   faq3Q: "Does it handle handwriting and old prints?",
   faq3A:
-    "Usually, yes. Clean, well-lit scans give the best results — retake blurry photos for a big accuracy jump.",
+    "Printed text works best. Handwriting, faded books and complex layouts may need manual correction. Choose the document’s language and use a clear scan.",
 
-  footerText: "Powered by Mistral AI OCR",
+  footerText: "Free scanning with Tesseract.js",
   themeSwitchToLight: "Switch to light mode",
   themeSwitchToDark: "Switch to dark mode",
   socialInstagram: "Instagram",
@@ -179,7 +190,7 @@ const en = {
   toastBatchDone: "{count} files extracted",
   toastFromCache: "{count} page(s) reused from this browser's cache — no upload needed",
   toastSomePagesFailed: "Some pages could not be read: {pages}",
-  largePdfHint: "Large PDF — pages are rendered in your browser and uploaded one at a time.",
+  largePdfHint: "PDF pages are read on your device, one at a time.",
   tabPages: "Pages",
   pagesViewHint: "Hover a page to find it among the thumbnails.",
   pageLabel: "Page {page}",

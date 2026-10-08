@@ -1,9 +1,17 @@
 import type en from "./en";
 
 const zh: Record<keyof typeof en, string> = {
-  appBadge: "AI 驱动的 OCR",
+  appBadge: "免费浏览器 OCR",
   title: "从任何东西中提取文字",
   subtitle: "拖入图片或 PDF，几秒内获得干净、可编辑的文本。",
+  ocrCombinedLanguage: "维吾尔语 + 英语",
+  ocrLocalHint: "在设备上免费识别。首次使用会下载语言数据；选择文档语言可改善效果。",
+  ocrLoading: "正在准备识别器… {progress}%",
+  ocrRecognizing: "正在识别第 {page} 页… {progress}%",
+  ocrDownloadFailed: "无法准备识别器。请检查网络连接后重试。",
+  ocrImageUnreadable: "此浏览器无法打开图片。请尝试 PNG 或 JPEG 文件。",
+  ocrReadingFailed: "无法识别此页。请尝试更清晰的扫描件或另一种语言。",
+  ocrNoText: "未找到文字。请选择文档语言或尝试更清晰的扫描件。",
   uiLanguageLabel: "界面语言",
 
   // Navigation
@@ -17,7 +25,7 @@ const zh: Record<keyof typeof en, string> = {
   heroCtaSecondary: "如何使用",
   heroStatLanguages: "{count} 种界面语言",
   heroStatFree: "免费，无需注册",
-  heroStatPrivate: "文件不会被保存",
+  heroStatPrivate: "文件留在您的设备上",
 
   // Camera
   cameraButton: "相机",
@@ -30,7 +38,7 @@ const zh: Record<keyof typeof en, string> = {
   uploadTitle: "上传",
   ocrLanguageLabel: "语言",
   dropzoneTitle: "拖放或点击上传",
-  dropzoneSubtitle: "图片或 PDF · 最大 20 MB",
+  dropzoneSubtitle: "图片最大50 MB / PDF最大200 MB",
   removeFile: "移除文件",
   dropOverlayTitle: "拖到任意位置",
   dropOverlaySubtitle: "松开即可载入图片或 PDF",
@@ -106,36 +114,37 @@ const zh: Record<keyof typeof en, string> = {
 
   // Features
   featuresTitle: "为真实文档而生",
-  featuresSubtitle: "手写、扫描件、截图、旧书 —— 一个模型，读懂各种文字。",
+  featuresSubtitle: "在设备上识别印刷扫描件、截图和 PDF。",
   feature1Title: "各种文字系统",
-  feature1Body: "阿拉伯文、西里尔文、中日韩与拉丁文识别效果同样出色，也包括维吾尔文。",
+  feature1Body: "可选择维吾尔语等17种语言，涵盖阿拉伯文、西里尔文、中日韩及拉丁文字。",
   feature2Title: "按页控制",
   feature2Body: "预览 PDF，只挑选需要的页面，并实时查看每一页的处理进度。",
-  feature3Title: "保留版式",
-  feature3Body: "标题、列表和表格会以 Markdown 返回，而不是一大段无结构文字。",
+  feature3Title: "可编辑文本",
+  feature3Body: "检查、修正并导出识别的文本。复杂版式可能需要编辑。",
   feature4Title: "默认私密",
-  feature4Body: "历史与缩略图只保存在你的浏览器里，我们这边不留任何内容。",
+  feature4Body: "扫描文件留在设备上。历史和缩略图仅保存在浏览器中。",
 
   // How it works
   howTitle: "三个步骤",
-  howSubtitle: "无需账号、无需配置、无需等待。",
+  howSubtitle: "无需账号或付款。",
   step1Title: "添加文件",
   step1Body: "拖入图片或 PDF、从剪贴板粘贴，或者用相机拍一张。",
-  step2Title: "交给 AI 阅读",
-  step2Body: "多页并行处理，因此长文档也能很快完成。",
+  step2Title: "在设备上识别",
+  step2Body: "逐页识别 PDF，显示进度并在本地缓存结果。",
   step3Title: "带走结果",
   step3Body: "就地编辑，然后复制、下载为 .txt 或 .md、朗读或分享。",
 
   // FAQ
   faqTitle: "常见问题",
   faq1Q: "真的免费吗？",
-  faq1A: "是的。无需账号、无需信用卡，单个文档没有页数限制 —— 每个文件最大 20 MB。",
+  faq1A: "是的。识别在设备上运行，无需账号、信用卡或 OCR API 费用。图片最大50 MB，PDF最大200 MB。",
   faq2Q: "你们会保存我的文件吗？",
-  faq2A: "不会。文件直接传给 OCR 模型，随后即被丢弃。历史记录只保存在你自己的浏览器中。",
+  faq2A: "识别过程不会上传文件。历史保存在浏览器中。使用可选的 AI 工具时，文本会发送给其服务商。",
   faq3Q: "能识别手写和老旧印刷品吗？",
-  faq3A: "通常可以。清晰、光线充足的扫描件效果最好 —— 重新拍摄模糊的照片能明显提升准确率。",
+  faq3A:
+    "印刷文字效果最好。手写、褪色书页和复杂版式可能需要手动修正。请选择文档语言并使用清晰扫描件。",
 
-  footerText: "由 Mistral AI OCR 提供支持",
+  footerText: "Tesseract.js 免费识别",
   themeSwitchToLight: "切换到浅色模式",
   themeSwitchToDark: "切换到深色模式",
   socialInstagram: "Instagram",
@@ -177,7 +186,7 @@ const zh: Record<keyof typeof en, string> = {
   toastBatchDone: "已提取 {count} 个文件",
   toastFromCache: "已复用浏览器缓存中的 {count} 页——无需上传",
   toastSomePagesFailed: "部分页面无法读取：{pages}",
-  largePdfHint: "大型 PDF——页面将在浏览器中渲染并逐页上传。",
+  largePdfHint: "在设备上逐页识别 PDF。",
   tabPages: "页面",
   pagesViewHint: "将鼠标悬停在页面上，可在缩略图中定位。",
   pageLabel: "第 {page} 页",

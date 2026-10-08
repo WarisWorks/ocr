@@ -1,6 +1,6 @@
 /** Languages offered for OCR, and as targets for the translate action. */
 export const OCR_LANGUAGES: Array<{ value: string; label: string }> = [
-  { value: "auto", label: "Auto-detect" },
+  { value: "auto", label: "Uyghur + English" },
   { value: "en", label: "English" },
   { value: "es", label: "Spanish" },
   { value: "fr", label: "French" },
@@ -20,7 +20,7 @@ export const OCR_LANGUAGES: Array<{ value: string; label: string }> = [
   { value: "ug", label: "Uyghur" },
 ];
 
-/** Translation targets: every OCR language except auto-detect. */
+/** Translation targets exclude the combined OCR mode. */
 export const TRANSLATION_TARGETS = OCR_LANGUAGES.filter((l) => l.value !== "auto");
 
 /** English name for a UI locale or OCR language code. */
