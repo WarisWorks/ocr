@@ -15,6 +15,9 @@ Vercel's preview and production deployments. A synthetic Uyghur image scan also
 completed successfully on `https://aiocr.idirak.com/` with no console errors.
 One-click local symbol cleanup is now implemented in the result editor, with
 per-file Undo, cleaned PDF page text and translations in all 13 UI languages.
+Code commit `4d9e12a` is pushed to `feat/digitization-pipeline`; draft PR #16 is
+open and Vercel's preview completed successfully. Cleanup awaits merge to `main`
+for production.
 
 ## Completed
 
@@ -559,6 +562,12 @@ project free and providing Undo.
 - Visual proof: `/private/tmp/text-weaver-ocr-cleanup.png`.
 - The root test script now names both OCR test files explicitly. No dependency
   versions changed, so the npm and Bun locks remain valid and unchanged.
+- Pushed `4d9e12a43a942dfd457506b11cb1a75d97435a36` and verified the remote
+  feature branch matches. Created draft PR #16:
+  `https://github.com/WarisWorks/text-weaver/pull/16`.
+- Vercel reported “Deployment has completed” for the code commit:
+  `https://vercel.com/warisworks-projects/ocr-ai-2026/HTYqRzmjJ6gYxg3NeT7B28kFypJQ`.
+  The PR is still open/draft; no production merge was performed.
 
 **Next**
 - Review/merge the feature branch for production, then try cleanup on real Uyghur
