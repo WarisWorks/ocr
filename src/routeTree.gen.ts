@@ -9,26 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as HistoryRouteImport } from './routes/history'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiOcrRouteImport } from './routes/api/ocr'
-import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as HistoryRouteImport } from './routes/history'
 import { Route as AdminDigitizeRouteImport } from './routes/admin/digitize'
+import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as ApiOcrRouteImport } from './routes/api/ocr'
 import { Route as ApiAdminDigitizeRouteImport } from './routes/api/admin/digitize'
 
-const HistoryRoute = HistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiOcrRoute = ApiOcrRouteImport.update({
-  id: '/api/ocr',
-  path: '/api/ocr',
+const HistoryRoute = HistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDigitizeRoute = AdminDigitizeRouteImport.update({
+  id: '/admin/digitize',
+  path: '/admin/digitize',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAiRoute = ApiAiRouteImport.update({
@@ -36,9 +36,9 @@ const ApiAiRoute = ApiAiRouteImport.update({
   path: '/api/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminDigitizeRoute = AdminDigitizeRouteImport.update({
-  id: '/admin/digitize',
-  path: '/admin/digitize',
+const ApiOcrRoute = ApiOcrRouteImport.update({
+  id: '/api/ocr',
+  path: '/api/ocr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminDigitizeRoute = ApiAdminDigitizeRouteImport.update({
@@ -110,13 +110,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/history': {
-      id: '/history'
-      path: '/history'
-      fullPath: '/history'
-      preLoaderRoute: typeof HistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -124,11 +117,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ocr': {
-      id: '/api/ocr'
-      path: '/api/ocr'
-      fullPath: '/api/ocr'
-      preLoaderRoute: typeof ApiOcrRouteImport
+    '/history': {
+      id: '/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/digitize': {
+      id: '/admin/digitize'
+      path: '/admin/digitize'
+      fullPath: '/admin/digitize'
+      preLoaderRoute: typeof AdminDigitizeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ai': {
@@ -138,11 +138,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/digitize': {
-      id: '/admin/digitize'
-      path: '/admin/digitize'
-      fullPath: '/admin/digitize'
-      preLoaderRoute: typeof AdminDigitizeRouteImport
+    '/api/ocr': {
+      id: '/api/ocr'
+      path: '/api/ocr'
+      fullPath: '/api/ocr'
+      preLoaderRoute: typeof ApiOcrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/digitize': {
