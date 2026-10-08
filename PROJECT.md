@@ -44,6 +44,10 @@ building a searchable collection of scanned Uyghur books.
   Keep `package-lock.json` and `bun.lock` synchronized with `package.json`.
 - API keys and Supabase service-role credentials belong only in server/CLI
   environment variables. The admin API requires `ADMIN_TOKEN`.
+- OCR honors `MISTRAL_OCR_MODEL`. A provider 429 with a zero request allowance is
+  an account/access failure and is not automatically retried by the API or browser.
+  PDF workers stop new provider requests after this failure, while keeping cached
+  and successfully completed pages and reporting the account error once.
 - Paid pipeline stages must remain resumable, idempotent, and budget-controlled.
 - Preserve multilingual/RTL accessibility and the existing visual design.
 - Git commits sync to Lovable. Never rewrite published history.
@@ -58,5 +62,8 @@ building a searchable collection of scanned Uyghur books.
 - `npx tsc --noEmit`: web app typecheck.
 - `npx tsc --noEmit -p pipeline/tsconfig.json`: pipeline typecheck.
 - `bun run test:pipeline`: existing offline pipeline tests.
+- `bun run test:ocr`: mocked OCR API/client recovery and account-limit regressions.
+- `npx tsc --noEmit -p tests/tsconfig.json`: OCR test types, with Bun declarations
+  separated from the browser app's TypeScript configuration.
 - `npm run lint`: repository ESLint command; targeted lint is useful for narrow
   changes because generated routes and legacy files may need separate cleanup.

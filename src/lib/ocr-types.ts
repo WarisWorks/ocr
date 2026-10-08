@@ -32,3 +32,12 @@ export type OcrResponse = {
   pages: OcrPage[];
   language: string;
 };
+
+/** Failure metadata shared by the OCR API and its retrying client. */
+export type OcrErrorResponse = {
+  error: string;
+  code?: "OCR_PROVIDER_LIMIT_ZERO";
+  /** False when another request cannot resolve a provider/configuration failure. */
+  retryable?: boolean;
+  retryAfterSeconds?: number;
+};
