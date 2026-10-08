@@ -1,0 +1,19 @@
+{
+  "comment": "The pipeline runs under Bun/Node (CLIs + tests), not the browser. It has its own tsconfig so Node/Bun globals resolve and the app's DOM-only config stays untouched. Omitting `types` lets TS auto-include every @types/* package (node, bun).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2023"],
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["**/*.ts"]
+}

@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Digitization pipeline local state (batch bookkeeping, scratch)
+pipeline/.state/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -9,9 +9,17 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "digitize:ingest": "bun run pipeline/cli/ingest.ts",
+    "digitize:ocr": "bun run pipeline/cli/ocr.ts",
+    "digitize:proofread": "bun run pipeline/cli/proofread.ts",
+    "digitize:qa": "bun run pipeline/cli/qa-sample.ts",
+    "digitize:embed": "bun run pipeline/cli/embed.ts",
+    "digitize:cost": "bun run pipeline/cli/cost-report.ts",
+    "test:pipeline": "bun test pipeline/tests"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.132.1",
     "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -39,6 +47,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@supabase/supabase-js": "^2.117.3",
     "@tailwindcss/vite": "^4.2.1",
     "@tanstack/react-query": "^5.101.1",
     "@tanstack/react-router": "^1.170.16",
@@ -54,6 +63,7 @@
     "idb-keyval": "^6.2.5",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.575.0",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.0.227",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
@@ -72,6 +82,7 @@
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "^2.6.2",
+    "@types/bun": "^1.4.2",
     "@types/node": "^22.16.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
