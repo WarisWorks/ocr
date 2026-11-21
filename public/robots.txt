@@ -1,4 +1,4 @@
-# robots.txt for aicor.idirak.com
+# robots.txt for aiocr.idirak.com
 # UyghurAI OCR - AI-powered text extraction
 
 User-agent: *
@@ -22,7 +22,7 @@ User-agent: DuckDuckBot
 Allow: /
 
 # Sitemap location
-Sitemap: https://aicor.idirak.com/sitemap.xml
+Sitemap: https://aiocr.idirak.com/sitemap.xml
 
 # Crawl-delay for polite crawling
 Crawl-delay: 1

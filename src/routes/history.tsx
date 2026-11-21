@@ -21,7 +21,7 @@ import {
 } from "@/lib/history";
 import { download } from "@/lib/export";
 
-const SITE_URL = "https://aicor.idirak.com";
+const SITE_URL = "https://aiocr.idirak.com";
 
 type HistorySearch = { q?: string; open?: string };
 
