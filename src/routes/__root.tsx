@@ -77,7 +77,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const SITE_URL = "https://aicor.idirak.com";
+const SITE_URL = "https://aiocr.idirak.com";
 const SITE_NAME = "UyghurAI OCR";
 const SITE_DESCRIPTION =
   "Free AI-powered OCR tool. Extract text from images, photos, screenshots, and PDF documents instantly. Supports 18+ languages including Uyghur, Arabic, Chinese, Japanese. No signup required.";
@@ -158,7 +158,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap",
       },
-      { rel: "canonical", href: SITE_URL },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },

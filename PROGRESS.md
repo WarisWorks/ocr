@@ -105,8 +105,6 @@ for production.
   improvement does not change CLI behavior or lift provider limits.
 - Builds emit nonfatal large-chunk, vite-tsconfig-paths, and Cloudflare
   inlineDynamicImports warnings.
-- Root route SEO metadata uses `aicor.idirak.com`, while the Vercel production
-  domain is `aiocr.idirak.com`; this predates the dependency fix.
 
 ## Technical Decisions
 

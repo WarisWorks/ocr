@@ -76,7 +76,7 @@ const ACCEPTED_EXTENSIONS = [
   ".avif",
 ];
 
-const SITE_URL = "https://aicor.idirak.com";
+const SITE_URL = "https://aiocr.idirak.com";
 
 // JSON-LD Structured Data for SEO
 const structuredData = {
@@ -189,6 +189,9 @@ export const Route = createFileRoute("/")({
           "Extract text from images and PDFs instantly. Free AI OCR supporting 17 languages.",
       },
     ],
+    // The canonical lives on each page, not the root route: a root canonical
+    // was inherited by /history, which then carried two.
+    links: [{ rel: "canonical", href: SITE_URL }],
     scripts: [
       {
         type: "application/ld+json",
