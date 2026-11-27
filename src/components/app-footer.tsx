@@ -10,7 +10,7 @@ const SOCIAL_LINKS = [
 ] as const;
 
 export function AppFooter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <footer className="mt-20 border-t-2 border-foreground pt-8 sm:mt-32">
@@ -40,7 +40,9 @@ export function AppFooter() {
       <nav aria-label="Idirak network" className="mt-6 flex flex-wrap items-center gap-3 text-sm">
         <strong lang="ug" dir="rtl">ئىدراك تورى</strong>
         <a href="https://www.idirak.com/">Idirak</a>
-        <a href="https://www.idirak.com/projects">Projects</a>
+        <a href={locale === "en" ? "https://www.idirak.com/en/projects" : "https://www.idirak.com/projects"}>
+          Projects
+        </a>
         <a href="https://lughet.idirak.com/">Lughet</a>
         <a href="https://ogen.idirak.com/">Ogen</a>
         <a href="https://elipbe.idirak.com/">Elipbe</a>
