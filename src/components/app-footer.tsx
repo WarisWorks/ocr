@@ -36,6 +36,16 @@ export function AppFooter() {
           ))}
         </div>
       </div>
+
+      <nav aria-label="Idirak network" className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+        <strong lang="ug" dir="rtl">ئىدراك تورى</strong>
+        <a href="https://www.idirak.com/">Idirak</a>
+        <a href="https://www.idirak.com/projects">Projects</a>
+        <a href="https://lughet.idirak.com/">Lughet</a>
+        <a href="https://ogen.idirak.com/">Ogen</a>
+        <a href="https://elipbe.idirak.com/">Elipbe</a>
+        <a href="https://bilik.idirak.com/">Bilik</a>
+      </nav>
     </footer>
   );
 }
