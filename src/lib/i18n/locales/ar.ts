@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryAr } from "./library";
 
 const ar: Record<keyof typeof en, string> = {
+  ...libraryAr,
   cleanSymbols: "تنظيف الرموز",
   cleanupHint: "تنظيف مجاني على جهازك. يزيل الرموز المشوشة الواضحة؛ راجع النتيجة.",
   cleanupDone: "تم تنظيف الرموز. راجع التغييرات أو تراجع قبل التحرير.",
@@ -194,6 +196,8 @@ const ar: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} صفحات",
   extractAllButton: "استخراج الكل ({count})",
   toastBatchDone: "تم استخراج {count} ملفات",
+  queueDownloadAll: "تنزيل الكل (.zip)",
+  toastSharedFiles: "تمت إضافة {count} من الملفات المشتركة",
   toastFromCache: "أُعيد استخدام {count} صفحة من ذاكرة المتصفح — لا حاجة للرفع",
   toastSomePagesFailed: "تعذّرت قراءة بعض الصفحات: {pages}",
   largePdfHint: "تُقرأ صفحات PDF على جهازك واحدة تلو الأخرى.",

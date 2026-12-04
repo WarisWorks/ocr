@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryKk } from "./library";
 
 const kk: Record<keyof typeof en, string> = {
+  ...libraryKk,
   cleanSymbols: "Таңбаларды тазалау",
   cleanupHint: "Құрылғыңызда тегін тазалау. Айқын артық таңбаларды жояды; нәтижені тексеріңіз.",
   cleanupDone: "Таңбалар тазаланды. Өңдеуден бұрын өзгерістерді тексеріңіз немесе кері қайтарыңыз.",
@@ -201,6 +203,8 @@ const kk: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} бет",
   extractAllButton: "Барлығын шығару ({count})",
   toastBatchDone: "{count} файлдан мәтін шығарылды",
+  queueDownloadAll: "Барлығын жүктеу (.zip)",
+  toastSharedFiles: "Бөлісілген {count} файл қосылды",
   toastFromCache: "{count} бет браузер кэшінен алынды — жүктеу қажет емес",
   toastSomePagesFailed: "Кейбір беттерді оқу мүмкін болмады: {pages}",
   largePdfHint: "PDF беттері құрылғыңызда кезекпен оқылады.",

@@ -1,4 +1,7 @@
+import { libraryEn } from "./library";
+
 const en = {
+  ...libraryEn,
   cleanSymbols: "Clean symbols",
   cleanupHint: "Free cleanup on your device. Removes obvious symbol noise; review the result.",
   cleanupDone: "Symbols cleaned. Review the changes or undo before editing.",
@@ -194,6 +197,8 @@ const en = {
   queuePagesProgress: "{done}/{total} pages",
   extractAllButton: "Extract all ({count})",
   toastBatchDone: "{count} files extracted",
+  queueDownloadAll: "Download all (.zip)",
+  toastSharedFiles: "{count} shared files added",
   toastFromCache: "{count} page(s) reused from this browser's cache — no upload needed",
   toastSomePagesFailed: "Some pages could not be read: {pages}",
   largePdfHint: "PDF pages are read on your device, one at a time.",

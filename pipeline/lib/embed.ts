@@ -1,11 +1,12 @@
 /**
  * Embedding provider abstraction.
  *
- * The provider is env-configurable (EMBEDDING_PROVIDER) and called over plain
- * HTTP — no per-provider SDK — so switching vendors is a config change. The
- * default is OpenAI text-embedding-3-large (3072-dim), matching the pgvector
- * column. Returns the vectors plus a token count for usage logging (estimated
- * when the provider doesn't report one).
+ * The provider is env-configurable (EMBEDDING_PROVIDER). The default, `local`,
+ * runs the open multilingual-e5-small model (384-dim) in-process with
+ * transformers.js: free, no API key, no text leaves the machine. Paid providers
+ * are called over plain HTTP — no per-provider SDK — so switching is a config
+ * change (plus the column dimension; see migrations/0001_init.sql). Returns the
+ * vectors plus a token count for usage logging (estimated when not reported).
  */
 
 import { embedding, requireEmbeddingKey } from "./config";
@@ -93,9 +94,40 @@ async function mistral(texts: string[]): Promise<EmbedResult> {
   return { vectors, tokens: data.usage?.total_tokens ?? estimatedTokens(texts) };
 }
 
+/**
+ * E5 models are trained with role prefixes: stored text is a "passage", a
+ * search is a "query". Omitting them measurably hurts retrieval.
+ */
+export function e5Input(text: string, role: "passage" | "query"): string {
+  return `${role}: ${text}`;
+}
+
+type Extractor = (
+  texts: string[],
+  options: { pooling: "mean"; normalize: boolean },
+) => Promise<{ tolist(): number[][] }>;
+let extractor: Promise<Extractor> | null = null;
+
+async function local(texts: string[], role: "passage" | "query" = "passage"): Promise<EmbedResult> {
+  extractor ??= import("@huggingface/transformers").then(
+    ({ pipeline }) =>
+      pipeline("feature-extraction", embedding.model, {
+        dtype: "q8",
+      }) as unknown as Promise<Extractor>,
+  );
+  const run = await extractor;
+  const output = await run(
+    texts.map((t) => e5Input(t, role)),
+    { pooling: "mean", normalize: true },
+  );
+  return { vectors: output.tolist(), tokens: estimatedTokens(texts) };
+}
+
 export async function embedBatch(texts: string[]): Promise<EmbedResult> {
   if (texts.length === 0) return { vectors: [], tokens: 0 };
   switch (embedding.provider) {
+    case "local":
+      return local(texts);
     case "openai":
       return openai(texts);
     case "cohere":
@@ -109,7 +141,17 @@ export async function embedBatch(texts: string[]): Promise<EmbedResult> {
   }
 }
 
-/** pgvector/halfvec text literal for an insert/update. */
+/**
+ * Embed a search query. Only the local E5 model distinguishes queries from
+ * passages; the paid providers' query and document embeddings are the same call.
+ */
+export async function embedQuery(text: string): Promise<number[]> {
+  const { vectors } =
+    embedding.provider === "local" ? await local([text], "query") : await embedBatch([text]);
+  return vectors[0]!;
+}
+
+/** pgvector text literal for an insert/update. */
 export function toVectorLiteral(vector: number[]): string {
   return `[${vector.join(",")}]`;
 }

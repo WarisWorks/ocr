@@ -1,4 +1,4 @@
-// Vendored from WarisWorks/uyghur-ocr src/correction @ 689c427.
+// Vendored from WarisWorks/uyghur-ocr src/correction @ ffccc59.
 // Do not edit here — change it upstream and run `node scripts/sync-uyghur-correction.mjs`.
 
 /**
@@ -60,6 +60,10 @@ export const AMBIGUOUS_REPLACEMENTS = {
   'ئ': { // yeh + hamza above, seen instead of the composed ئ
     candidates: ['ئ'],
     note: 'Decomposed hamza should be the composed carrier ئ.',
+  },
+  '›': { // U+203A — Tesseract's uig model reads the Arabic comma ، as this
+    candidates: ['،'],
+    note: '› is not used in Uyghur text; OCR commonly produces it for the Arabic comma ،.',
   },
   'ة': { // ة TEH MARBUTA — Arabic loanword ending
     candidates: ['ە', 'ت'], // ە or ت

@@ -62,6 +62,36 @@ for production.
 - Added 14 cleanup regressions and verified the English/Uyghur UI, empty-result
   Undo, repeated cleanup, manual-edit invalidation and independent file snapshots.
 
+- Vendored the uyghur-ocr correction engine @56bf727: a 60k-word Uyghur lexicon
+  (`public/lexicon/ug-wiki.tsv`, from Uyghur Wikipedia, CC BY-SA) loaded on the
+  first AI "Fix" of Uyghur text. On uyghur-ocr's 20-page benchmark, hint
+  precision rose from ~11% to ~63% and top-1 suggestion accuracy from ~8% to ~60%.
+
+- Browser OCR now outputs structured Markdown (headings, paragraphs, tables)
+  and re-reads lines Tesseract skipped (uyghur-ocr@8f489ed; CER 3.4% → 2.3% on
+  its benchmark). Verified in a real browser: heading, paragraphs and a 3×3
+  Uyghur table render in Preview. Cache version bumped to `tesseract-7-v2`.
+
+- Searchable library (`/library`, `/library/$id`, `/api/library`): keyword
+  search with Uyghur prefix matching, opt-in in-browser "smart" (hybrid) search,
+  a page reader, and an "Ask" box that answers only from the found passages via
+  the new `/api/ai` `answer` action. Migration `0003_library.sql` adds the FTS
+  column, `search_library` (RRF fusion), the library views and RLS. Embeddings
+  now default to the free local `multilingual-e5-small` (`vector(384)`).
+  Reads go through Supabase or any Postgres via `LIBRARY_DATABASE_URL`;
+  `bun run library:seed` loads plain-text books. Tested on local Postgres 16
+  (pgvector 0.6) with sample books; not yet connected to a hosted database. The library
+  strings are translated into all 13 UI languages (`locales/library.ts`).
+
+- Installable app: service worker (network-first pages, cache-first hashed
+  assets and pinned CDN engine files, `/api/*` never cached; registered only
+  in production on the real site, not in editor previews), Web Share Target
+  (`/share-target`), batch "Download all (.zip)", and the library API
+  documented in `public/openapi.json` (contract-tested against the code).
+  Verified in Chromium on a production build: offline reload, sharing two
+  images, batch OCR and the ZIP. The manifest no longer lists screenshots
+  that never existed. Bump `VERSION` in `public/sw.js` when caching rules change.
+
 ## In Progress
 
 - No remaining integration/deployment work for the selected free scanner.
@@ -75,6 +105,9 @@ for production.
   comparable to Mistral; handwriting, table and figure detection are not included.
 - Confirm migration/environment setup and the documented 20-page pipeline pilot
   before a bulk run; live provider/database execution was not checked this session.
+- Connect the library to a hosted database (the Supabase free plan's two-project
+  limit is reached; a free Neon/other Postgres works via `LIBRARY_DATABASE_URL`),
+  apply 0001–0003, seed or embed books, and set the env var on Vercel.
 
 ## Known Issues
 

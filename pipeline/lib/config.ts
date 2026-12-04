@@ -66,10 +66,11 @@ export const thresholds = {
 export const budgetUsd = num("CLAUDE_BUDGET_USD", 300);
 
 export const embedding = {
-  provider: (env("EMBEDDING_PROVIDER") ?? "openai").toLowerCase(),
-  model: env("EMBEDDING_MODEL") ?? "text-embedding-3-large",
+  // Default: a free open model run locally (no key, no per-use cost).
+  provider: (env("EMBEDDING_PROVIDER") ?? "local").toLowerCase(),
+  model: env("EMBEDDING_MODEL") ?? "Xenova/multilingual-e5-small",
   /** Must match the pgvector column dimension in the migration. */
-  dim: num("EMBEDDING_DIM", 3072),
+  dim: num("EMBEDDING_DIM", 384),
 };
 
 export function requireSupabase() {
@@ -91,6 +92,8 @@ export function requireMistral() {
 /** Resolve the API key for whichever embedding provider is configured. */
 export function requireEmbeddingKey(): string {
   switch (embedding.provider) {
+    case "local":
+      return ""; // runs in-process; no key
     case "openai":
       return required("OPENAI_API_KEY");
     case "cohere":
@@ -101,7 +104,7 @@ export function requireEmbeddingKey(): string {
       return required("MISTRAL_API_KEY");
     default:
       throw new ConfigError(
-        `Unknown EMBEDDING_PROVIDER "${embedding.provider}" (expected openai|cohere|voyage|mistral).`,
+        `Unknown EMBEDDING_PROVIDER "${embedding.provider}" (expected local|openai|cohere|voyage|mistral).`,
       );
   }
 }

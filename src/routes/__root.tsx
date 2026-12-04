@@ -16,6 +16,7 @@ import { I18nProvider } from "../lib/i18n";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "../lib/theme";
 import { Navbar } from "../components/navbar";
 import { SiteBackground } from "../components/site-background";
+import { registerServiceWorker } from "../lib/pwa";
 
 function NotFoundComponent() {
   return (
@@ -188,6 +189,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => registerServiceWorker(), []);
 
   return (
     <QueryClientProvider client={queryClient}>

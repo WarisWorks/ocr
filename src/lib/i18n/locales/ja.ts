@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryJa } from "./library";
 
 const ja: Record<keyof typeof en, string> = {
+  ...libraryJa,
   cleanSymbols: "記号を除去",
   cleanupHint: "端末内で無料処理。明らかな記号ノイズを除去します。結果を確認してください。",
   cleanupDone: "記号を除去しました。編集前に変更を確認するか、元に戻してください。",
@@ -202,6 +204,8 @@ const ja: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total}ページ",
   extractAllButton: "すべて抽出（{count}）",
   toastBatchDone: "{count}件のファイルを抽出しました",
+  queueDownloadAll: "すべてダウンロード (.zip)",
+  toastSharedFiles: "共有された{count}件のファイルを追加しました",
   toastFromCache: "{count}ページをブラウザのキャッシュから再利用しました（アップロード不要）",
   toastSomePagesFailed: "一部のページを読み取れませんでした: {pages}",
   largePdfHint: "PDFを端末で1ページずつ読み取ります。",

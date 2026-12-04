@@ -28,7 +28,12 @@ import type { DetectedLanguage } from "@/lib/lang-detect";
 import { MAX_AI_INPUT, type AiAction, type AiResponse } from "@/lib/ai-actions";
 import { TRANSLATION_TARGETS, languageName } from "@/lib/ocr-languages";
 import { download } from "@/lib/export";
-import { analyze, describeNormalization, normalize } from "@/lib/uyghur-correction";
+import {
+  analyze,
+  describeNormalization,
+  ensureFullLexicon,
+  normalize,
+} from "@/lib/uyghur-correction";
 
 type Props = {
   text: string;
@@ -67,12 +72,19 @@ export function AiActions({ text, detectedLanguage, images, onReplace }: Props) 
     let hints: string | undefined;
     let note: string | undefined;
 
+    // Set before the (possibly first-time) lexicon fetch below, so the button
+    // shows progress and cannot be clicked twice. ensureFullLexicon never throws.
+    setRunning(action);
+
     // Uyghur text gets the shared correction engine first: lossless cleanup
     // is applied here, and its judgement calls go to the model as hints.
     const isUyghur = detectedLanguage?.code === "uig" || UYGHUR_LETTERS.test(text);
     if (action === "fix" && isUyghur) {
       const fixes = describeNormalization(text).reduce((n, c) => n + c.count, 0);
       payload = normalize(text, { collapseWhitespace: false });
+      // The full word list makes these hints far more precise than the seed
+      // list (see uyghur-ocr bench/). Fetched once; seed list if it fails.
+      await ensureFullLexicon();
       const flagged = analyze(payload, { maxIssues: 60 }).issues.filter(
         (i) => i.suggestions.length > 0,
       );
@@ -83,7 +95,6 @@ export function AiActions({ text, detectedLanguage, images, onReplace }: Props) 
       note = t("aiLocalCleanup", { fixes, flags: flagged.length });
     }
 
-    setRunning(action);
     try {
       const res = await fetch("/api/ai", {
         method: "POST",
@@ -160,6 +171,7 @@ export function AiActions({ text, detectedLanguage, images, onReplace }: Props) 
     translate: t("aiTitleTranslate"),
     fix: t("aiTitleFix"),
     extract: t("aiTitleExtract"),
+    answer: t("libraryAnswerTitle"),
   };
 
   const disabled = !text.trim() || running !== null;

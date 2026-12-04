@@ -4,13 +4,12 @@
 --   psql "$SUPABASE_DB_URL" -f pipeline/migrations/0001_init.sql
 -- or paste into the Supabase SQL editor.
 --
--- EMBEDDING DIMENSION: the chunks.embedding column is halfvec(3072), matching the
--- default EMBEDDING_MODEL (OpenAI text-embedding-3-large, 3072 dims). pgvector's
--- HNSW index on the `vector` type caps at 2000 dimensions; `halfvec` (16-bit)
--- supports HNSW up to 4000 dims, so 3072 needs halfvec. If you switch to a
--- provider with ≤2000 dims (Cohere/Voyage/Mistral = 1024), change every `halfvec`
--- and `halfvec_cosine_ops` below to `vector`/`vector_cosine_ops` and set the
--- dimension + EMBEDDING_DIM to match.
+-- EMBEDDING DIMENSION: the chunks.embedding column is vector(384), matching the
+-- default free, local EMBEDDING_MODEL (intfloat/multilingual-e5-small via
+-- transformers.js, 384 dims; no API key or per-use cost). pgvector's HNSW index
+-- on `vector` supports up to 2000 dims, so Cohere/Voyage/Mistral (1024) only need
+-- the dimension changed here and in EMBEDDING_DIM. OpenAI text-embedding-3-large
+-- (3072) exceeds that: use `halfvec(3072)` / `halfvec_cosine_ops` (pgvector ≥0.7).
 -- ─────────────────────────────────────────────────────────────────────────────
 
 create extension if not exists vector;
@@ -91,7 +90,7 @@ create table if not exists chunks (
   title        text,                          -- denormalised doc metadata for filtering
   author       text,
   year         int,
-  embedding    halfvec(3072),                 -- see EMBEDDING DIMENSION note at top
+  embedding    vector(384),                   -- see EMBEDDING DIMENSION note at top
   metadata     jsonb not null default '{}'::jsonb,
   created_at   timestamptz not null default now(),
   unique (document_id, chunk_index)
@@ -99,7 +98,7 @@ create table if not exists chunks (
 create index if not exists chunks_document_idx on chunks (document_id);
 -- Approximate-nearest-neighbour index for cosine similarity.
 create index if not exists chunks_embedding_hnsw
-  on chunks using hnsw (embedding halfvec_cosine_ops);
+  on chunks using hnsw (embedding vector_cosine_ops);
 
 -- usage_log ------------------------------------------------------------------
 create table if not exists usage_log (
@@ -133,7 +132,7 @@ $$;
 -- match_chunks(query_embedding, match_count, filter): cosine-nearest chunks,
 -- optionally filtered by document_id / author / year via the `filter` jsonb.
 create or replace function match_chunks(
-  query_embedding halfvec(3072),
+  query_embedding vector(384),
   match_count     int default 8,
   filter          jsonb default '{}'::jsonb
 )

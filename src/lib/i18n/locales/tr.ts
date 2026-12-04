@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryTr } from "./library";
 
 const tr: Record<keyof typeof en, string> = {
+  ...libraryTr,
   cleanSymbols: "Simgeleri temizle",
   cleanupHint:
     "Cihazınızda ücretsiz temizlik. Belirgin simge hatalarını kaldırır; sonucu kontrol edin.",
@@ -203,6 +205,8 @@ const tr: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} sayfa",
   extractAllButton: "Tümünü çıkar ({count})",
   toastBatchDone: "{count} dosya çıkarıldı",
+  queueDownloadAll: "Tümünü indir (.zip)",
+  toastSharedFiles: "Paylaşılan {count} dosya eklendi",
   toastFromCache: "{count} sayfa tarayıcı önbelleğinden kullanıldı — yükleme gerekmedi",
   toastSomePagesFailed: "Bazı sayfalar okunamadı: {pages}",
   largePdfHint: "PDF sayfaları cihazınızda tek tek okunur.",

@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryUg } from "./library";
 
 const ug: Record<keyof typeof en, string> = {
+  ...libraryUg,
   cleanSymbols: "بەلگىلەرنى تازىلاش",
   cleanupHint:
     "ئۈسكۈنىڭىزدە ھەقسىز تازىلايدۇ. روشەن قالايمىقان بەلگىلەرنى ئۆچۈرىدۇ؛ نەتىجىنى تەكشۈرۈڭ.",
@@ -207,6 +209,8 @@ const ug: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} بەت",
   extractAllButton: "ھەممىنى ئېلىش ({count})",
   toastBatchDone: "{count} ھۆججەتتىن تېكىست ئېلىندى",
+  queueDownloadAll: "ھەممىنى چۈشۈرۈش (.zip)",
+  toastSharedFiles: "ھەمبەھىرلەنگەن {count} ھۆججەت قوشۇلدى",
   toastFromCache: "{count} بەت بۇ توركۆرگۈچنىڭ غەملىكىدىن ئېلىندى — قايتا يوللاشنىڭ ھاجىتى يوق",
   toastSomePagesFailed: "بەزى بەتلەرنى ئوقۇغىلى بولمىدى: {pages}",
   largePdfHint: "PDF بەتلىرى ئۈسكۈنىڭىزدە بىر-بىرلەپ ئوقۇلىدۇ.",

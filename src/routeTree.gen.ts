@@ -11,9 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as ShareTargetRouteImport } from './routes/share-target'
 import { Route as AdminDigitizeRouteImport } from './routes/admin/digitize'
 import { Route as ApiAiRouteImport } from './routes/api/ai'
+import { Route as ApiLibraryRouteImport } from './routes/api/library'
 import { Route as ApiOcrRouteImport } from './routes/api/ocr'
+import { Route as LibraryIndexRouteImport } from './routes/library/index'
+import { Route as LibraryIdRouteImport } from './routes/library/$id'
 import { Route as ApiAdminDigitizeRouteImport } from './routes/api/admin/digitize'
 
 const IndexRoute = IndexRouteImport.update({
@@ -26,6 +30,11 @@ const HistoryRoute = HistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShareTargetRoute = ShareTargetRouteImport.update({
+  id: '/share-target',
+  path: '/share-target',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminDigitizeRoute = AdminDigitizeRouteImport.update({
   id: '/admin/digitize',
   path: '/admin/digitize',
@@ -36,9 +45,24 @@ const ApiAiRoute = ApiAiRouteImport.update({
   path: '/api/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLibraryRoute = ApiLibraryRouteImport.update({
+  id: '/api/library',
+  path: '/api/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOcrRoute = ApiOcrRouteImport.update({
   id: '/api/ocr',
   path: '/api/ocr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryIndexRoute = LibraryIndexRouteImport.update({
+  id: '/library/',
+  path: '/library/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryIdRoute = LibraryIdRouteImport.update({
+  id: '/library/$id',
+  path: '/library/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminDigitizeRoute = ApiAdminDigitizeRouteImport.update({
@@ -50,26 +74,38 @@ const ApiAdminDigitizeRoute = ApiAdminDigitizeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
+  '/share-target': typeof ShareTargetRoute
   '/admin/digitize': typeof AdminDigitizeRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/library': typeof ApiLibraryRoute
   '/api/ocr': typeof ApiOcrRoute
+  '/library/$id': typeof LibraryIdRoute
+  '/library/': typeof LibraryIndexRoute
   '/api/admin/digitize': typeof ApiAdminDigitizeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
+  '/share-target': typeof ShareTargetRoute
   '/admin/digitize': typeof AdminDigitizeRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/library': typeof ApiLibraryRoute
   '/api/ocr': typeof ApiOcrRoute
+  '/library/$id': typeof LibraryIdRoute
+  '/library': typeof LibraryIndexRoute
   '/api/admin/digitize': typeof ApiAdminDigitizeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/history': typeof HistoryRoute
+  '/share-target': typeof ShareTargetRoute
   '/admin/digitize': typeof AdminDigitizeRoute
   '/api/ai': typeof ApiAiRoute
+  '/api/library': typeof ApiLibraryRoute
   '/api/ocr': typeof ApiOcrRoute
+  '/library/$id': typeof LibraryIdRoute
+  '/library/': typeof LibraryIndexRoute
   '/api/admin/digitize': typeof ApiAdminDigitizeRoute
 }
 export interface FileRouteTypes {
@@ -77,34 +113,50 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/history'
+    | '/share-target'
     | '/admin/digitize'
     | '/api/ai'
+    | '/api/library'
     | '/api/ocr'
+    | '/library/$id'
+    | '/library/'
     | '/api/admin/digitize'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/history'
+    | '/share-target'
     | '/admin/digitize'
     | '/api/ai'
+    | '/api/library'
     | '/api/ocr'
+    | '/library/$id'
+    | '/library'
     | '/api/admin/digitize'
   id:
     | '__root__'
     | '/'
     | '/history'
+    | '/share-target'
     | '/admin/digitize'
     | '/api/ai'
+    | '/api/library'
     | '/api/ocr'
+    | '/library/$id'
+    | '/library/'
     | '/api/admin/digitize'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HistoryRoute: typeof HistoryRoute
+  ShareTargetRoute: typeof ShareTargetRoute
   AdminDigitizeRoute: typeof AdminDigitizeRoute
   ApiAiRoute: typeof ApiAiRoute
+  ApiLibraryRoute: typeof ApiLibraryRoute
   ApiOcrRoute: typeof ApiOcrRoute
+  LibraryIdRoute: typeof LibraryIdRoute
+  LibraryIndexRoute: typeof LibraryIndexRoute
   ApiAdminDigitizeRoute: typeof ApiAdminDigitizeRoute
 }
 
@@ -124,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/share-target': {
+      id: '/share-target'
+      path: '/share-target'
+      fullPath: '/share-target'
+      preLoaderRoute: typeof ShareTargetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/digitize': {
       id: '/admin/digitize'
       path: '/admin/digitize'
@@ -138,11 +197,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/library': {
+      id: '/api/library'
+      path: '/api/library'
+      fullPath: '/api/library'
+      preLoaderRoute: typeof ApiLibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/ocr': {
       id: '/api/ocr'
       path: '/api/ocr'
       fullPath: '/api/ocr'
       preLoaderRoute: typeof ApiOcrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/': {
+      id: '/library/'
+      path: '/library'
+      fullPath: '/library/'
+      preLoaderRoute: typeof LibraryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library/$id': {
+      id: '/library/$id'
+      path: '/library/$id'
+      fullPath: '/library/$id'
+      preLoaderRoute: typeof LibraryIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/digitize': {
@@ -158,9 +238,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HistoryRoute: HistoryRoute,
+  ShareTargetRoute: ShareTargetRoute,
   AdminDigitizeRoute: AdminDigitizeRoute,
   ApiAiRoute: ApiAiRoute,
+  ApiLibraryRoute: ApiLibraryRoute,
   ApiOcrRoute: ApiOcrRoute,
+  LibraryIdRoute: LibraryIdRoute,
+  LibraryIndexRoute: LibraryIndexRoute,
   ApiAdminDigitizeRoute: ApiAdminDigitizeRoute,
 }
 export const routeTree = rootRouteImport

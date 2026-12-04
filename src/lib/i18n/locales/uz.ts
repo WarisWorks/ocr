@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryUz } from "./library";
 
 const uz: Record<keyof typeof en, string> = {
+  ...libraryUz,
   cleanSymbols: "Belgilarni tozalash",
   cleanupHint:
     "Qurilmangizda bepul tozalash. Aniq noto‘g‘ri belgilarni olib tashlaydi; natijani tekshiring.",
@@ -207,6 +209,8 @@ const uz: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} sahifa",
   extractAllButton: "Hammasini ajratish ({count})",
   toastBatchDone: "{count} ta fayldan matn ajratildi",
+  queueDownloadAll: "Hammasini yuklab olish (.zip)",
+  toastSharedFiles: "Ulashilgan {count} ta fayl qo‘shildi",
   toastFromCache: "{count} sahifa brauzer keshidan olindi — yuklash shart emas",
   toastSomePagesFailed: "Ba’zi sahifalarni o‘qib bo‘lmadi: {pages}",
   largePdfHint: "PDF sahifalari qurilmangizda birma-bir o‘qiladi.",

@@ -95,3 +95,20 @@ describe("chunkPages", () => {
     expect(chunkPages([{ page_number: 1, text: "   " }], opts)).toEqual([]);
   });
 });
+
+describe("seed-library splitPages", () => {
+  test("splits on form feeds, else every N non-empty lines", async () => {
+    const { splitPages } = await import("../cli/seed-library");
+    expect(splitPages("a\fb\n\f  \fc", 20)).toEqual([
+      { page_number: 1, text: "a" },
+      { page_number: 2, text: "b" },
+      { page_number: 3, text: "c" },
+    ]);
+    expect(splitPages("1\n\n2\r\n3\n4\n5", 2)).toEqual([
+      { page_number: 1, text: "1\n\n2" },
+      { page_number: 2, text: "3\n\n4" },
+      { page_number: 3, text: "5" },
+    ]);
+    expect(splitPages("   \n", 5)).toEqual([]);
+  });
+});

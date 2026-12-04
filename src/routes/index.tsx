@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Database,
+  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -56,6 +57,8 @@ import type { OcrPage as OcrPageResult } from "@/lib/ocr-types";
 import { MAX_INPUT_BYTES, imagesOf, joinPages, ocrFile, type PageStatus } from "@/lib/ocr-client";
 import { BrowserOcrError, type ScannerProgress } from "@/lib/browser-ocr";
 import { cleanOcrResult } from "@/lib/ocr-cleanup";
+import { takeSharedFiles } from "@/lib/pwa";
+import { download, toBatchZip } from "@/lib/export";
 
 /** Photos are decoded and downscaled locally; large PDFs are rendered per page. */
 const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
@@ -593,6 +596,23 @@ function OcrPage() {
     handlersRef.current = { runOcr, copyText, clearAll, onSelectFiles };
   });
 
+  // Files shared into the installed app arrive via the service worker as ?shared=N.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("shared")) return;
+    url.searchParams.delete("shared");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    void takeSharedFiles()
+      .then((files) => {
+        if (!files.length) return;
+        handlersRef.current.onSelectFiles(files);
+        toast.success(t("toastSharedFiles", { count: files.length }));
+        toolRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      })
+      .catch((error) => console.warn("[pwa] could not read shared files", error));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+
   // Command palette actions.
   useEffect(
     () =>
@@ -686,6 +706,13 @@ function OcrPage() {
 
   const queuedFiles = jobs.filter((j) => j.file);
   const isBatch = queuedFiles.length > 1;
+  const doneJobs = jobs.filter((j) => j.file && j.status === "done" && j.text.trim());
+  const downloadAll = () =>
+    download(
+      toBatchZip(doneJobs.map((j) => ({ name: j.name, text: j.text }))),
+      `uyghurai-ocr-${new Date().toISOString().slice(0, 10)}.zip`,
+      "application/zip",
+    );
   const pendingCount = queuedFiles.filter((j) => j.status !== "done").length;
 
   const statusLabel: Record<JobStatus, string> = {
@@ -837,6 +864,17 @@ function OcrPage() {
                     <p className="eyebrow">
                       {t("queueTitle")} · {queuedFiles.length}
                     </p>
+                    {doneJobs.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={downloadAll}
+                        className="ms-auto me-3 flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        disabled={loading}
+                      >
+                        <Download className="size-3.5" />
+                        {t("queueDownloadAll")}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => addInputRef.current?.click()}

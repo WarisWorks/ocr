@@ -1,4 +1,6 @@
 import type { Worker as OcrWorker } from "tesseract.js";
+import { recoverMissedLines } from "@/lib/ocr-layout/recovery";
+import { pageMarkdown, type TesseractPage } from "@/lib/ocr-structure";
 
 /** The combined mode is explicit: Tesseract does not auto-detect every language. */
 export const BROWSER_OCR_LANGUAGES: Record<string, string> = {
@@ -116,8 +118,17 @@ export async function createBrowserOcr(
       recognize: async (canvas) => {
         checkAborted(signal);
         try {
-          const { data } = await Promise.race([worker!.recognize(canvas), failure]);
-          return data.text.trim();
+          // Word boxes are needed for layout: re-reading lines Tesseract skipped,
+          // then headings, paragraphs and tables as Markdown.
+          const { data } = await Promise.race([
+            worker!.recognize(canvas, {}, { text: true, blocks: true }),
+            failure,
+          ]);
+          const repaired = await Promise.race([
+            recoverMissedLines(worker!, canvas, data, { restorePsm: PSM.AUTO }),
+            failure,
+          ]);
+          return pageMarkdown(repaired as unknown as TesseractPage, languages);
         } catch (cause) {
           checkAborted(signal);
           throw new BrowserOcrError("ocrReadingFailed", { cause });

@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryKo } from "./library";
 
 const ko: Record<keyof typeof en, string> = {
+  ...libraryKo,
   cleanSymbols: "기호 정리",
   cleanupHint: "기기에서 무료로 처리합니다. 명백한 기호 오류를 제거하므로 결과를 확인하세요.",
   cleanupDone: "기호를 정리했습니다. 편집 전에 변경 사항을 확인하거나 취소하세요.",
@@ -196,6 +198,8 @@ const ko: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total}페이지",
   extractAllButton: "모두 추출 ({count})",
   toastBatchDone: "{count}개 파일 추출 완료",
+  queueDownloadAll: "모두 다운로드 (.zip)",
+  toastSharedFiles: "공유된 파일 {count}개를 추가했습니다",
   toastFromCache: "브라우저 캐시에서 {count}페이지를 재사용했습니다 — 업로드 불필요",
   toastSomePagesFailed: "일부 페이지를 읽지 못했습니다: {pages}",
   largePdfHint: "기기에서 PDF를 한 페이지씩 읽습니다.",

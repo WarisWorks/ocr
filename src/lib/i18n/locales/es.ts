@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryEs } from "./library";
 
 const es: Record<keyof typeof en, string> = {
+  ...libraryEs,
   cleanSymbols: "Limpiar símbolos",
   cleanupHint:
     "Limpieza gratuita en tu dispositivo. Elimina símbolos claramente erróneos; revisa el resultado.",
@@ -201,6 +203,8 @@ const es: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} páginas",
   extractAllButton: "Extraer todo ({count})",
   toastBatchDone: "{count} archivos extraídos",
+  queueDownloadAll: "Descargar todo (.zip)",
+  toastSharedFiles: "Se añadieron {count} archivos compartidos",
   toastFromCache: "{count} página(s) reutilizadas de la caché del navegador: sin volver a subir",
   toastSomePagesFailed: "No se pudieron leer algunas páginas: {pages}",
   largePdfHint: "Los PDF se leen en tu dispositivo, página a página.",

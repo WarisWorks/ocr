@@ -1,9 +1,9 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { LanguageList, LanguageSwitcher } from "@/components/language-switcher";
 import { CommandPalette, useCommandPalette } from "@/components/command-palette";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { to: "/" as const, labelKey: "navHome" as const },
   { to: "/history" as const, labelKey: "navHistory" as const },
+  { to: "/library" as const, labelKey: "navLibrary" as const },
 ];
 
 export function Navbar() {
@@ -18,6 +19,32 @@ export function Navbar() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const palette = useCommandPalette();
+  const closeMenu = () => setMobileMenuOpen(false);
+
+  // Close on navigation, including back/forward.
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // While the menu is open: the page behind must not scroll, Escape closes it,
+  // and widening the window past the breakpoint (rotation) closes it too.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    const wide = window.matchMedia("(min-width: 768px)");
+    const onWide = () => wide.matches && setMobileMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <>
@@ -89,43 +116,56 @@ export function Navbar() {
               className="size-9 rounded-full md:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? t("navCloseMenu") : t("navOpenMenu")}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </Button>
           </div>
         </div>
+      </nav>
 
-        {/* Mobile menu — oversized type, matching the rest of the page. */}
-        {mobileMenuOpen && (
-          <div className="border-t border-foreground/15 bg-background md:hidden">
-            <div className="mx-auto max-w-7xl px-5 py-4">
-              <div className="flex flex-col">
-                {NAV_LINKS.map((link) => {
-                  const isActive = location.pathname === link.to;
-                  return (
-                    <Link
-                      key={link.to}
-                      to={link.to}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={cn(
-                        "display border-b border-foreground/10 py-4 text-2xl transition-colors last:border-b-0",
-                        isActive ? "text-foreground" : "text-muted-foreground",
-                      )}
-                    >
-                      {t(link.labelKey)}
-                    </Link>
-                  );
-                })}
-              </div>
+      {/* Mobile menu — a sheet under the bar that fills the screen and
+          scrolls on its own, so the page behind stays put. Outside <nav>:
+          the bar's backdrop-filter would make it the sheet's containing block. */}
+      {mobileMenuOpen && (
+        <div
+          id="mobile-menu"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain border-t border-foreground/15 bg-background md:hidden"
+        >
+          <div className="mx-auto max-w-7xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4">
+            <div className="flex flex-col">
+              {NAV_LINKS.map((link) => {
+                const isActive = location.pathname === link.to;
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={closeMenu}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "display border-b border-foreground/10 py-4 text-2xl transition-colors last:border-b-0",
+                      isActive ? "text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {t(link.labelKey)}
+                  </Link>
+                );
+              })}
+            </div>
 
-              <div className="mt-4 flex items-center gap-2 border-t border-foreground/15 pt-4">
+            <div className="mt-4 border-t border-foreground/15 pt-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {t("uiLanguageLabel")}
+                </span>
                 <ThemeToggle />
-                <LanguageSwitcher />
               </div>
+              <LanguageList onSelect={closeMenu} />
             </div>
           </div>
-        )}
-      </nav>
+        </div>
+      )}
 
       <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
     </>

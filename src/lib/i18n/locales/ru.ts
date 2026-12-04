@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryRu } from "./library";
 
 const ru: Record<keyof typeof en, string> = {
+  ...libraryRu,
   cleanSymbols: "Очистить символы",
   cleanupHint:
     "Бесплатно на вашем устройстве. Удаляет явный символьный мусор; проверьте результат.",
@@ -199,6 +201,8 @@ const ru: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} стр.",
   extractAllButton: "Извлечь все ({count})",
   toastBatchDone: "Текст извлечён из файлов: {count}",
+  queueDownloadAll: "Скачать все (.zip)",
+  toastSharedFiles: "Добавлено общих файлов: {count}",
   toastFromCache: "Страниц взято из кэша браузера: {count} — загрузка не понадобилась",
   toastSomePagesFailed: "Не удалось прочитать некоторые страницы: {pages}",
   largePdfHint: "Страницы PDF читаются на устройстве по одной.",

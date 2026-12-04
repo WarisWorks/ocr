@@ -13,7 +13,8 @@ import {
 export const MAX_INPUT_BYTES = 200 * 1024 * 1024;
 const RENDER_LONGEST_EDGE = 2200;
 // Keep legacy Mistral results separate and invalidate on model/processing changes.
-const CACHE_VERSION = "tesseract-7-v1";
+// v2: Markdown structure (headings, paragraphs, tables) and skipped-line recovery.
+const CACHE_VERSION = "tesseract-7-v2";
 
 export type PageStatus = "queued" | "processing" | "done" | "error" | "cached";
 export type OcrFileOptions = {

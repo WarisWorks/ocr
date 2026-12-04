@@ -29,6 +29,10 @@ export const CLAUDE_PRICING: Record<string, ModelPrice> = {
 
 /** Embedding list prices (per 1M tokens). */
 export const EMBEDDING_PRICING: Record<string, number> = {
+  // Local open models run in-process: no per-use cost.
+  "Xenova/multilingual-e5-small": 0,
+  "Xenova/multilingual-e5-base": 0,
+  "Xenova/multilingual-e5-large": 0,
   "text-embedding-3-large": 0.13,
   "text-embedding-3-small": 0.02,
   "embed-multilingual-v3.0": 0.1,

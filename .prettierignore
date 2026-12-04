@@ -7,3 +7,4 @@ package-lock.json
 bun.lock
 routeTree.gen.ts
 src/lib/uyghur-correction
+src/lib/ocr-layout/*.js

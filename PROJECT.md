@@ -17,6 +17,15 @@ building a searchable collection of scanned Uyghur books.
 - Resumable bulk ingestion, OCR, Claude proofreading/QA, chunking, embeddings,
   Supabase storage, usage accounting, and budget controls.
 - `/admin/digitize` for pipeline status, costs, and manual page review.
+- `/library`: public full-text search over digitized books (Uyghur prefix
+  matching), opt-in on-device semantic search, a page reader, and answers
+  grounded in the found passages.
+- Installable app: a service worker (`public/sw.js`) for offline use and
+  faster repeat visits, and a share target so images/PDFs shared from another
+  app open in the scanner (kept on the device). Batch results download as one
+  ZIP of Markdown files.
+- Public, free, read-only library API (`/api/library`), described in
+  `public/openapi.json`. The paid OCR/AI endpoints are not part of it.
 
 ## Stack and architecture
 
@@ -34,7 +43,12 @@ building a searchable collection of scanned Uyghur books.
 - `src/server.ts` wraps SSR failures and reports catastrophic server errors.
 - `pipeline/cli/` and `pipeline/lib/`: standalone Bun jobs. Supabase Postgres,
   Storage, and pgvector store originals, pages, chunks, and usage.
-- `pipeline/migrations/`: schema, retrieval RPC, and admin aggregation views.
+- `pipeline/migrations/`: schema, retrieval RPCs (`match_chunks`,
+  `search_library`), admin aggregation views, and library views.
+- Embeddings default to the free local `Xenova/multilingual-e5-small`
+  (`vector(384)`), run by transformers.js in the pipeline and, for opt-in smart
+  search, in the browser. The library server route reads Supabase with the
+  service-role key, or any Postgres via `LIBRARY_DATABASE_URL`.
   See `pipeline/README.md` for configuration, run order, and pilot instructions.
 
 ## Decisions and constraints
@@ -64,9 +78,10 @@ building a searchable collection of scanned Uyghur books.
   Mistral pages and different model selections cannot silently replace new scans.
   Keep valid/cached PDF pages after individual errors; stop repeated startup
   attempts if the scanner cannot initialize and report that failure once.
-- Browser results contain plain text, without Mistral's table/figure extraction.
-  Existing editing, preview, page views, history and exports accept that shape;
-  table/figure exports need suitable content and do not imply detection.
+- Browser results are Markdown built from Tesseract's geometry by the layout
+  modules vendored from uyghur-ocr (`src/lib/ocr-layout/`): headings, paragraphs
+  and simple tables (aligned columns). Lines Tesseract skips inside a block are
+  re-read. Figures are not detected. Bump `CACHE_VERSION` when output changes.
 - Symbol cleanup is an optional local edit, independent of paid AI actions.
   Target recognizable symbol clusters and a narrow corrupted Arabic token form;
   keep normal numbers/punctuation, links and code where possible. Keep original
