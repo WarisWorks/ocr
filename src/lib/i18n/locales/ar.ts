@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryEn } from "./library";
 
 const ar: Record<keyof typeof en, string> = {
+  ...libraryEn,
   cleanSymbols: "تنظيف الرموز",
   cleanupHint: "تنظيف مجاني على جهازك. يزيل الرموز المشوشة الواضحة؛ راجع النتيجة.",
   cleanupDone: "تم تنظيف الرموز. راجع التغييرات أو تراجع قبل التحرير.",

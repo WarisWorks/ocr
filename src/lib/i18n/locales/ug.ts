@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryUg } from "./library";
 
 const ug: Record<keyof typeof en, string> = {
+  ...libraryUg,
   cleanSymbols: "بەلگىلەرنى تازىلاش",
   cleanupHint:
     "ئۈسكۈنىڭىزدە ھەقسىز تازىلايدۇ. روشەن قالايمىقان بەلگىلەرنى ئۆچۈرىدۇ؛ نەتىجىنى تەكشۈرۈڭ.",

@@ -16,8 +16,8 @@ the vendored Uyghur corrector; Claude and Supabase are new.
 | OCR         | Mistral `mistral-ocr-latest` (same engine as `/api/ocr`)             |
 | Proofread   | Claude **Batch API** — Haiku default, Sonnet on low-confidence pages |
 | QA          | Claude Sonnet, ~5% deterministic sample                              |
-| Embeddings  | OpenAI `text-embedding-3-large` (3072-d), provider-configurable      |
-| Store + RAG | Supabase Postgres + Storage + pgvector (`halfvec`, HNSW)             |
+| Embeddings  | Free local `multilingual-e5-small` (384-d), provider-configurable    |
+| Store + RAG | Supabase Postgres + Storage + pgvector (HNSW) + full-text search     |
 | Runtime     | Bun (TypeScript CLIs; `bun test`)                                    |
 
 ## One-time setup
@@ -27,10 +27,11 @@ the vendored Uyghur corrector; Claude and Supabase are new.
    ```sh
    psql "$SUPABASE_DB_URL" -f pipeline/migrations/0001_init.sql
    psql "$SUPABASE_DB_URL" -f pipeline/migrations/0002_admin_views.sql
+   psql "$SUPABASE_DB_URL" -f pipeline/migrations/0003_library.sql
    ```
 3. **Fill `.env`** from `.env.example` — at minimum `SUPABASE_URL`,
-   `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
-   `MISTRAL_API_KEY`, and `ADMIN_TOKEN`. Bun loads `.env` automatically.
+   `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, and
+   `ADMIN_TOKEN`. Embeddings need no key by default (see below). Bun loads `.env` automatically.
 
 > The service-role key and all API keys are **server-side only** — used by the
 > CLIs and the admin API route, never shipped to the browser.
@@ -67,21 +68,53 @@ before doing anything.
   stores a score + issues and flags pages below `QA_REVIEW_THRESHOLD`.
 - **embed** — chunks best-available text (reviewed > proofread > OCR) into
   ~500–800 token chunks with overlap (never mid-sentence), carrying
-  title/author/year + page range, then embeds and writes the `halfvec` column.
+  title/author/year + page range, then embeds and writes the `embedding` column.
+  The default model runs locally (downloaded once, ~120 MB) and costs nothing.
 - **cost** — `--estimate N` projects cost per stage and per 1,000 pages; default
   shows the daily spend summary, Claude budget remaining, and pipeline progress.
 
-### Retrieval (search.idirak.com)
+### Retrieval and the public library
 
-Query the `match_chunks` RPC with an embedding of the query (same model):
+The app's **/library** page (and `GET/POST /api/library`) searches the books
+with `search_library` from `0003_library.sql`:
+
+- **Keyword** (default, free): Postgres full-text search with the `simple`
+  configuration and _prefix_ matching, so `كىتاب` also finds `كىتابلىرىمىزدا` —
+  Postgres has no Uyghur stemmer, and Uyghur is agglutinative.
+- **Hybrid** (opt-in "Smart search" in the browser): the browser runs the same
+  e5-small model, sends the 384-number query vector, and keyword and vector
+  results are fused with Reciprocal Rank Fusion. Works across languages (an
+  English question finds Uyghur passages).
+- **Ask**: the top passages go to the app's `/api/ai` `answer` action, which
+  answers only from them, with [n] citations.
 
 ```sql
-select * from match_chunks(
-  (select '[…3072 floats…]')::halfvec(3072),  -- query embedding
-  8,                                           -- k
-  '{"year": 1990}'::jsonb                      -- optional filter: document_id/author/year
+select title, page_start, snippet from search_library(
+  'كىتاب',                    -- search text
+  null,                        -- optional query embedding, vector(384)
+  10,                          -- k
+  '{"language": "ug"}'::jsonb  -- optional filter: document_id/author/year/language
 );
 ```
+
+`match_chunks` (vector-only RAG) is still available. The app reads the library
+through the service-role key (Supabase) or, if `LIBRARY_DATABASE_URL` is set,
+straight from any Postgres with these migrations — a local database, Neon,
+or self-hosted. 0003 also enables row-level security (no policies) so the
+anon key cannot read the tables directly.
+
+### Without OCR: load plain text, or try it locally
+
+```sh
+# any Postgres with pgvector ≥0.5: apply 0001–0003, then
+bun run library:seed --db postgres://user@localhost:5432/library book1.txt book2.txt
+LIBRARY_DATABASE_URL=postgres://user@localhost:5432/library bun run dev   # → /library
+```
+
+Each file is one book; pages are split on form feeds, else every 20 lines
+(`--lines-per-page`). `--title/--author/--year/--language` set metadata,
+`--no-embed` skips embeddings (keyword search only). Re-seeding the same file
+is a no-op.
 
 ## Admin console
 
@@ -106,16 +139,16 @@ pdf.js; image-set pages use signed URLs.
 ### Cost projection (defaults)
 
 At the default assumptions (1,200 tokens/page, 15% escalated to Sonnet, 5%
-QA-sampled, OpenAI large embeddings), `cost-report --estimate 1000` projects:
+QA-sampled, free local embeddings), `cost-report --estimate 1000` projects:
 
-| Stage                 | Model                  |                      USD |
-| --------------------- | ---------------------- | -----------------------: |
-| OCR                   | mistral-ocr-latest     |                  $1.0000 |
-| Proofread (Haiku)     | claude-haiku-4-5       |                   ~$3.42 |
-| Proofread (escalated) | claude-sonnet-4-6      |                   ~$1.81 |
-| QA                    | claude-sonnet-4-6      |                   ~$0.53 |
-| Embed                 | text-embedding-3-large |                   ~$0.18 |
-| **Total**             |                        | **~$6.94 / 1,000 pages** |
+| Stage                 | Model                 |                      USD |
+| --------------------- | --------------------- | -----------------------: |
+| OCR                   | mistral-ocr-latest    |                  $1.0000 |
+| Proofread (Haiku)     | claude-haiku-4-5      |                   ~$3.42 |
+| Proofread (escalated) | claude-sonnet-4-6     |                   ~$1.81 |
+| QA                    | claude-sonnet-4-6     |                   ~$0.53 |
+| Embed                 | multilingual-e5-small |                    $0.00 |
+| **Total**             |                       | **~$6.76 / 1,000 pages** |
 
 So ~$300 of Claude credit covers on the order of **40k+ pages**. Re-measure with
 the 20-page pilot and tighten `ESTIMATE_*` env vars against the real numbers
@@ -140,6 +173,9 @@ bun run test:pipeline
 
 Covers chunking (size bounds, overlap, never-mid-sentence, page ranges), the cost
 estimator/pricing math, and idempotency/resumability selectors.
+`LIBRARY_TEST_DATABASE_URL=postgres://… bun run test:pipeline` also runs the
+`search_library` SQL tests (inside a rolled-back transaction) against a
+development database with the migrations applied.
 
 ## Notes & deviations
 
@@ -151,9 +187,14 @@ estimator/pricing math, and idempotency/resumability selectors.
   Claude only caches prefixes above a per-model minimum (Haiku 4096 / Sonnet 2048
   tokens). The default glossary is smaller, so caching is a no-op until the prefix
   grows — the estimator reflects this honestly (no phantom savings).
-- **Embedding dimension.** `chunks.embedding` is `halfvec(3072)` for
-  text-embedding-3-large (pgvector's HNSW on `vector` caps at 2000 dims; halfvec
-  reaches 4000). Switching to a ≤2000-dim provider is a one-line migration change
-  (`halfvec` → `vector`) plus `EMBEDDING_PROVIDER`/`EMBEDDING_DIM`.
+- **Embedding dimension.** `chunks.embedding` is `vector(384)` for the free
+  local `Xenova/multilingual-e5-small` (E5 needs `query:`/`passage:` prefixes;
+  the code adds them). Paid providers stay available via `EMBEDDING_PROVIDER`;
+  for one with other dimensions, change `vector(384)` in 0001/0003 and
+  `EMBEDDING_DIM`. pgvector's HNSW on `vector` caps at 2000 dims; for OpenAI
+  `text-embedding-3-large` (3072) use `halfvec(3072)` (pgvector ≥0.7). The
+  browser's smart search uses e5-small, so it only works with the default model.
+  On 400 held-out Uyghur Wikipedia sentences, a Uyghur paraphrase ranked its
+  source sentence 1st in 3 of 5 probes and top-6 in all 5.
 - **Rasterization** is delegated to Mistral OCR (it accepts PDFs directly), so the
   CLI needs no headless browser/canvas.

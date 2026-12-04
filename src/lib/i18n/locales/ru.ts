@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryEn } from "./library";
 
 const ru: Record<keyof typeof en, string> = {
+  ...libraryEn,
   cleanSymbols: "Очистить символы",
   cleanupHint:
     "Бесплатно на вашем устройстве. Удаляет явный символьный мусор; проверьте результат.",

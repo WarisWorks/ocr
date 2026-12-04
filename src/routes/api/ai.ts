@@ -54,6 +54,10 @@ export const Route = createFileRoute("/api/ai")({
           );
         }
 
+        if (body.action === "answer" && !clean(body.question, 500)) {
+          return json({ error: "A question is required." }, 400);
+        }
+
         const prompt = buildPrompt({
           action: body.action,
           text,
@@ -61,7 +65,9 @@ export const Route = createFileRoute("/api/ai")({
           sourceLanguage: clean(body.sourceLanguage),
           fields: clean(body.fields, 500),
           hints: clean(body.hints, 2000),
+          question: clean(body.question, 500),
         });
+
         const model = process.env.MISTRAL_CHAT_MODEL || "mistral-small-latest";
 
         const controller = new AbortController();
@@ -76,7 +82,10 @@ export const Route = createFileRoute("/api/ai")({
             },
             body: JSON.stringify({
               model,
-              temperature: body.action === "fix" || body.action === "extract" ? 0 : 0.3,
+              temperature:
+                body.action === "fix" || body.action === "extract" || body.action === "answer"
+                  ? 0
+                  : 0.3,
               messages: [
                 { role: "system", content: prompt.system },
                 { role: "user", content: prompt.user },

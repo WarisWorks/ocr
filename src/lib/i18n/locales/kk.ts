@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryEn } from "./library";
 
 const kk: Record<keyof typeof en, string> = {
+  ...libraryEn,
   cleanSymbols: "Таңбаларды тазалау",
   cleanupHint: "Құрылғыңызда тегін тазалау. Айқын артық таңбаларды жояды; нәтижені тексеріңіз.",
   cleanupDone: "Таңбалар тазаланды. Өңдеуден бұрын өзгерістерді тексеріңіз немесе кері қайтарыңыз.",

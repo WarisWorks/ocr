@@ -6,9 +6,9 @@
  * tested, without a server.
  */
 
-export type AiAction = "summarize" | "translate" | "fix" | "extract";
+export type AiAction = "summarize" | "translate" | "fix" | "extract" | "answer";
 
-export const AI_ACTIONS: AiAction[] = ["summarize", "translate", "fix", "extract"];
+export const AI_ACTIONS: AiAction[] = ["summarize", "translate", "fix", "extract", "answer"];
 
 /** Longest input accepted, in characters — roughly 15k tokens of prose. */
 export const MAX_AI_INPUT = 60_000;
@@ -27,6 +27,8 @@ export type AiRequest = {
    * Hints only — the model decides from context.
    */
   hints?: string;
+  /** For answer: the reader's question; `text` holds the numbered passages. */
+  question?: string;
 };
 
 export type AiResponse = {
@@ -79,6 +81,12 @@ export function buildPrompt(req: AiRequest): { system: string; user: string; jso
             : ""
         } ${bare}`,
         user: req.text,
+        json: false,
+      };
+    case "answer":
+      return {
+        system: `You answer questions about a library of digitized books, using only the numbered passages the user gives you (they come from a search and may contain OCR errors).${source} Answer in the language of the question, in a few sentences. Cite the passages you used as [1], [2]. If the passages do not contain the answer, say that the library passages do not answer it — never fill the gap from general knowledge. ${UYGHUR_NOTE} ${bare}`,
+        user: `Question: ${req.question ?? ""}\n\nPassages:\n${req.text}`,
         json: false,
       };
     case "extract": {

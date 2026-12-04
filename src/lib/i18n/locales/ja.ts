@@ -1,6 +1,8 @@
 import type en from "./en";
+import { libraryEn } from "./library";
 
 const ja: Record<keyof typeof en, string> = {
+  ...libraryEn,
   cleanSymbols: "記号を除去",
   cleanupHint: "端末内で無料処理。明らかな記号ノイズを除去します。結果を確認してください。",
   cleanupDone: "記号を除去しました。編集前に変更を確認するか、元に戻してください。",

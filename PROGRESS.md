@@ -72,6 +72,16 @@ for production.
   its benchmark). Verified in a real browser: heading, paragraphs and a 3×3
   Uyghur table render in Preview. Cache version bumped to `tesseract-7-v2`.
 
+- Searchable library (`/library`, `/library/$id`, `/api/library`): keyword
+  search with Uyghur prefix matching, opt-in in-browser "smart" (hybrid) search,
+  a page reader, and an "Ask" box that answers only from the found passages via
+  the new `/api/ai` `answer` action. Migration `0003_library.sql` adds the FTS
+  column, `search_library` (RRF fusion), the library views and RLS. Embeddings
+  now default to the free local `multilingual-e5-small` (`vector(384)`).
+  Reads go through Supabase or any Postgres via `LIBRARY_DATABASE_URL`;
+  `bun run library:seed` loads plain-text books. Tested on local Postgres 16
+  (pgvector 0.6) with sample books; not yet connected to a hosted database.
+
 ## In Progress
 
 - No remaining integration/deployment work for the selected free scanner.
@@ -85,6 +95,10 @@ for production.
   comparable to Mistral; handwriting, table and figure detection are not included.
 - Confirm migration/environment setup and the documented 20-page pipeline pilot
   before a bulk run; live provider/database execution was not checked this session.
+- Connect the library to a hosted database (the Supabase free plan's two-project
+  limit is reached; a free Neon/other Postgres works via `LIBRARY_DATABASE_URL`),
+  apply 0001–0003, seed or embed books, and set the env var on Vercel.
+- Translate the library strings beyond English and Uyghur (others show English).
 
 ## Known Issues
 

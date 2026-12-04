@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { to: "/" as const, labelKey: "navHome" as const },
   { to: "/history" as const, labelKey: "navHistory" as const },
+  { to: "/library" as const, labelKey: "navLibrary" as const },
 ];
 
 export function Navbar() {

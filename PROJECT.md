@@ -17,6 +17,9 @@ building a searchable collection of scanned Uyghur books.
 - Resumable bulk ingestion, OCR, Claude proofreading/QA, chunking, embeddings,
   Supabase storage, usage accounting, and budget controls.
 - `/admin/digitize` for pipeline status, costs, and manual page review.
+- `/library`: public full-text search over digitized books (Uyghur prefix
+  matching), opt-in on-device semantic search, a page reader, and answers
+  grounded in the found passages.
 
 ## Stack and architecture
 
@@ -34,7 +37,12 @@ building a searchable collection of scanned Uyghur books.
 - `src/server.ts` wraps SSR failures and reports catastrophic server errors.
 - `pipeline/cli/` and `pipeline/lib/`: standalone Bun jobs. Supabase Postgres,
   Storage, and pgvector store originals, pages, chunks, and usage.
-- `pipeline/migrations/`: schema, retrieval RPC, and admin aggregation views.
+- `pipeline/migrations/`: schema, retrieval RPCs (`match_chunks`,
+  `search_library`), admin aggregation views, and library views.
+- Embeddings default to the free local `Xenova/multilingual-e5-small`
+  (`vector(384)`), run by transformers.js in the pipeline and, for opt-in smart
+  search, in the browser. The library server route reads Supabase with the
+  service-role key, or any Postgres via `LIBRARY_DATABASE_URL`.
   See `pipeline/README.md` for configuration, run order, and pilot instructions.
 
 ## Decisions and constraints

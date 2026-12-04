@@ -1,4 +1,7 @@
+import { libraryEn } from "./library";
+
 const en = {
+  ...libraryEn,
   cleanSymbols: "Clean symbols",
   cleanupHint: "Free cleanup on your device. Removes obvious symbol noise; review the result.",
   cleanupDone: "Symbols cleaned. Review the changes or undo before editing.",

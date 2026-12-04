@@ -171,6 +171,7 @@ export function AiActions({ text, detectedLanguage, images, onReplace }: Props) 
     translate: t("aiTitleTranslate"),
     fix: t("aiTitleFix"),
     extract: t("aiTitleExtract"),
+    answer: t("libraryAnswerTitle"),
   };
 
   const disabled = !text.trim() || running !== null;
