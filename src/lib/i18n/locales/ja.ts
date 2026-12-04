@@ -42,6 +42,8 @@ const ja: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "言語",
   dropzoneTitle: "ドラッグ&ドロップ、またはクリックしてアップロード",
   dropzoneSubtitle: "画像は50 MB、PDFは200 MBまで",
+  uploadFromPhotos: "写真",
+  uploadFromFiles: "ファイル",
   removeFile: "ファイルを削除",
 
   pdfPagesHint:

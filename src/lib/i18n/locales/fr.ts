@@ -52,6 +52,8 @@ const fr: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Langue",
   dropzoneTitle: "Glissez-déposez ou cliquez pour importer",
   dropzoneSubtitle: "Images jusqu’à 50 Mo / PDF jusqu’à 200 Mo",
+  uploadFromPhotos: "Photothèque",
+  uploadFromFiles: "Fichiers",
   removeFile: "Retirer le fichier",
   dropOverlayTitle: "Déposez où vous voulez",
   dropOverlaySubtitle: "Relâchez pour charger votre image ou votre PDF",

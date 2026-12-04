@@ -49,6 +49,8 @@ const ko: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "언어",
   dropzoneTitle: "끌어다 놓거나 클릭해서 업로드",
   dropzoneSubtitle: "이미지 최대 50 MB / PDF 최대 200 MB",
+  uploadFromPhotos: "사진",
+  uploadFromFiles: "파일",
   removeFile: "파일 삭제",
   dropOverlayTitle: "어디에나 놓으세요",
   dropOverlaySubtitle: "놓으면 이미지나 PDF를 불러옵니다",

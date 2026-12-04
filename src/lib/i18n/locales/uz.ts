@@ -44,6 +44,8 @@ const uz: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Til",
   dropzoneTitle: "Sudrab tashlang yoki yuklash uchun bosing",
   dropzoneSubtitle: "Rasmlar 50 MB / PDF 200 MB gacha",
+  uploadFromPhotos: "Rasmlar",
+  uploadFromFiles: "Fayllar",
   removeFile: "Faylni o‘chirish",
 
   pdfPagesHint:

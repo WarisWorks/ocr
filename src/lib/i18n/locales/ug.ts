@@ -44,6 +44,8 @@ const ug: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "تىل",
   dropzoneTitle: "سۆرەپ تاشلاڭ ياكى يۈكلەش ئۈچۈن چېكىڭ",
   dropzoneSubtitle: "رەسىم · 50 MB / PDF · 200 MB غىچە",
+  uploadFromPhotos: "رەسىملەر",
+  uploadFromFiles: "ھۆججەتلەر",
   removeFile: "ھۆججەتنى ئۆچۈرۈش",
 
   pdfPagesHint:

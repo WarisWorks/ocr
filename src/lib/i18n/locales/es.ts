@@ -51,6 +51,8 @@ const es: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Idioma",
   dropzoneTitle: "Arrastra y suelta o haz clic para subir",
   dropzoneSubtitle: "Imágenes hasta 50 MB / PDF hasta 200 MB",
+  uploadFromPhotos: "Fotos",
+  uploadFromFiles: "Archivos",
   removeFile: "Quitar archivo",
   dropOverlayTitle: "Suéltalo donde quieras",
   dropOverlaySubtitle: "Suelta para cargar tu imagen o PDF",
