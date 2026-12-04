@@ -14,7 +14,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +33,7 @@ const FILES = [
   "morphology.js",
   "lexicon.js",
   "suggest.js",
+  "lexiconLoader.js",
   "data/roots.js",
 ];
 
@@ -57,7 +58,16 @@ await writeFile(
   `${stamp}export { normalize, describeNormalization, findAmbiguousCharacters } from './normalize';
 export { analyze, suggestFor, applyCorrections } from './suggest';
 export { getLexicon } from './lexicon';
+export { ensureFullLexicon } from './lexiconLoader';
 export { isArabicScript } from './tokenize';
 `,
 );
+// The 60k-word list the loader fetches at /lexicon/ug-wiki.tsv, and its
+// attribution (Wikipedia text, CC BY-SA).
+await mkdir(join(root, "public", "lexicon"), { recursive: true });
+for (const file of ["ug-wiki.tsv", "ATTRIBUTION.txt"]) {
+  await copyFile(join(source, "public", "lexicon", file), join(root, "public", "lexicon", file));
+  console.log(`copied public/lexicon/${file}`);
+}
+
 console.log(`\nVendored uyghur-ocr@${commit} into src/lib/uyghur-correction/`);

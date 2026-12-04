@@ -1,4 +1,4 @@
-// Vendored from WarisWorks/uyghur-ocr src/correction @ 689c427.
+// Vendored from WarisWorks/uyghur-ocr src/correction @ 56bf727.
 // Do not edit here — change it upstream and run `node scripts/sync-uyghur-correction.mjs`.
 
 /**
@@ -35,6 +35,13 @@ const MIN_SIMILARITY = 0.6;
  * near-ties between single-substitution candidates.
  */
 const PREFERRED_BONUS = 0.05;
+
+/**
+ * Ranking bonus for common words, scaled by `Lexicon#commonness` (0..1). Kept
+ * below PREFERRED_BONUS so a word the user confirmed still beats a merely
+ * frequent one, and well below the similarity gap of one extra edit.
+ */
+const FREQUENCY_BONUS = 0.03;
 
 /** Words shorter than this produce too many equally-plausible neighbours. */
 const MIN_WORD_LENGTH = 3;
@@ -184,7 +191,9 @@ export function suggestFor(word, lexicon = getLexicon()) {
 
   // A word the user has confirmed before is the better guess for their
   // documents; it wins ties and near-ties against seed words.
-  const rank = (suggestion) => suggestion.similarity + (suggestion.preferred ? PREFERRED_BONUS : 0);
+  const rank = (suggestion) => suggestion.similarity
+    + (suggestion.preferred ? PREFERRED_BONUS : 0)
+    + FREQUENCY_BONUS * (lexicon.commonness?.(stemOf(suggestion.text, lexicon)) ?? 0);
   for (const suggestion of found.values()) {
     if (lexicon.isPreferred?.(suggestion.text) || lexicon.isPreferred?.(stemOf(suggestion.text, lexicon))) {
       suggestion.preferred = true;

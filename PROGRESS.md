@@ -62,6 +62,11 @@ for production.
 - Added 14 cleanup regressions and verified the English/Uyghur UI, empty-result
   Undo, repeated cleanup, manual-edit invalidation and independent file snapshots.
 
+- Vendored the uyghur-ocr correction engine @56bf727: a 60k-word Uyghur lexicon
+  (`public/lexicon/ug-wiki.tsv`, from Uyghur Wikipedia, CC BY-SA) loaded on the
+  first AI "Fix" of Uyghur text. On uyghur-ocr's 20-page benchmark, hint
+  precision rose from ~11% to ~63% and top-1 suggestion accuracy from ~8% to ~60%.
+
 ## In Progress
 
 - No remaining integration/deployment work for the selected free scanner.

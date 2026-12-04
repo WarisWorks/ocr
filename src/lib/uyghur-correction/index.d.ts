@@ -30,3 +30,5 @@ export function applyCorrections(
   accepted: Array<{ start: number; end: number; replacement: string }>,
 ): string;
 export function isArabicScript(text: string): boolean;
+/** Fetch the 60k-word lexicon once (falls back to the seed list on failure). */
+export function ensureFullLexicon(options?: { url?: string }): Promise<unknown | null>;
