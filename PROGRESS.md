@@ -67,6 +67,11 @@ for production.
   first AI "Fix" of Uyghur text. On uyghur-ocr's 20-page benchmark, hint
   precision rose from ~11% to ~63% and top-1 suggestion accuracy from ~8% to ~60%.
 
+- Browser OCR now outputs structured Markdown (headings, paragraphs, tables)
+  and re-reads lines Tesseract skipped (uyghur-ocr@8f489ed; CER 3.4% → 2.3% on
+  its benchmark). Verified in a real browser: heading, paragraphs and a 3×3
+  Uyghur table render in Preview. Cache version bumped to `tesseract-7-v2`.
+
 ## In Progress
 
 - No remaining integration/deployment work for the selected free scanner.

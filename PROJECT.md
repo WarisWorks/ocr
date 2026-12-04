@@ -64,9 +64,10 @@ building a searchable collection of scanned Uyghur books.
   Mistral pages and different model selections cannot silently replace new scans.
   Keep valid/cached PDF pages after individual errors; stop repeated startup
   attempts if the scanner cannot initialize and report that failure once.
-- Browser results contain plain text, without Mistral's table/figure extraction.
-  Existing editing, preview, page views, history and exports accept that shape;
-  table/figure exports need suitable content and do not imply detection.
+- Browser results are Markdown built from Tesseract's geometry by the layout
+  modules vendored from uyghur-ocr (`src/lib/ocr-layout/`): headings, paragraphs
+  and simple tables (aligned columns). Lines Tesseract skips inside a block are
+  re-read. Figures are not detected. Bump `CACHE_VERSION` when output changes.
 - Symbol cleanup is an optional local edit, independent of paid AI actions.
   Target recognizable symbol clusters and a narrow corrupted Arabic token form;
   keep normal numbers/punctuation, links and code where possible. Keep original

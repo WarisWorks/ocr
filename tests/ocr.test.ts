@@ -101,7 +101,7 @@ describe("free browser OCR", () => {
     const result = await ocrFile(image(), { language: "ug" });
     expect(result.fromCache).toBe(1);
     expect(fixture.create).toHaveBeenCalledTimes(1);
-    expect(fixture.writeCache.mock.calls[0]?.[0]).toBe("tesseract-7-v1:fixture-hash:all:ug");
+    expect(fixture.writeCache.mock.calls[0]?.[0]).toBe("tesseract-7-v2:fixture-hash:all:ug");
     await ocrFile(image(), { language: "en" });
     expect(fixture.create).toHaveBeenCalledTimes(2);
     expect(fixture.stored.size).toBe(2);
@@ -145,7 +145,7 @@ describe("free browser OCR", () => {
   test("a model startup failure is reported once while later cached pages survive", async () => {
     const fixture = scannerFixture();
     const cached = { page: 4, markdown: "Cached", images: [], dimensions: null };
-    fixture.stored.set("tesseract-7-v1:fixture-hash:4:ug", cached);
+    fixture.stored.set("tesseract-7-v2:fixture-hash:4:ug", cached);
     fixture.create.mockImplementation(async () => {
       throw new browser.BrowserOcrError("ocrDownloadFailed");
     });

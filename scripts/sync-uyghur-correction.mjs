@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Vendor the Uyghur correction engine from the uyghur-ocr app.
+ * Vendor the Uyghur correction engine, and the OCR layout modules (line
+ * recovery, structure detection), from the uyghur-ocr app.
  *
  * Both UyghurAI OCR apps use the same engine; uyghur-ocr is where it is
  * developed and tested. This copies the pure modules (no storage, no UI) into
@@ -62,6 +63,17 @@ export { ensureFullLexicon } from './lexiconLoader';
 export { isArabicScript } from './tokenize';
 `,
 );
+// Layout modules: skipped-line recovery and structure detection. Pure JS that
+// takes Tesseract's own result shapes, so it runs unchanged on this app's worker.
+const layoutTo = join(root, "src", "lib", "ocr-layout");
+await mkdir(layoutTo, { recursive: true });
+const layoutStamp = stamp.replace("src/correction", "src/ocr");
+for (const file of ["recovery.js", "structure.js"]) {
+  const body = await readFile(join(source, "src", "ocr", file), "utf8");
+  await writeFile(join(layoutTo, file), layoutStamp + body);
+  console.log(`synced ocr/${file}`);
+}
+
 // The 60k-word list the loader fetches at /lexicon/ug-wiki.tsv, and its
 // attribution (Wikipedia text, CC BY-SA).
 await mkdir(join(root, "public", "lexicon"), { recursive: true });
