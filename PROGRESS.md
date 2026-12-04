@@ -82,6 +82,15 @@ for production.
   `bun run library:seed` loads plain-text books. Tested on local Postgres 16
   (pgvector 0.6) with sample books; not yet connected to a hosted database.
 
+- Installable app: service worker (network-first pages, cache-first hashed
+  assets and pinned CDN engine files, `/api/*` never cached; registered only
+  in production on the real site, not in editor previews), Web Share Target
+  (`/share-target`), batch "Download all (.zip)", and the library API
+  documented in `public/openapi.json` (contract-tested against the code).
+  Verified in Chromium on a production build: offline reload, sharing two
+  images, batch OCR and the ZIP. The manifest no longer lists screenshots
+  that never existed. Bump `VERSION` in `public/sw.js` when caching rules change.
+
 ## In Progress
 
 - No remaining integration/deployment work for the selected free scanner.

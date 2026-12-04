@@ -97,6 +97,14 @@ select title, page_start, snippet from search_library(
 );
 ```
 
+The same endpoint is a free public API (no key, 60 requests/minute per
+client), described in [`public/openapi.json`](../public/openapi.json):
+
+```sh
+curl "https://aiocr.idirak.com/api/library?q=كىتاب&limit=5"
+curl "https://aiocr.idirak.com/api/library?documents=1"
+```
+
 `match_chunks` (vector-only RAG) is still available. The app reads the library
 through the service-role key (Supabase) or, if `LIBRARY_DATABASE_URL` is set,
 straight from any Postgres with these migrations — a local database, Neon,

@@ -209,6 +209,8 @@ const ug: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} بەت",
   extractAllButton: "ھەممىنى ئېلىش ({count})",
   toastBatchDone: "{count} ھۆججەتتىن تېكىست ئېلىندى",
+  queueDownloadAll: "ھەممىنى چۈشۈرۈش (.zip)",
+  toastSharedFiles: "ھەمبەھىرلەنگەن {count} ھۆججەت قوشۇلدى",
   toastFromCache: "{count} بەت بۇ توركۆرگۈچنىڭ غەملىكىدىن ئېلىندى — قايتا يوللاشنىڭ ھاجىتى يوق",
   toastSomePagesFailed: "بەزى بەتلەرنى ئوقۇغىلى بولمىدى: {pages}",
   largePdfHint: "PDF بەتلىرى ئۈسكۈنىڭىزدە بىر-بىرلەپ ئوقۇلىدۇ.",

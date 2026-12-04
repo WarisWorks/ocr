@@ -192,6 +192,8 @@ const zh: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} 页",
   extractAllButton: "全部提取（{count}）",
   toastBatchDone: "已提取 {count} 个文件",
+  queueDownloadAll: "全部下载 (.zip)",
+  toastSharedFiles: "已添加 {count} 个共享文件",
   toastFromCache: "已复用浏览器缓存中的 {count} 页——无需上传",
   toastSomePagesFailed: "部分页面无法读取：{pages}",
   largePdfHint: "在设备上逐页识别 PDF。",

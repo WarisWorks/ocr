@@ -206,6 +206,8 @@ const de: Record<keyof typeof en, string> = {
   queuePagesProgress: "{done}/{total} Seiten",
   extractAllButton: "Alle extrahieren ({count})",
   toastBatchDone: "{count} Dateien extrahiert",
+  queueDownloadAll: "Alle herunterladen (.zip)",
+  toastSharedFiles: "{count} geteilte Dateien hinzugefügt",
   toastFromCache: "{count} Seite(n) aus dem Browser-Cache übernommen – kein Upload nötig",
   toastSomePagesFailed: "Einige Seiten konnten nicht gelesen werden: {pages}",
   largePdfHint: "PDFs werden auf deinem Gerät Seite für Seite gelesen.",

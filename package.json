@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:ocr": "bun test tests/ocr.test.ts tests/ocr-cleanup.test.ts tests/ocr-structure.test.ts tests/library.test.ts",
+    "test:ocr": "bun test tests/ocr.test.ts tests/ocr-cleanup.test.ts tests/ocr-structure.test.ts tests/library.test.ts tests/pwa-api.test.ts",
     "digitize:ingest": "bun run pipeline/cli/ingest.ts",
     "digitize:ocr": "bun run pipeline/cli/ocr.ts",
     "digitize:proofread": "bun run pipeline/cli/proofread.ts",

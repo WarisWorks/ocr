@@ -267,3 +267,21 @@ export async function exportAs(format: ExportFormat, input: ExportInput): Promis
       return true;
   }
 }
+
+/**
+ * Every finished file of a batch as one ZIP: `<file name>.md` each (the same
+ * Markdown the editor shows), with repeated names numbered.
+ */
+export function toBatchZip(items: Array<{ name: string; text: string }>): Uint8Array<ArrayBuffer> {
+  const used = new Set<string>();
+  const entries = items
+    .filter((item) => item.text.trim())
+    .map((item) => {
+      const base = baseName(item.name).replace(/[\\/:*?"<>|]+/g, "_");
+      let name = `${base}.md`;
+      for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} (${n}).md`;
+      used.add(name.toLowerCase());
+      return { name, data: item.text };
+    });
+  return createZip(entries);
+}

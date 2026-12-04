@@ -20,6 +20,12 @@ building a searchable collection of scanned Uyghur books.
 - `/library`: public full-text search over digitized books (Uyghur prefix
   matching), opt-in on-device semantic search, a page reader, and answers
   grounded in the found passages.
+- Installable app: a service worker (`public/sw.js`) for offline use and
+  faster repeat visits, and a share target so images/PDFs shared from another
+  app open in the scanner (kept on the device). Batch results download as one
+  ZIP of Markdown files.
+- Public, free, read-only library API (`/api/library`), described in
+  `public/openapi.json`. The paid OCR/AI endpoints are not part of it.
 
 ## Stack and architecture
 
