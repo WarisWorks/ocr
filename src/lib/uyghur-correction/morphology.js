@@ -1,4 +1,4 @@
-// Vendored from WarisWorks/uyghur-ocr src/correction @ 7fac12c.
+// Vendored from WarisWorks/uyghur-ocr src/correction @ ffccc59.
 // Do not edit here — change it upstream and run `node scripts/sync-uyghur-correction.mjs`.
 
 /**
@@ -364,4 +364,26 @@ export function unraise(stem) {
   if (i < 1) return [];
   for (let j = i + 1; j < stem.length; j++) if (VOWELS.has(stem[j])) return [];
   return ['ا', 'ە'].map((v) => stem.slice(0, i) + v + stem.slice(i + 1));
+}
+
+/** Possessive forms that attach only after a vowel, or only after a consonant. */
+const AFTER_VOWEL = new Set(['م', 'ڭ', 'مىز', 'ڭىز', 'ڭلار', 'ڭلەر', 'سى']);
+const AFTER_CONSONANT = new Set(['ىم', 'ۇم', 'ۈم', 'ىڭ', 'ۇڭ', 'ۈڭ', 'ىمىز', 'ۇمىز', 'ۈمىز', 'ىڭىز', 'ۇڭىز', 'ۈڭىز', 'ىڭلار', 'ىڭلەر', 'ى']);
+
+/**
+ * Whether the suffix next to the stem has the right shape for how the stem
+ * ends: كىتابىم but ئانام, never *كىتابم or *ئانائىم. OCR that drops or adds
+ * an ى can otherwise produce a form that segments cleanly.
+ *
+ * @param {string} stem
+ * @param {Array<{suffix: string}>} suffixes  outermost first, as from `segment`
+ * @returns {boolean}
+ */
+export function attachesCleanly(stem, suffixes) {
+  if (!suffixes.length) return true;
+  const inner = suffixes[suffixes.length - 1].suffix;
+  const endsInVowel = VOWELS.has(stem[stem.length - 1]);
+  if (AFTER_VOWEL.has(inner)) return endsInVowel;
+  if (AFTER_CONSONANT.has(inner)) return !endsInVowel;
+  return true;
 }
