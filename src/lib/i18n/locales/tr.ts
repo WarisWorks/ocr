@@ -1,8 +1,8 @@
 import type en from "./en";
-import { libraryEn } from "./library";
+import { libraryTr } from "./library";
 
 const tr: Record<keyof typeof en, string> = {
-  ...libraryEn,
+  ...libraryTr,
   cleanSymbols: "Simgeleri temizle",
   cleanupHint:
     "Cihazınızda ücretsiz temizlik. Belirgin simge hatalarını kaldırır; sonucu kontrol edin.",

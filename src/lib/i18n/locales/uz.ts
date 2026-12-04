@@ -1,8 +1,8 @@
 import type en from "./en";
-import { libraryEn } from "./library";
+import { libraryUz } from "./library";
 
 const uz: Record<keyof typeof en, string> = {
-  ...libraryEn,
+  ...libraryUz,
   cleanSymbols: "Belgilarni tozalash",
   cleanupHint:
     "Qurilmangizda bepul tozalash. Aniq noto‘g‘ri belgilarni olib tashlaydi; natijani tekshiring.",

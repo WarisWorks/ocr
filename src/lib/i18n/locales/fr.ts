@@ -1,8 +1,8 @@
 import type en from "./en";
-import { libraryEn } from "./library";
+import { libraryFr } from "./library";
 
 const fr: Record<keyof typeof en, string> = {
-  ...libraryEn,
+  ...libraryFr,
   cleanSymbols: "Nettoyer les symboles",
   cleanupHint:
     "Nettoyage gratuit sur votre appareil. Supprime les symboles manifestement parasites ; vérifiez le résultat.",

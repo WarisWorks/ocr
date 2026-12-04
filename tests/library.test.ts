@@ -210,3 +210,30 @@ describe("/api/library handler", () => {
     }
   });
 });
+
+const SAME_AS_ENGLISH = new Set(["libraryFr.libraryPage", "libraryFr.libraryPages"]);
+
+describe("library translations", () => {
+  test("every language translates every string and keeps its placeholders", async () => {
+    const all = await import("@/lib/i18n/locales/library");
+    const en = all.libraryEn as Record<string, string>;
+    const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+    const others = Object.entries(all).filter(([name]) => name !== "libraryEn");
+    expect(others.map(([name]) => name).sort()).toEqual(
+      ["Ar", "De", "Es", "Fr", "Ja", "Kk", "Ko", "Ru", "Tr", "Ug", "Uz", "Zh"].map(
+        (l) => `library${l}`,
+      ),
+    );
+    for (const [name, dict] of others) {
+      const strings = dict as Record<string, string>;
+      expect(Object.keys(strings).sort(), name).toEqual(Object.keys(en).sort());
+      for (const key of Object.keys(en)) {
+        expect(strings[key].trim(), `${name}.${key}`).not.toBe("");
+        // Identical to English only where that is the correct translation.
+        if (!SAME_AS_ENGLISH.has(`${name}.${key}`))
+          expect(strings[key], `${name}.${key}`).not.toBe(en[key]);
+        expect(placeholders(strings[key]), `${name}.${key}`).toBe(placeholders(en[key]));
+      }
+    }
+  });
+});

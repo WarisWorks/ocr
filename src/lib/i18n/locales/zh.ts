@@ -1,8 +1,8 @@
 import type en from "./en";
-import { libraryEn } from "./library";
+import { libraryZh } from "./library";
 
 const zh: Record<keyof typeof en, string> = {
-  ...libraryEn,
+  ...libraryZh,
   cleanSymbols: "清理符号",
   cleanupHint: "在设备上免费处理。删除明显的杂乱符号；请检查结果。",
   cleanupDone: "符号已清理。编辑前请检查更改或撤销。",

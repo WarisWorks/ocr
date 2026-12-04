@@ -80,7 +80,8 @@ for production.
   now default to the free local `multilingual-e5-small` (`vector(384)`).
   Reads go through Supabase or any Postgres via `LIBRARY_DATABASE_URL`;
   `bun run library:seed` loads plain-text books. Tested on local Postgres 16
-  (pgvector 0.6) with sample books; not yet connected to a hosted database.
+  (pgvector 0.6) with sample books; not yet connected to a hosted database. The library
+  strings are translated into all 13 UI languages (`locales/library.ts`).
 
 - Installable app: service worker (network-first pages, cache-first hashed
   assets and pinned CDN engine files, `/api/*` never cached; registered only
@@ -107,7 +108,6 @@ for production.
 - Connect the library to a hosted database (the Supabase free plan's two-project
   limit is reached; a free Neon/other Postgres works via `LIBRARY_DATABASE_URL`),
   apply 0001–0003, seed or embed books, and set the env var on Vercel.
-- Translate the library strings beyond English and Uyghur (others show English).
 
 ## Known Issues
 

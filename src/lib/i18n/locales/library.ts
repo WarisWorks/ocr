@@ -1,6 +1,7 @@
 /**
- * Strings for the searchable library (/library). English and Uyghur are
- * translated; the other interface languages use English until translated.
+ * Strings for the searchable library (/library), in every interface language.
+ * Kept together so a new string is added to all languages in one place; each
+ * locale file spreads its own object.
  */
 
 export const libraryEn = {
@@ -67,4 +68,380 @@ export const libraryUg: Record<keyof typeof libraryEn, string> = {
     "پەقەت تېپىلغان بۆلەكلەرگە ئاساسەن، مەنبەسىنى كۆرسىتىپ جاۋاب بېرىدۇ. AI مۇلازىمىتىنى ئىشلىتىدۇ.",
   libraryAnswerTitle: "جاۋاب",
   libraryAnswerFailed: "جاۋاب ئالغىلى بولمىدى. قايتا سىناڭ.",
+};
+
+export const libraryAr: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "المكتبة",
+  libraryTitle: "المكتبة الرقمية",
+  librarySubtitle: "ابحث في النص الكامل للكتب المرقمنة. تجد الكلمة أيضًا صيغها المتصلة باللواحق.",
+  librarySearchPlaceholder: "ابحث عن كلمات أو عبارات…",
+  librarySearch: "بحث",
+  librarySmartSearch: "البحث الذكي",
+  librarySmartSearchHint:
+    "يجد أيضًا المقاطع ذات المعنى نفسه بأي لغة. يُنزَّل نموذج بحجم 120 ميغابايت تقريبًا مرة واحدة ويعمل على جهازك.",
+  librarySmartLoading: "جارٍ تحميل نموذج البحث الذكي… {progress}%",
+  librarySmartFailed: "تعذّر تحميل البحث الذكي، لذا هذه نتائج البحث بالكلمات فقط.",
+  libraryResultsCount: "عدد المقاطع: {count}",
+  libraryNoResults: "لم يُعثر على مقاطع. جرّب كلمة أقصر أو بداية الكلمة.",
+  libraryBooks: "الكتب",
+  libraryBookPages: "عدد الصفحات: {count}",
+  libraryEmpty: "لا توجد كتب في المكتبة بعد.",
+  libraryNotConfigured: "المكتبة غير متصلة بقاعدة بيانات بعد.",
+  libraryError: "تعذّر تحميل المكتبة. حاول مرة أخرى.",
+  libraryPage: "الصفحة {page}",
+  libraryPages: "الصفحات {start}–{end}",
+  libraryBack: "العودة إلى المكتبة",
+  libraryFindInBook: "ابحث في هذا الكتاب",
+  librarySourceReviewed: "تمت مراجعته",
+  librarySourceProofread: "دقّقه الذكاء الاصطناعي",
+  librarySourceOcr: "OCR، لم يُدقَّق بعد",
+  libraryAsk: "اسأل",
+  libraryAskPlaceholder: "اطرح سؤالًا عن هذه المقاطع…",
+  libraryAskHint:
+    "يجيب من المقاطع التي عُثر عليها فقط، مع الإشارة إلى مصادرها. يستخدم خدمة الذكاء الاصطناعي.",
+  libraryAnswerTitle: "الإجابة",
+  libraryAnswerFailed: "تعذّر الحصول على إجابة. حاول مرة أخرى.",
+};
+
+export const libraryJa: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "ライブラリ",
+  libraryTitle: "デジタルライブラリ",
+  librarySubtitle:
+    "デジタル化された書籍の全文を検索します。語で検索すると、接尾辞の付いた形も見つかります。",
+  librarySearchPlaceholder: "語句を検索…",
+  librarySearch: "検索",
+  librarySmartSearch: "スマート検索",
+  librarySmartSearchHint:
+    "同じ意味の箇所も、言語を問わず見つけます。約120 MBのモデルを一度だけダウンロードし、お使いの端末で実行します。",
+  librarySmartLoading: "スマート検索のモデルを読み込み中… {progress}%",
+  librarySmartFailed:
+    "スマート検索を読み込めなかったため、キーワード検索の結果のみを表示しています。",
+  libraryResultsCount: "{count}件の箇所",
+  libraryNoResults: "該当する箇所が見つかりません。短い語や語の先頭部分で試してください。",
+  libraryBooks: "書籍",
+  libraryBookPages: "{count}ページ",
+  libraryEmpty: "ライブラリにはまだ書籍がありません。",
+  libraryNotConfigured: "ライブラリはまだデータベースに接続されていません。",
+  libraryError: "ライブラリを読み込めませんでした。もう一度お試しください。",
+  libraryPage: "{page}ページ",
+  libraryPages: "{start}–{end}ページ",
+  libraryBack: "ライブラリに戻る",
+  libraryFindInBook: "この本の中を検索",
+  librarySourceReviewed: "確認済み",
+  librarySourceProofread: "AI校正済み",
+  librarySourceOcr: "OCR(未校正)",
+  libraryAsk: "質問",
+  libraryAskPlaceholder: "これらの箇所について質問する…",
+  libraryAskHint: "見つかった箇所だけをもとに、出典付きで回答します。AIサービスを使用します。",
+  libraryAnswerTitle: "回答",
+  libraryAnswerFailed: "回答を取得できませんでした。もう一度お試しください。",
+};
+
+export const libraryKo: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "도서관",
+  libraryTitle: "디지털 도서관",
+  librarySubtitle:
+    "디지털화된 책의 전문을 검색합니다. 단어로 검색하면 접미사가 붙은 형태도 찾습니다.",
+  librarySearchPlaceholder: "단어나 구절 검색…",
+  librarySearch: "검색",
+  librarySmartSearch: "스마트 검색",
+  librarySmartSearchHint:
+    "같은 의미의 구절도 언어와 관계없이 찾습니다. 약 120 MB 모델을 한 번 내려받아 기기에서 실행합니다.",
+  librarySmartLoading: "스마트 검색 모델을 불러오는 중… {progress}%",
+  librarySmartFailed: "스마트 검색을 불러오지 못해 키워드 검색 결과만 표시합니다.",
+  libraryResultsCount: "구절 {count}개",
+  libraryNoResults: "구절을 찾지 못했습니다. 더 짧은 단어나 단어의 앞부분으로 검색해 보세요.",
+  libraryBooks: "책",
+  libraryBookPages: "{count}쪽",
+  libraryEmpty: "도서관에 아직 책이 없습니다.",
+  libraryNotConfigured: "도서관이 아직 데이터베이스에 연결되지 않았습니다.",
+  libraryError: "도서관을 불러오지 못했습니다. 다시 시도해 주세요.",
+  libraryPage: "{page}쪽",
+  libraryPages: "{start}–{end}쪽",
+  libraryBack: "도서관으로 돌아가기",
+  libraryFindInBook: "이 책에서 검색",
+  librarySourceReviewed: "검토 완료",
+  librarySourceProofread: "AI 교정",
+  librarySourceOcr: "OCR, 아직 교정 전",
+  libraryAsk: "질문",
+  libraryAskPlaceholder: "이 구절에 대해 질문하세요…",
+  libraryAskHint: "찾은 구절만을 근거로 출처와 함께 답합니다. AI 서비스를 사용합니다.",
+  libraryAnswerTitle: "답변",
+  libraryAnswerFailed: "답변을 받지 못했습니다. 다시 시도해 주세요.",
+};
+
+export const libraryZh: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "图书馆",
+  libraryTitle: "数字图书馆",
+  librarySubtitle: "搜索已数字化图书的全文。输入一个词也能找到它带后缀的形式。",
+  librarySearchPlaceholder: "搜索词语或短语…",
+  librarySearch: "搜索",
+  librarySmartSearch: "智能搜索",
+  librarySmartSearchHint:
+    "还能找到含义相同的段落，不限语言。只需下载一次约 120 MB 的模型，在您的设备上运行。",
+  librarySmartLoading: "正在加载智能搜索模型… {progress}%",
+  librarySmartFailed: "智能搜索未能加载，以下仅为关键词搜索结果。",
+  libraryResultsCount: "{count} 个段落",
+  libraryNoResults: "未找到段落。请尝试更短的词或词的开头部分。",
+  libraryBooks: "图书",
+  libraryBookPages: "{count} 页",
+  libraryEmpty: "图书馆中还没有图书。",
+  libraryNotConfigured: "图书馆尚未连接数据库。",
+  libraryError: "无法加载图书馆，请重试。",
+  libraryPage: "第 {page} 页",
+  libraryPages: "第 {start}–{end} 页",
+  libraryBack: "返回图书馆",
+  libraryFindInBook: "在本书中搜索",
+  librarySourceReviewed: "已审校",
+  librarySourceProofread: "AI 校对",
+  librarySourceOcr: "OCR，尚未校对",
+  libraryAsk: "提问",
+  libraryAskPlaceholder: "就这些段落提问…",
+  libraryAskHint: "仅根据找到的段落作答，并注明出处。使用 AI 服务。",
+  libraryAnswerTitle: "回答",
+  libraryAnswerFailed: "未能获取回答，请重试。",
+};
+
+export const libraryTr: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Kütüphane",
+  libraryTitle: "Dijital kütüphane",
+  librarySubtitle:
+    "Dijitalleştirilmiş kitapların tam metninde arayın. Bir kelime, ekli biçimlerini de bulur.",
+  librarySearchPlaceholder: "Kelime veya ifade ara…",
+  librarySearch: "Ara",
+  librarySmartSearch: "Akıllı arama",
+  librarySmartSearchHint:
+    "Aynı anlamdaki bölümleri de hangi dilde olursa olsun bulur. Yaklaşık 120 MB'lık bir model bir kez indirilir ve cihazınızda çalışır.",
+  librarySmartLoading: "Akıllı arama modeli yükleniyor… {progress}%",
+  librarySmartFailed: "Akıllı arama yüklenemedi; bunlar yalnızca anahtar kelime sonuçlarıdır.",
+  libraryResultsCount: "{count} bölüm",
+  libraryNoResults: "Bölüm bulunamadı. Daha kısa bir kelime ya da kelimenin başını deneyin.",
+  libraryBooks: "Kitaplar",
+  libraryBookPages: "{count} sayfa",
+  libraryEmpty: "Kütüphanede henüz kitap yok.",
+  libraryNotConfigured: "Kütüphane henüz bir veritabanına bağlı değil.",
+  libraryError: "Kütüphane yüklenemedi. Lütfen tekrar deneyin.",
+  libraryPage: "Sayfa {page}",
+  libraryPages: "Sayfa {start}–{end}",
+  libraryBack: "Kütüphaneye dön",
+  libraryFindInBook: "Bu kitapta ara",
+  librarySourceReviewed: "İncelendi",
+  librarySourceProofread: "Yapay zekâ ile düzeltildi",
+  librarySourceOcr: "OCR, henüz düzeltilmedi",
+  libraryAsk: "Sor",
+  libraryAskPlaceholder: "Bu bölümler hakkında bir soru sorun…",
+  libraryAskHint:
+    "Yalnızca bulunan bölümlere dayanarak, kaynak göstererek yanıtlar. Yapay zekâ hizmetini kullanır.",
+  libraryAnswerTitle: "Yanıt",
+  libraryAnswerFailed: "Yanıt alınamadı. Lütfen tekrar deneyin.",
+};
+
+export const libraryUz: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Kutubxona",
+  libraryTitle: "Raqamli kutubxona",
+  librarySubtitle:
+    "Raqamlashtirilgan kitoblarning to‘liq matnidan qidiring. So‘z qo‘shimchali shakllarini ham topadi.",
+  librarySearchPlaceholder: "So‘z yoki ibora qidirish…",
+  librarySearch: "Qidirish",
+  librarySmartSearch: "Aqlli qidiruv",
+  librarySmartSearchHint:
+    "Ma’nosi bir xil parchalarni ham istalgan tilda topadi. Taxminan 120 MB hajmli model bir marta yuklab olinadi va qurilmangizda ishlaydi.",
+  librarySmartLoading: "Aqlli qidiruv modeli yuklanmoqda… {progress}%",
+  librarySmartFailed: "Aqlli qidiruv yuklanmadi, shuning uchun bular faqat kalit so‘z natijalari.",
+  libraryResultsCount: "{count} ta parcha",
+  libraryNoResults:
+    "Hech qanday parcha topilmadi. Qisqaroq so‘z yoki so‘zning boshini sinab ko‘ring.",
+  libraryBooks: "Kitoblar",
+  libraryBookPages: "{count} sahifa",
+  libraryEmpty: "Kutubxonada hali kitob yo‘q.",
+  libraryNotConfigured: "Kutubxona hali ma’lumotlar bazasiga ulanmagan.",
+  libraryError: "Kutubxonani yuklab bo‘lmadi. Qaytadan urinib ko‘ring.",
+  libraryPage: "{page}-sahifa",
+  libraryPages: "{start}–{end}-sahifalar",
+  libraryBack: "Kutubxonaga qaytish",
+  libraryFindInBook: "Shu kitobdan qidirish",
+  librarySourceReviewed: "Tekshirilgan",
+  librarySourceProofread: "SI tuzatgan",
+  librarySourceOcr: "OCR, hali tuzatilmagan",
+  libraryAsk: "So‘rash",
+  libraryAskPlaceholder: "Bu parchalar haqida savol bering…",
+  libraryAskHint:
+    "Faqat topilgan parchalar asosida, manbasini ko‘rsatib javob beradi. SI xizmatidan foydalanadi.",
+  libraryAnswerTitle: "Javob",
+  libraryAnswerFailed: "Javob olib bo‘lmadi. Qaytadan urinib ko‘ring.",
+};
+
+export const libraryKk: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Кітапхана",
+  libraryTitle: "Цифрлық кітапхана",
+  librarySubtitle:
+    "Цифрландырылған кітаптардың толық мәтінінен іздеңіз. Сөз оның жұрнақ-жалғаулы түрлерін де табады.",
+  librarySearchPlaceholder: "Сөз немесе тіркес іздеу…",
+  librarySearch: "Іздеу",
+  librarySmartSearch: "Ақылды іздеу",
+  librarySmartSearchHint:
+    "Мағынасы бірдей үзінділерді кез келген тілде де табады. Шамамен 120 МБ модель бір рет жүктеледі және құрылғыңызда жұмыс істейді.",
+  librarySmartLoading: "Ақылды іздеу моделі жүктелуде… {progress}%",
+  librarySmartFailed: "Ақылды іздеу жүктелмеді, сондықтан бұл тек кілт сөз нәтижелері.",
+  libraryResultsCount: "{count} үзінді",
+  libraryNoResults: "Үзінді табылмады. Қысқарақ сөзді немесе сөздің басын қолданып көріңіз.",
+  libraryBooks: "Кітаптар",
+  libraryBookPages: "{count} бет",
+  libraryEmpty: "Кітапханада әзірге кітап жоқ.",
+  libraryNotConfigured: "Кітапхана әлі дерекқорға қосылмаған.",
+  libraryError: "Кітапхана жүктелмеді. Қайталап көріңіз.",
+  libraryPage: "{page}-бет",
+  libraryPages: "{start}–{end}-беттер",
+  libraryBack: "Кітапханаға оралу",
+  libraryFindInBook: "Осы кітаптан іздеу",
+  librarySourceReviewed: "Тексерілген",
+  librarySourceProofread: "ЖИ түзеткен",
+  librarySourceOcr: "OCR, әлі түзетілмеген",
+  libraryAsk: "Сұрау",
+  libraryAskPlaceholder: "Осы үзінділер туралы сұрақ қойыңыз…",
+  libraryAskHint:
+    "Тек табылған үзінділерге сүйеніп, дереккөзін көрсетіп жауап береді. ЖИ қызметін пайдаланады.",
+  libraryAnswerTitle: "Жауап",
+  libraryAnswerFailed: "Жауап алу мүмкін болмады. Қайталап көріңіз.",
+};
+
+export const libraryRu: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Библиотека",
+  libraryTitle: "Цифровая библиотека",
+  librarySubtitle:
+    "Поиск по полному тексту оцифрованных книг. По слову находятся и его формы с суффиксами.",
+  librarySearchPlaceholder: "Искать слова или фразы…",
+  librarySearch: "Найти",
+  librarySmartSearch: "Умный поиск",
+  librarySmartSearchHint:
+    "Находит и фрагменты с тем же смыслом на любом языке. Модель (~120 МБ) скачивается один раз и работает на вашем устройстве.",
+  librarySmartLoading: "Загрузка модели умного поиска… {progress}%",
+  librarySmartFailed:
+    "Умный поиск не загрузился, поэтому показаны только результаты поиска по словам.",
+  libraryResultsCount: "Найдено фрагментов: {count}",
+  libraryNoResults: "Ничего не найдено. Попробуйте более короткое слово или начало слова.",
+  libraryBooks: "Книги",
+  libraryBookPages: "Страниц: {count}",
+  libraryEmpty: "В библиотеке пока нет книг.",
+  libraryNotConfigured: "Библиотека пока не подключена к базе данных.",
+  libraryError: "Не удалось загрузить библиотеку. Попробуйте ещё раз.",
+  libraryPage: "Стр. {page}",
+  libraryPages: "Стр. {start}–{end}",
+  libraryBack: "Назад в библиотеку",
+  libraryFindInBook: "Искать в этой книге",
+  librarySourceReviewed: "Проверено",
+  librarySourceProofread: "Вычитано ИИ",
+  librarySourceOcr: "OCR, ещё не вычитано",
+  libraryAsk: "Спросить",
+  libraryAskPlaceholder: "Задайте вопрос по этим фрагментам…",
+  libraryAskHint:
+    "Отвечает только по найденным фрагментам, со ссылками на них. Использует ИИ-сервис.",
+  libraryAnswerTitle: "Ответ",
+  libraryAnswerFailed: "Не удалось получить ответ. Попробуйте ещё раз.",
+};
+
+export const libraryEs: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Biblioteca",
+  libraryTitle: "Biblioteca digital",
+  librarySubtitle:
+    "Busca en el texto completo de los libros digitalizados. Una palabra también encuentra sus formas con sufijos.",
+  librarySearchPlaceholder: "Busca palabras o frases…",
+  librarySearch: "Buscar",
+  librarySmartSearch: "Búsqueda inteligente",
+  librarySmartSearchHint:
+    "También encuentra pasajes con el mismo significado, en cualquier idioma. Descarga una sola vez un modelo de unos 120 MB que se ejecuta en tu dispositivo.",
+  librarySmartLoading: "Cargando el modelo de búsqueda inteligente… {progress}%",
+  librarySmartFailed:
+    "No se pudo cargar la búsqueda inteligente; estos son solo resultados por palabra clave.",
+  libraryResultsCount: "{count} pasajes",
+  libraryNoResults:
+    "No se encontraron pasajes. Prueba con una palabra más corta o con el comienzo de una palabra.",
+  libraryBooks: "Libros",
+  libraryBookPages: "{count} páginas",
+  libraryEmpty: "Todavía no hay libros en la biblioteca.",
+  libraryNotConfigured: "La biblioteca aún no está conectada a una base de datos.",
+  libraryError: "No se pudo cargar la biblioteca. Inténtalo de nuevo.",
+  libraryPage: "Página {page}",
+  libraryPages: "Páginas {start}–{end}",
+  libraryBack: "Volver a la biblioteca",
+  libraryFindInBook: "Buscar en este libro",
+  librarySourceReviewed: "Revisado",
+  librarySourceProofread: "Corregido por IA",
+  librarySourceOcr: "OCR, aún sin corregir",
+  libraryAsk: "Preguntar",
+  libraryAskPlaceholder: "Haz una pregunta sobre estos pasajes…",
+  libraryAskHint:
+    "Responde solo a partir de los pasajes encontrados, citándolos. Usa el servicio de IA.",
+  libraryAnswerTitle: "Respuesta",
+  libraryAnswerFailed: "No se pudo obtener una respuesta. Inténtalo de nuevo.",
+};
+
+export const libraryFr: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Bibliothèque",
+  libraryTitle: "Bibliothèque numérique",
+  librarySubtitle:
+    "Recherchez dans le texte intégral des livres numérisés. Un mot trouve aussi ses formes suffixées.",
+  librarySearchPlaceholder: "Rechercher des mots ou des expressions…",
+  librarySearch: "Rechercher",
+  librarySmartSearch: "Recherche intelligente",
+  librarySmartSearchHint:
+    "Trouve aussi les passages de même sens, dans toutes les langues. Un modèle d’environ 120 Mo est téléchargé une seule fois et s’exécute sur votre appareil.",
+  librarySmartLoading: "Chargement du modèle de recherche intelligente… {progress}%",
+  librarySmartFailed:
+    "La recherche intelligente n’a pas pu se charger : voici uniquement les résultats par mots-clés.",
+  libraryResultsCount: "{count} passage(s)",
+  libraryNoResults: "Aucun passage trouvé. Essayez un mot plus court ou le début d’un mot.",
+  libraryBooks: "Livres",
+  libraryBookPages: "{count} page(s)",
+  libraryEmpty: "La bibliothèque ne contient encore aucun livre.",
+  libraryNotConfigured: "La bibliothèque n’est pas encore connectée à une base de données.",
+  libraryError: "Impossible de charger la bibliothèque. Veuillez réessayer.",
+  libraryPage: "Page {page}",
+  libraryPages: "Pages {start}–{end}",
+  libraryBack: "Retour à la bibliothèque",
+  libraryFindInBook: "Rechercher dans ce livre",
+  librarySourceReviewed: "Relu",
+  librarySourceProofread: "Corrigé par l’IA",
+  librarySourceOcr: "OCR, pas encore corrigé",
+  libraryAsk: "Demander",
+  libraryAskPlaceholder: "Posez une question sur ces passages…",
+  libraryAskHint:
+    "Répond uniquement à partir des passages trouvés, en les citant. Utilise le service d’IA.",
+  libraryAnswerTitle: "Réponse",
+  libraryAnswerFailed: "Impossible d’obtenir une réponse. Veuillez réessayer.",
+};
+
+export const libraryDe: Record<keyof typeof libraryEn, string> = {
+  navLibrary: "Bibliothek",
+  libraryTitle: "Digitale Bibliothek",
+  librarySubtitle:
+    "Durchsuche den Volltext digitalisierter Bücher. Ein Wort findet auch seine Formen mit Endungen.",
+  librarySearchPlaceholder: "Wörter oder Wendungen suchen…",
+  librarySearch: "Suchen",
+  librarySmartSearch: "Intelligente Suche",
+  librarySmartSearchHint:
+    "Findet auch Passagen mit derselben Bedeutung, in jeder Sprache. Lädt einmalig ein Modell von ca. 120 MB, das auf deinem Gerät läuft.",
+  librarySmartLoading: "Modell für die intelligente Suche wird geladen… {progress}%",
+  librarySmartFailed:
+    "Die intelligente Suche konnte nicht geladen werden; dies sind nur Stichwortergebnisse.",
+  libraryResultsCount: "{count} Passagen",
+  libraryNoResults: "Keine Passagen gefunden. Versuche ein kürzeres Wort oder den Wortanfang.",
+  libraryBooks: "Bücher",
+  libraryBookPages: "{count} Seiten",
+  libraryEmpty: "In der Bibliothek gibt es noch keine Bücher.",
+  libraryNotConfigured: "Die Bibliothek ist noch mit keiner Datenbank verbunden.",
+  libraryError: "Die Bibliothek konnte nicht geladen werden. Bitte versuche es erneut.",
+  libraryPage: "Seite {page}",
+  libraryPages: "Seiten {start}–{end}",
+  libraryBack: "Zurück zur Bibliothek",
+  libraryFindInBook: "In diesem Buch suchen",
+  librarySourceReviewed: "Geprüft",
+  librarySourceProofread: "KI-korrigiert",
+  librarySourceOcr: "OCR, noch nicht korrigiert",
+  libraryAsk: "Fragen",
+  libraryAskPlaceholder: "Stell eine Frage zu diesen Passagen…",
+  libraryAskHint:
+    "Antwortet nur anhand der gefundenen Passagen, mit Quellenangaben. Nutzt den KI-Dienst.",
+  libraryAnswerTitle: "Antwort",
+  libraryAnswerFailed: "Es konnte keine Antwort abgerufen werden. Bitte versuche es erneut.",
 };

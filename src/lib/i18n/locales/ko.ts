@@ -1,8 +1,8 @@
 import type en from "./en";
-import { libraryEn } from "./library";
+import { libraryKo } from "./library";
 
 const ko: Record<keyof typeof en, string> = {
-  ...libraryEn,
+  ...libraryKo,
   cleanSymbols: "기호 정리",
   cleanupHint: "기기에서 무료로 처리합니다. 명백한 기호 오류를 제거하므로 결과를 확인하세요.",
   cleanupDone: "기호를 정리했습니다. 편집 전에 변경 사항을 확인하거나 취소하세요.",
