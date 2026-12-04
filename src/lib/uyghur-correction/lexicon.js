@@ -1,4 +1,4 @@
-// Vendored from WarisWorks/uyghur-ocr src/correction @ 8f489ed.
+// Vendored from WarisWorks/uyghur-ocr src/correction @ 6ca3c94.
 // Do not edit here — change it upstream and run `node scripts/sync-uyghur-correction.mjs`.
 
 /**
@@ -12,7 +12,7 @@
 
 import { editDistance, similarity } from './distance';
 import { SKELETON_CLASS, SKELETON_CLASS_COUNT } from './confusions';
-import { segment } from './morphology';
+import { harmonizes, particleHosts, segment, verbRoots } from './morphology';
 import { SEED_ROOTS, SEED_EXCEPTIONS } from './data/roots';
 
 /**
@@ -107,11 +107,32 @@ export class Lexicon {
    * @returns {{known: boolean, stem: string|null, suffixes: Array<object>}}
    */
   analyze(word) {
+    const direct = this.analyzeWithoutParticle(word);
+    if (direct.known) return direct;
+
+    for (const { host, particle } of particleHosts(word)) {
+      const result = this.analyzeWithoutParticle(host);
+      if (result.known) {
+        return { ...result, suffixes: [{ suffix: particle, label: 'particle', layer: 'particle' }, ...result.suffixes] };
+      }
+    }
+    return direct;
+  }
+
+  /** @private */
+  analyzeWithoutParticle(word) {
     if (this.words.has(word)) return { known: true, stem: word, suffixes: [] };
 
     for (const segmentation of segmentCached(word)) {
-      if (this.words.has(segmentation.stem)) {
+      if (this.words.has(segmentation.stem) && harmonizes(segmentation.stem, segmentation.suffixes)) {
         return { known: true, stem: segmentation.stem, suffixes: segmentation.suffixes };
+      }
+    }
+
+    // Verb forms the lexicon's source text rarely uses (see VERB_ENDINGS).
+    for (const { root, suffix, label, forms } of verbRoots(word)) {
+      if (forms.some((form) => this.words.has(form))) {
+        return { known: true, stem: root, suffixes: [{ suffix, label, layer: 'verb' }] };
       }
     }
     return { known: false, stem: null, suffixes: [] };
