@@ -53,6 +53,8 @@ const de: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Sprache",
   dropzoneTitle: "Ziehen und ablegen oder zum Hochladen klicken",
   dropzoneSubtitle: "Bilder bis 50 MB / PDF bis 200 MB",
+  uploadFromPhotos: "Fotos",
+  uploadFromFiles: "Dateien",
   removeFile: "Datei entfernen",
   dropOverlayTitle: "Einfach irgendwo ablegen",
   dropOverlaySubtitle: "Loslassen, um Bild oder PDF zu laden",

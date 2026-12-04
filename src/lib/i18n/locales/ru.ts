@@ -49,6 +49,8 @@ const ru: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Язык",
   dropzoneTitle: "Перетащите или нажмите, чтобы загрузить",
   dropzoneSubtitle: "Изображения до 50 МБ / PDF до 200 МБ",
+  uploadFromPhotos: "Фото",
+  uploadFromFiles: "Файлы",
   removeFile: "Удалить файл",
   dropOverlayTitle: "Бросайте куда угодно",
   dropOverlaySubtitle: "Отпустите, чтобы загрузить изображение или PDF",

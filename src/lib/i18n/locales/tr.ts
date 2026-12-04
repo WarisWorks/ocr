@@ -43,6 +43,8 @@ const tr: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Dil",
   dropzoneTitle: "Sürükleyip bırakın veya yüklemek için tıklayın",
   dropzoneSubtitle: "Görseller 50 MB / PDF 200 MB’a kadar",
+  uploadFromPhotos: "Fotoğraflar",
+  uploadFromFiles: "Dosyalar",
   removeFile: "Dosyayı kaldır",
 
   pdfPagesHint:

@@ -48,6 +48,8 @@ const en = {
   ocrLanguageLabel: "Language",
   dropzoneTitle: "Drag & drop or click to upload",
   dropzoneSubtitle: "Images · up to 50 MB / PDF · up to 200 MB",
+  uploadFromPhotos: "Photos",
+  uploadFromFiles: "Files",
   removeFile: "Remove file",
   dropOverlayTitle: "Drop it anywhere",
   dropOverlaySubtitle: "Release to load your image or PDF",

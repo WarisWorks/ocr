@@ -18,6 +18,8 @@ import {
   AlertCircle,
   Database,
   Download,
+  FolderOpen,
+  Images,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -271,6 +273,8 @@ function OcrPage() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [hoveredPage, setHoveredPage] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const photosInputRef = useRef<HTMLInputElement>(null);
+  const filesInputRef = useRef<HTMLInputElement>(null);
   const addInputRef = useRef<HTMLInputElement>(null);
   const toolRef = useRef<HTMLDivElement>(null);
   /** Latest jobs, for the async batch loop. */
@@ -836,7 +840,6 @@ function OcrPage() {
                 ref={inputRef}
                 type="file"
                 accept="image/*,application/pdf"
-                capture="environment"
                 multiple
                 className="hidden"
                 onChange={(e) => onSelectFiles(e.target.files)}
@@ -848,6 +851,51 @@ function OcrPage() {
               <p className="display mt-5 text-lg">{t("dropzoneTitle")}</p>
               <p className="mt-1.5 text-xs text-muted-foreground">{t("dropzoneSubtitle")}</p>
             </div>
+            {/* Explicit sources. Phones otherwise decide for the user: a
+                capture attribute jumps straight to the camera, and some
+                browsers open only one of library or files. */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => photosInputRef.current?.click()}
+                disabled={loading}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/20 text-sm font-medium transition-colors hover:border-foreground/45 disabled:opacity-50"
+              >
+                <Images className="size-4" />
+                {t("uploadFromPhotos")}
+              </button>
+              <button
+                type="button"
+                onClick={() => filesInputRef.current?.click()}
+                disabled={loading}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-foreground/20 text-sm font-medium transition-colors hover:border-foreground/45 disabled:opacity-50"
+              >
+                <FolderOpen className="size-4" />
+                {t("uploadFromFiles")}
+              </button>
+            </div>
+            <input
+              ref={photosInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                onSelectFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={filesInputRef}
+              type="file"
+              accept="image/*,application/pdf,.pdf"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                onSelectFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
             <input
               ref={addInputRef}
               type="file"

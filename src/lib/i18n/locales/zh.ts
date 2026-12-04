@@ -47,6 +47,8 @@ const zh: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "语言",
   dropzoneTitle: "拖放或点击上传",
   dropzoneSubtitle: "图片最大50 MB / PDF最大200 MB",
+  uploadFromPhotos: "照片",
+  uploadFromFiles: "文件",
   removeFile: "移除文件",
   dropOverlayTitle: "拖到任意位置",
   dropOverlaySubtitle: "松开即可载入图片或 PDF",

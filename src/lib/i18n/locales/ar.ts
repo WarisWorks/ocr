@@ -48,6 +48,8 @@ const ar: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "اللغة",
   dropzoneTitle: "اسحب وأفلت أو انقر للرفع",
   dropzoneSubtitle: "صور حتى 50 MB / PDF حتى 200 MB",
+  uploadFromPhotos: "الصور",
+  uploadFromFiles: "الملفات",
   removeFile: "إزالة الملف",
   dropOverlayTitle: "أفلته في أي مكان",
   dropOverlaySubtitle: "أفلت الملف ليتم تحميل الصورة أو ملف PDF",

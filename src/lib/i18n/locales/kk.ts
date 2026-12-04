@@ -42,6 +42,8 @@ const kk: Record<keyof typeof en, string> = {
   ocrLanguageLabel: "Тіл",
   dropzoneTitle: "Сүйреп апарыңыз немесе жүктеу үшін басыңыз",
   dropzoneSubtitle: "Суреттер 50 MB / PDF 200 MB дейін",
+  uploadFromPhotos: "Фотолар",
+  uploadFromFiles: "Файлдар",
   removeFile: "Файлды жою",
 
   pdfPagesHint:
