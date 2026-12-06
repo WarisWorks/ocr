@@ -68,8 +68,8 @@ describe("pageMarkdown", () => {
                 heading,
                 prose(100),
                 prose(160),
-                row(260, ["شەھەر", "نوپۇس", "ئۆلكە"]),
-                row(320, ["قەشقەر", "3", "شىنجاڭ"]),
+                row(260, ["شەھەر", "نوپۇس", "رايون"]),
+                row(320, ["قەشقەر", "3", "شەرقىي تۈركىستان"]),
               ],
             },
           ],
@@ -78,7 +78,7 @@ describe("pageMarkdown", () => {
     };
     const md = pageMarkdown(page, "uig");
     expect(md.startsWith("# ماۋزۇ\n\nس0 ")).toBe(true);
-    expect(md).toContain("| شەھەر | نوپۇس | ئۆلكە |\n| --- | --- | --- |\n| قەشقەر | 3 | شىنجاڭ |");
+    expect(md).toContain("| شەھەر | نوپۇس | رايون |\n| --- | --- | --- |\n| قەشقەر | 3 | شەرقىي تۈركىستان |");
   });
 
   test("falls back to Tesseract's text without geometry", () => {
