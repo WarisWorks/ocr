@@ -1,4 +1,5 @@
 import type { Worker as OcrWorker } from "tesseract.js";
+import { needsSecondRead, polarityBinarizedCanvas, secondIsBetter } from "@/lib/ocr-retry";
 import { recoverMissedLines } from "@/lib/ocr-layout/recovery";
 import { pageMarkdown, type TesseractPage } from "@/lib/ocr-structure";
 
@@ -120,15 +121,25 @@ export async function createBrowserOcr(
         try {
           // Word boxes are needed for layout: re-reading lines Tesseract skipped,
           // then headings, paragraphs and tables as Markdown.
-          const { data } = await Promise.race([
-            worker!.recognize(canvas, {}, { text: true, blocks: true }),
-            failure,
-          ]);
-          const repaired = await Promise.race([
-            recoverMissedLines(worker!, canvas, data, { restorePsm: PSM.AUTO }),
-            failure,
-          ]);
-          return pageMarkdown(repaired as unknown as TesseractPage, languages);
+          const read = async (image: HTMLCanvasElement) => {
+            const { data } = await Promise.race([
+              worker!.recognize(image, {}, { text: true, blocks: true }),
+              failure,
+            ]);
+            return Promise.race([
+              recoverMissedLines(worker!, image, data, { restorePsm: PSM.AUTO }),
+              failure,
+            ]);
+          };
+          let page = await read(canvas);
+          // Pale text on a coloured page can threshold to nothing; read a
+          // region-by-region binarised copy too and keep the better read.
+          if (needsSecondRead(page.text)) {
+            checkAborted(signal);
+            const second = await read(polarityBinarizedCanvas(canvas));
+            if (secondIsBetter(page, second)) page = second;
+          }
+          return pageMarkdown(page as unknown as TesseractPage, languages);
         } catch (cause) {
           checkAborted(signal);
           throw new BrowserOcrError("ocrReadingFailed", { cause });
