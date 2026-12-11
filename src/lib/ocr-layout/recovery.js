@@ -1,4 +1,4 @@
-// Vendored from WarisWorks/uyghur-ocr src/ocr @ ffccc59.
+// Vendored from WarisWorks/uyghur-ocr src/ocr @ 766435e.
 // Do not edit here — change it upstream and run `node scripts/sync-uyghur-correction.mjs`.
 
 /**
