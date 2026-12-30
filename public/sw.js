@@ -25,7 +25,19 @@ const MAX_ASSETS = 300;
 // CDN files whose URL pins an exact version are immutable.
 const PINNED_CDN = /^https:\/\/cdn\.jsdelivr\.net\/npm\/[^/]+@\d+\.\d+\.\d+/;
 
+// Only the shared animation assets belong in the cache. iOS chooses one startup image.
+const launchFiles = [
+  "/idirak-launch/launch-field.svg",
+  "/idirak-launch/launch-ring.svg",
+  "/idirak-launch/mark.png",
+].map(path => new URL(path, self.location.origin).href);
+
 self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(ASSETS).then(store => Promise.allSettled(
+      launchFiles.map(url => store.add(new Request(url, { cache: "reload" })))
+    )).catch(() => undefined)
+  );
   event.waitUntil(
     caches
       .open(PAGES)
@@ -125,6 +137,14 @@ async function receiveShare(request) {
 }
 
 self.addEventListener("fetch", (event) => {
+  if (event.request.method === "GET" && launchFiles.includes(event.request.url)) {
+    event.respondWith(
+      caches.open(ASSETS).then(store => store.match(event.request))
+        .catch(() => undefined).then(hit => hit || fetch(event.request))
+    );
+    return;
+  }
+
   const { request } = event;
   const url = new URL(request.url);
 
